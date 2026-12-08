@@ -1,0 +1,1102 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  Archive,
+  CheckCircle2,
+  Eye,
+  Pencil,
+  Plus,
+  Search,
+  Send,
+  X,
+} from 'lucide-react';
+import {
+  AdminEmptyState,
+  AdminErrorState,
+  AdminLoadingState,
+  AdminPagination,
+} from '../../../components/admin/AdminTableControls';
+import { ConfirmDialog } from '../../../components/admin/ConfirmDialog';
+import {
+  AvailabilityTag,
+  formatGbp,
+  formatUtcTimestamp,
+  WorkflowStatusTag,
+} from '../../../components/admin/StatusBadge';
+import { useToast } from '../../../components/admin/ToastProvider';
+import {
+  archiveAdminProductRequest,
+  createAdminProductRequest,
+  fetchAdminCategories,
+  fetchAdminProducts,
+  transitionAdminProductRequest,
+  updateAdminProductRequest,
+  type AdminCategoryItem,
+  type AdminPrincipal,
+  type AdminProductInput,
+  type AdminProductItem,
+} from '../../../services/adminClient';
+import type { GovernanceWorkflowState, ProductAvailability } from '../../../shared/types';
+
+const IMAGE_PRESETS = [
+  {
+    label: 'Canvas Tote Photo',
+    url: '/src/assets/images/merch_canvas_tote_1796660643895.jpg',
+    alt: 'Unbleached organic cotton canvas tote bag',
+  },
+  {
+    label: 'Stoneware Mug Photo',
+    url: '/src/assets/images/merch_stoneware_mug_1796660643507.jpg',
+    alt: 'Speckled cream and forest green stoneware mug',
+  },
+  {
+    label: 'Field Notebook Photo',
+    url: '/src/assets/images/merch_field_notebook_1796660644748.jpg',
+    alt: 'Forest green linen-bound hardcover field notebook',
+  },
+  {
+    label: 'Botanical Tee Photo',
+    url: '/src/assets/images/merch_botanical_tee_1796660644754.jpg',
+    alt: 'Heavyweight muted sage organic cotton t-shirt',
+  },
+  {
+    label: 'Kraft Gift Set Photo',
+    url: '/src/assets/images/editorial_studio_craft_1796660645131.jpg',
+    alt: 'Recycled kraft gift presentation set and twine',
+  },
+];
+
+function slugifyName(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+    .slice(0, 100);
+}
+
+interface AdminProductsViewProps {
+  principal: AdminPrincipal;
+}
+
+export function AdminProductsView({ principal }: AdminProductsViewProps) {
+  const { notify } = useToast();
+  const canManageCatalogue =
+    principal.role === 'OWNER_ADMIN' || principal.role === 'CATALOGUE_MANAGER';
+
+  const [items, setItems] = useState<AdminProductItem[]>([]);
+  const [categories, setCategories] = useState<AdminCategoryItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [includeArchived, setIncludeArchived] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [editorMode, setEditorMode] = useState<'create' | 'edit' | null>(null);
+  const [editingProduct, setEditingProduct] = useState<AdminProductItem | null>(null);
+  const [previewProduct, setPreviewProduct] = useState<AdminProductItem | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<AdminProductItem | null>(null);
+  const [publishTarget, setPublishTarget] = useState<AdminProductItem | null>(null);
+  const [actionBusy, setActionBusy] = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [prodRes, catRes] = await Promise.all([
+        fetchAdminProducts({
+          q: query,
+          categoryId: categoryFilter,
+          status: statusFilter,
+          includeArchived,
+          page,
+          limit: 15,
+        }),
+        fetchAdminCategories(),
+      ]);
+      setItems(prodRes.items);
+      setTotal(prodRes.total);
+      setCategories(catRes.categories);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to fetch products.');
+    } finally {
+      setLoading(false);
+    }
+  }, [query, categoryFilter, statusFilter, includeArchived, page]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const openCreateModal = () => {
+    setEditingProduct(null);
+    setEditorMode('create');
+  };
+
+  const openEditModal = (product: AdminProductItem) => {
+    setEditingProduct(product);
+    setEditorMode('edit');
+  };
+
+  const handlePublishConfirm = async (reason: string) => {
+    if (!publishTarget) return;
+    setActionBusy(true);
+    try {
+      await transitionAdminProductRequest(publishTarget.id, 'PUBLISHED', reason);
+      notify({
+        tone: 'success',
+        title: 'Product published to storefront',
+        detail: `${publishTarget.name} is now live in the public GBP catalogue.`,
+      });
+      setPublishTarget(null);
+      await loadData();
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Publication blocked',
+        detail: err instanceof Error ? err.message : 'Failed to publish product.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleArchiveConfirm = async (reason: string) => {
+    if (!archiveTarget) return;
+    setActionBusy(true);
+    try {
+      await archiveAdminProductRequest(archiveTarget.id, reason);
+      notify({
+        tone: 'success',
+        title: 'Product archived',
+        detail: `${archiveTarget.name} has been archived and excluded from public listings.`,
+      });
+      setArchiveTarget(null);
+      await loadData();
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Archive failed',
+        detail: err instanceof Error ? err.message : 'Failed to archive product.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 rounded-lg border border-charcoal/12 bg-paper p-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-2.5">
+          <div className="relative min-w-[210px] flex-1 sm:max-w-xs">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-charcoal-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search name or SKU..."
+              aria-label="Search products"
+              className="min-h-[40px] w-full rounded-md border border-charcoal/20 bg-cream pr-3 pl-9 text-sm text-charcoal placeholder:text-charcoal-muted"
+            />
+          </div>
+
+          <select
+            aria-label="Filter by category"
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value);
+              setPage(1);
+            }}
+            className="min-h-[40px] rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
+          >
+            <option value="ALL">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Filter by workflow status"
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="min-h-[40px] rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
+          >
+            <option value="ALL">All Workflow States</option>
+            {(
+              [
+                'PENDING_REVIEW',
+                'UNDER_REVIEW',
+                'NEEDS_MORE_INFORMATION',
+                'APPROVED',
+                'PUBLISHED',
+                'REJECTED',
+                'SUSPENDED',
+              ] as GovernanceWorkflowState[]
+            ).map((s) => (
+              <option key={s} value={s}>
+                {s.replace(/_/g, ' ')}
+              </option>
+            ))}
+          </select>
+
+          <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md border border-charcoal/15 bg-cream px-3 text-xs font-medium text-charcoal">
+            <input
+              type="checkbox"
+              checked={includeArchived}
+              onChange={(e) => {
+                setIncludeArchived(e.target.checked);
+                setPage(1);
+              }}
+              className="h-4 w-4 accent-forest"
+            />
+            Show Archived
+          </label>
+        </div>
+
+        {canManageCatalogue && (
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-md bg-forest px-4 text-sm font-medium text-cream whitespace-nowrap hover:bg-forest-deep"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            New Product Draft
+          </button>
+        )}
+      </div>
+
+      {loading && items.length === 0 ? (
+        <AdminLoadingState label="Loading product catalogue..." />
+      ) : error && items.length === 0 ? (
+        <AdminErrorState message={error} onRetry={loadData} />
+      ) : items.length === 0 ? (
+        <AdminEmptyState
+          title="No matching products found"
+          description="Try clearing your search filters or create a new draft product in PENDING_REVIEW."
+          action={
+            canManageCatalogue ? (
+              <button
+                type="button"
+                onClick={openCreateModal}
+                className="min-h-[40px] rounded-md bg-forest px-4 text-xs font-medium text-cream hover:bg-forest-deep"
+              >
+                Create Product Draft
+              </button>
+            ) : undefined
+          }
+        />
+      ) : (
+        <div className="overflow-hidden rounded-lg border border-charcoal/12 bg-paper">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-charcoal/12 bg-cream-surface/60 text-xs font-semibold tracking-wide text-charcoal-muted uppercase">
+                  <th className="px-4 py-3">Product &amp; SKU</th>
+                  <th className="px-4 py-3">Category</th>
+                  <th className="px-4 py-3">GBP Price</th>
+                  <th className="px-4 py-3">Stock</th>
+                  <th className="px-4 py-3">Governance State</th>
+                  <th className="px-4 py-3">Updated</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-charcoal/10">
+                {items.map((item) => {
+                  const primaryAvail = item.variants[0]?.availability ?? 'OUT_OF_STOCK';
+                  return (
+                    <tr key={item.id} className="hover:bg-cream/60">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {item.images[0] ? (
+                            <img
+                              src={item.images[0].url}
+                              alt={item.images[0].alt}
+                              className="h-11 w-11 shrink-0 rounded border border-charcoal/15 object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-charcoal/15 bg-cream-surface font-mono text-[10px] text-charcoal-muted">
+                              NO IMG
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold text-charcoal">{item.name}</p>
+                            <p className="font-mono text-xs text-charcoal-muted">{item.sku}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-xs font-medium text-charcoal">
+                        {item.categoryName}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs tabular-nums">
+                        <span className="font-semibold text-charcoal">
+                          {formatGbp(item.salePriceGbp ?? item.priceGbp)}
+                        </span>
+                        {item.salePriceGbp !== null && (
+                          <span className="ml-1.5 text-charcoal-muted line-through">
+                            {formatGbp(item.priceGbp)}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col gap-1">
+                          <span className="font-mono text-xs font-semibold text-charcoal tabular-nums">
+                            {item.totalStock} units
+                          </span>
+                          <AvailabilityTag availability={primaryAvail} archived={item.archived} />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <WorkflowStatusTag state={item.workflowState} />
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-charcoal-muted whitespace-nowrap tabular-nums">
+                        {formatUtcTimestamp(item.updatedAt)}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setPreviewProduct(item)}
+                            title="Preview product details"
+                            aria-label={`Preview ${item.name}`}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded border border-charcoal/15 bg-cream text-charcoal hover:bg-cream-surface"
+                          >
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          </button>
+
+                          {canManageCatalogue && !item.archived && (
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(item)}
+                              title="Edit product"
+                              aria-label={`Edit ${item.name}`}
+                              className="inline-flex h-9 w-9 items-center justify-center rounded border border-charcoal/15 bg-cream text-charcoal hover:bg-cream-surface"
+                            >
+                              <Pencil className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          )}
+
+                          {canManageCatalogue &&
+                            !item.archived &&
+                            item.workflowState === 'APPROVED' && (
+                              <button
+                                type="button"
+                                onClick={() => setPublishTarget(item)}
+                                className="inline-flex min-h-[36px] items-center gap-1 rounded bg-forest px-2.5 text-xs font-medium text-cream whitespace-nowrap hover:bg-forest-deep"
+                              >
+                                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                                Publish
+                              </button>
+                            )}
+
+                          {canManageCatalogue &&
+                            !item.archived &&
+                            item.workflowState !== 'PUBLISHED' && (
+                              <button
+                                type="button"
+                                onClick={() => setArchiveTarget(item)}
+                                title="Archive product"
+                                aria-label={`Archive ${item.name}`}
+                                className="inline-flex h-9 w-9 items-center justify-center rounded border border-red-800/25 bg-cream text-red-800 hover:bg-red-50"
+                              >
+                                <Archive className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <AdminPagination page={page} limit={15} total={total} onPageChange={setPage} />
+        </div>
+      )}
+
+      {editorMode && (
+        <ProductEditorModal
+          mode={editorMode}
+          initialProduct={editingProduct}
+          categories={categories}
+          onClose={() => {
+            setEditorMode(null);
+            setEditingProduct(null);
+          }}
+          onSaved={async (msg) => {
+            setEditorMode(null);
+            setEditingProduct(null);
+            notify({ tone: 'success', title: msg.title, detail: msg.detail });
+            await loadData();
+          }}
+        />
+      )}
+
+      {previewProduct && (
+        <ProductPreviewModal
+          product={previewProduct}
+          onClose={() => setPreviewProduct(null)}
+        />
+      )}
+
+      <ConfirmDialog
+        isOpen={Boolean(publishTarget)}
+        title="Publish Approved Product"
+        description={
+          publishTarget
+            ? `Publish "${publishTarget.name}" (${publishTarget.sku}) to the public UK storefront catalogue? Only manually approved products can be published.`
+            : ''
+        }
+        confirmLabel="Confirm Publish"
+        requireReason
+        reasonLabel="Publication Note"
+        reasonPlaceholder="e.g. Verified UK retail copy, stock count, and imagery ready for launch."
+        busy={actionBusy}
+        onCancel={() => setPublishTarget(null)}
+        onConfirm={handlePublishConfirm}
+      />
+
+      <ConfirmDialog
+        isOpen={Boolean(archiveTarget)}
+        title="Archive Product Listing"
+        description={
+          archiveTarget
+            ? `Archive "${archiveTarget.name}" (${archiveTarget.sku})? Archived items are excluded from the active storefront and catalogue.`
+            : ''
+        }
+        confirmLabel="Archive Product"
+        tone="danger"
+        requireReason
+        reasonMinLength={5}
+        reasonLabel="Archive Reason"
+        reasonPlaceholder="e.g. Discontinued seasonal merchandise batch."
+        busy={actionBusy}
+        onCancel={() => setArchiveTarget(null)}
+        onConfirm={handleArchiveConfirm}
+      />
+    </div>
+  );
+}
+
+function ProductEditorModal({
+  mode,
+  initialProduct,
+  categories,
+  onClose,
+  onSaved,
+}: {
+  mode: 'create' | 'edit';
+  initialProduct: AdminProductItem | null;
+  categories: AdminCategoryItem[];
+  onClose: () => void;
+  onSaved: (msg: { title: string; detail: string }) => void;
+}) {
+  const [name, setName] = useState(initialProduct?.name ?? '');
+  const [slug, setSlug] = useState(initialProduct?.slug ?? '');
+  const [slugTouched, setSlugTouched] = useState(mode === 'edit');
+  const [sku, setSku] = useState(initialProduct?.sku ?? '');
+  const [categoryId, setCategoryId] = useState(
+    initialProduct?.categoryId ?? categories[0]?.id ?? ''
+  );
+  const [subtitle, setSubtitle] = useState(initialProduct?.subtitle ?? '');
+  const [description, setDescription] = useState(initialProduct?.description ?? '');
+  const [materials, setMaterials] = useState(initialProduct?.materialsAndComposition ?? '');
+  const [priceGbp, setPriceGbp] = useState(
+    initialProduct ? String(initialProduct.priceGbp) : '24.00'
+  );
+  const [salePriceGbp, setSalePriceGbp] = useState(
+    initialProduct?.salePriceGbp !== null && initialProduct?.salePriceGbp !== undefined
+      ? String(initialProduct.salePriceGbp)
+      : ''
+  );
+  const [imageUrl, setImageUrl] = useState(
+    initialProduct?.images[0]?.url ?? IMAGE_PRESETS[0].url
+  );
+  const [imageAlt, setImageAlt] = useState(
+    initialProduct?.images[0]?.alt ?? IMAGE_PRESETS[0].alt
+  );
+  const [stockQty, setStockQty] = useState(
+    String(initialProduct?.variants[0]?.quantity ?? 10)
+  );
+  const [lowThreshold, setLowThreshold] = useState(
+    String(initialProduct?.variants[0]?.lowStockThreshold ?? 5)
+  );
+  const [availability, setAvailability] = useState<ProductAvailability>(
+    initialProduct?.variants[0]?.availability ?? 'IN_STOCK'
+  );
+  const [seoTitle, setSeoTitle] = useState(initialProduct?.seoTitle ?? '');
+  const [seoDescription, setSeoDescription] = useState(initialProduct?.seoDescription ?? '');
+  const [featured, setFeatured] = useState(initialProduct?.featured ?? false);
+  const [reason, setReason] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [saving, onClose]);
+
+  const willResetReview =
+    mode === 'edit' &&
+    initialProduct &&
+    (initialProduct.workflowState === 'APPROVED' ||
+      initialProduct.workflowState === 'PUBLISHED') &&
+    (name.trim() !== initialProduct.name ||
+      sku.trim().toUpperCase() !== initialProduct.sku ||
+      categoryId !== initialProduct.categoryId ||
+      description.trim() !== initialProduct.description ||
+      materials.trim() !== initialProduct.materialsAndComposition);
+
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!slugTouched) {
+      setSlug(slugifyName(val));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    setFormError(null);
+
+    const payload: AdminProductInput = {
+      name: name.trim(),
+      slug: slug.trim().toLowerCase(),
+      sku: sku.trim().toUpperCase(),
+      categoryId,
+      subtitle: subtitle.trim(),
+      description: description.trim(),
+      materialsAndComposition: materials.trim(),
+      priceGbp: Number(priceGbp),
+      salePriceGbp: salePriceGbp.trim() === '' ? null : Number(salePriceGbp),
+      seoTitle: seoTitle.trim() || `${name.trim()} | Shroom Bros UK`,
+      seoDescription: seoDescription.trim() || subtitle.trim(),
+      featured,
+      images: imageUrl.trim()
+        ? [{ url: imageUrl.trim(), alt: imageAlt.trim() || name.trim(), isPrimary: true }]
+        : [],
+      variants: [
+        {
+          sku: initialProduct?.variants[0]?.sku ?? `${sku.trim().toUpperCase()}-STD`,
+          label: initialProduct?.variants[0]?.label ?? 'Standard',
+          optionName: initialProduct?.variants[0]?.optionName ?? 'Edition',
+          optionValue: initialProduct?.variants[0]?.optionValue ?? 'Standard',
+          priceGbp: Number(priceGbp),
+          salePriceGbp: salePriceGbp.trim() === '' ? null : Number(salePriceGbp),
+          quantity: Math.max(0, Math.floor(Number(stockQty) || 0)),
+          lowStockThreshold: Math.max(0, Math.floor(Number(lowThreshold) || 5)),
+          availability,
+        },
+      ],
+      reason: reason.trim() || undefined,
+    };
+
+    try {
+      if (mode === 'create') {
+        await createAdminProductRequest(payload);
+        onSaved({
+          title: 'Draft product created',
+          detail: `${payload.name} entered PENDING_REVIEW. Human compliance approval is required before publication.`,
+        });
+      } else if (initialProduct) {
+        const res = await updateAdminProductRequest(initialProduct.id, payload);
+        onSaved({
+          title: res.resetToPending
+            ? 'Updated — returned to PENDING_REVIEW'
+            : 'Product updated',
+          detail: res.resetToPending
+            ? 'Material compliance fields changed; re-review is required prior to publishing.'
+            : `${payload.name} changes saved to Neon PostgreSQL.`,
+        });
+      }
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Unable to save product.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/55 p-3 sm:p-6 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-editor-title"
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-charcoal/15 bg-paper shadow-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-charcoal/12 px-6 py-4">
+          <div>
+            <h2
+              id="product-editor-title"
+              className="font-display text-xl font-semibold text-charcoal"
+            >
+              {mode === 'create' ? 'Create New Product Draft' : `Edit ${initialProduct?.name}`}
+            </h2>
+            <p className="text-xs text-charcoal-muted">
+              New products always default to PENDING_REVIEW and remain hidden from public routes
+              until manually approved.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close product modal"
+            className="inline-flex h-10 w-10 items-center justify-center rounded text-charcoal-muted hover:bg-cream-surface hover:text-charcoal"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5 text-sm">
+          {willResetReview && (
+            <div className="flex items-start gap-2.5 rounded-md border border-ochre-dark/45 bg-ochre/15 p-3 text-xs text-charcoal">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ochre-dark" aria-hidden="true" />
+              <p>
+                Editing material compliance fields (name, SKU, category, description, or
+                materials/composition) on an Approved or Published product automatically returns it
+                to <strong>PENDING_REVIEW</strong> for fresh reviewer verification.
+              </p>
+            </div>
+          )}
+
+          {formError && (
+            <div role="alert" className="rounded-md border border-red-800/30 bg-red-50 p-3 text-xs text-red-900">
+              {formError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-name">
+                Product Name *
+              </label>
+              <input
+                id="prod-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => handleNameChange(e.target.value)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-slug">
+                URL Slug *
+              </label>
+              <input
+                id="prod-slug"
+                type="text"
+                required
+                value={slug}
+                onChange={(e) => {
+                  setSlugTouched(true);
+                  setSlug(e.target.value);
+                }}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 font-mono text-sm text-charcoal"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-sku">
+                Primary SKU *
+              </label>
+              <input
+                id="prod-sku"
+                type="text"
+                required
+                placeholder="SB-MERCH-ITEM-001"
+                value={sku}
+                onChange={(e) => setSku(e.target.value.toUpperCase())}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 font-mono text-sm text-charcoal uppercase"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-cat">
+                Category *
+              </label>
+              <select
+                id="prod-cat"
+                required
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-subtitle">
+              Short Summary / Subtitle *
+            </label>
+            <input
+              id="prod-subtitle"
+              type="text"
+              required
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+              className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-desc">
+              Full Retail Description *
+            </label>
+            <textarea
+              id="prod-desc"
+              rows={3}
+              required
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-materials">
+              Materials, Ingredients &amp; Composition Disclosure *
+            </label>
+            <textarea
+              id="prod-materials"
+              rows={2}
+              required
+              value={materials}
+              onChange={(e) => setMaterials(e.target.value)}
+              placeholder="e.g. 100% unbleached GOTS-certified organic cotton canvas; non-ingestible lifestyle merchandise."
+              className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-price">
+                GBP Price (£) *
+              </label>
+              <input
+                id="prod-price"
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={priceGbp}
+                onChange={(e) => setPriceGbp(e.target.value)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 font-mono text-sm text-charcoal"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-sale">
+                Sale Price (£)
+              </label>
+              <input
+                id="prod-sale"
+                type="number"
+                step="0.01"
+                min="0"
+                value={salePriceGbp}
+                onChange={(e) => setSalePriceGbp(e.target.value)}
+                placeholder="Optional"
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 font-mono text-sm text-charcoal"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-stock">
+                Initial Stock
+              </label>
+              <input
+                id="prod-stock"
+                type="number"
+                min="0"
+                disabled={mode === 'edit'}
+                value={stockQty}
+                onChange={(e) => setStockQty(e.target.value)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 font-mono text-sm text-charcoal disabled:opacity-60"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-avail">
+                Availability
+              </label>
+              <select
+                id="prod-avail"
+                value={availability}
+                onChange={(e) => setAvailability(e.target.value as ProductAvailability)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+              >
+                <option value="IN_STOCK">IN_STOCK</option>
+                <option value="LOW_STOCK">LOW_STOCK</option>
+                <option value="OUT_OF_STOCK">OUT_OF_STOCK</option>
+                <option value="DEMO_ONLY">DEMO_ONLY</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-img">
+                Primary Image URL / Asset Path
+              </label>
+              <input
+                id="prod-img"
+                type="text"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 font-mono text-xs text-charcoal"
+              />
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {IMAGE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.url}
+                    type="button"
+                    onClick={() => {
+                      setImageUrl(preset.url);
+                      setImageAlt(preset.alt);
+                    }}
+                    className="rounded border border-charcoal/15 bg-cream-surface px-2 py-0.5 text-[11px] text-charcoal hover:border-forest"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-img-alt">
+                Image Alt Text
+              </label>
+              <input
+                id="prod-img-alt"
+                type="text"
+                value={imageAlt}
+                onChange={(e) => setImageAlt(e.target.value)}
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+              />
+              <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-charcoal">
+                <input
+                  type="checkbox"
+                  checked={featured}
+                  onChange={(e) => setFeatured(e.target.checked)}
+                  className="h-4 w-4 accent-forest"
+                />
+                Mark as Featured Storefront Listing
+              </label>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-seo-title">
+                SEO Title
+              </label>
+              <input
+                id="prod-seo-title"
+                type="text"
+                value={seoTitle}
+                onChange={(e) => setSeoTitle(e.target.value)}
+                placeholder="Defaults to Product Name | Shroom Bros UK"
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-seo-desc">
+                SEO Meta Description
+              </label>
+              <input
+                id="prod-seo-desc"
+                type="text"
+                value={seoDescription}
+                onChange={(e) => setSeoDescription(e.target.value)}
+                placeholder="Defaults to short summary"
+                className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-charcoal" htmlFor="prod-reason">
+              Audit / Change Note
+            </label>
+            <input
+              id="prod-reason"
+              type="text"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="Optional summary recorded in the governance audit log"
+              className="mt-1 w-full rounded-md border border-charcoal/20 bg-cream px-3 py-2 text-sm text-charcoal"
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 border-t border-charcoal/12 bg-cream-surface/40 px-6 py-4">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={saving}
+            className="min-h-[42px] rounded-md border border-charcoal/20 bg-paper px-4 text-sm font-medium text-charcoal hover:bg-cream-surface"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-md bg-forest px-5 text-sm font-medium text-cream hover:bg-forest-deep disabled:opacity-60"
+          >
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+            {saving
+              ? 'Saving...'
+              : mode === 'create'
+                ? 'Save Draft (PENDING_REVIEW)'
+                : 'Save Product Changes'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+function ProductPreviewModal({
+  product,
+  onClose,
+}: {
+  product: AdminProductItem;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-charcoal/55 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-preview-title"
+    >
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-charcoal/15 bg-paper p-6 shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b border-charcoal/12 pb-4">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <WorkflowStatusTag state={product.workflowState} />
+              <span className="font-mono text-xs text-charcoal-muted">{product.sku}</span>
+            </div>
+            <h2
+              id="product-preview-title"
+              className="mt-2 font-display text-2xl font-semibold text-charcoal"
+            >
+              {product.name}
+            </h2>
+            <p className="mt-0.5 text-sm text-charcoal-muted">{product.subtitle}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close product preview"
+            className="inline-flex h-10 w-10 items-center justify-center rounded text-charcoal-muted hover:bg-cream-surface hover:text-charcoal"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div>
+            {product.images[0] ? (
+              <img
+                src={product.images[0].url}
+                alt={product.images[0].alt}
+                className="aspect-[4/3] w-full rounded border border-charcoal/15 object-cover"
+              />
+            ) : (
+              <div className="flex aspect-[4/3] items-center justify-center rounded border border-charcoal/15 bg-cream-surface font-mono text-xs text-charcoal-muted">
+                No Image
+              </div>
+            )}
+            <dl className="mt-3 space-y-1.5 rounded border border-charcoal/12 bg-cream p-3 text-xs">
+              <div className="flex justify-between gap-2">
+                <dt className="text-charcoal-muted">Retail GBP</dt>
+                <dd className="font-mono font-semibold text-charcoal">
+                  {formatGbp(product.priceGbp)}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-charcoal-muted">Total Stock</dt>
+                <dd className="font-mono font-semibold text-charcoal">{product.totalStock}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-charcoal-muted">SEO Indexing</dt>
+                <dd className="font-mono text-charcoal">
+                  {product.seoNoIndex ? 'noindex' : 'indexable'}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="space-y-4 sm:col-span-2">
+            <div>
+              <h3 className="text-xs font-semibold tracking-wide text-charcoal-muted uppercase">
+                Description
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-charcoal">{product.description}</p>
+            </div>
+            <div>
+              <h3 className="text-xs font-semibold tracking-wide text-charcoal-muted uppercase">
+                Materials &amp; Composition
+              </h3>
+              <p className="mt-1 text-sm leading-relaxed text-charcoal">
+                {product.materialsAndComposition}
+              </p>
+            </div>
+            {product.review && (
+              <div className="rounded border border-charcoal/12 bg-cream p-3 text-xs">
+                <p className="font-semibold text-charcoal">Latest Compliance Review Record</p>
+                <p className="mt-1 text-charcoal-muted">
+                  Eligibility Verified: {product.review.legalEligibilityVerified ? 'Yes' : 'No'} ·
+                  Controlled Substance Cleared:{' '}
+                  {product.review.controlledSubstanceCleared ? 'Yes' : 'No'}
+                </p>
+                {product.review.reviewNotes && (
+                  <p className="mt-1 text-charcoal">{product.review.reviewNotes}</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

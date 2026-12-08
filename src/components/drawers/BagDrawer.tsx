@@ -1,0 +1,175 @@
+import React, { useEffect } from 'react';
+import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { useBag } from '../../context/BagContext';
+import { useRouter } from '../../context/RouterContext';
+import { formatGbp } from '../../shared/compliance';
+import { MediaFrame } from '../ui/MediaFrame';
+
+export function BagDrawer() {
+  const { items, subtotalGbp, isBagOpen, closeBag, updateQuantity, removeItem, clearBag } = useBag();
+  const { navigate } = useRouter();
+
+  useEffect(() => {
+    if (!isBagOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeBag();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isBagOpen, closeBag]);
+
+  if (!isBagOpen) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-charcoal/45 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Demonstration shopping bag"
+    >
+      <div className="flex h-full w-full max-w-md flex-col border-l border-charcoal/15 bg-paper shadow-2xl">
+        <div className="flex items-center justify-between border-b border-charcoal/10 px-6 py-4">
+          <div className="flex items-center gap-2.5">
+            <ShoppingBag className="h-5 w-5 text-forest" aria-hidden="true" />
+            <h2 className="font-display text-lg font-semibold text-charcoal">
+              Demonstration Bag
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={closeBag}
+            aria-label="Close shopping bag"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-charcoal-muted hover:bg-cream-surface hover:text-charcoal"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="border-b border-charcoal/10 bg-cream px-6 py-3 text-xs leading-relaxed text-charcoal-muted">
+          Phase 1 demonstration preview only. Payment processing, checkout, and shipping calculations
+          are intentionally disabled.
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          {items.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center py-12 text-center">
+              <p className="font-display text-lg font-medium text-charcoal">Your demo bag is empty</p>
+              <p className="mt-2 max-w-xs text-sm text-charcoal-muted">
+                Browse the non-controlled botanical lifestyle merchandise to test variant selection
+                and bag state.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  closeBag();
+                  navigate('/shop');
+                }}
+                className="mt-6 rounded-md bg-forest px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-forest-deep"
+              >
+                Explore Demo Catalogue
+              </button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-charcoal/10">
+              {items.map((item) => (
+                <li key={item.sku} className="flex gap-4 py-4">
+                  <div className="w-24 shrink-0 overflow-hidden rounded-md border border-charcoal/10">
+                    <MediaFrame src={item.imageUrl} alt={item.imageAlt} aspect="4:3" />
+                  </div>
+                  <div className="flex min-w-0 flex-1 flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <a
+                          href={`/shop/${item.slug}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            closeBag();
+                            navigate(`/shop/${item.slug}`);
+                          }}
+                          className="truncate font-display text-sm font-semibold text-charcoal hover:text-forest"
+                        >
+                          {item.name}
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.sku)}
+                          aria-label={`Remove ${item.name}`}
+                          className="text-charcoal-muted hover:text-charcoal"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <p className="mt-0.5 text-xs text-charcoal-muted">
+                        {item.variantLabel} · <span className="font-mono">{item.sku}</span>
+                      </p>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between">
+                      <div className="inline-flex items-center rounded-md border border-charcoal/15 bg-cream">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.sku, item.quantity - 1)}
+                          aria-label={`Decrease quantity of ${item.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center text-charcoal hover:bg-cream-surface"
+                        >
+                          <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <span className="w-8 text-center text-xs font-medium tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.sku, item.quantity + 1)}
+                          aria-label={`Increase quantity of ${item.name}`}
+                          className="inline-flex h-8 w-8 items-center justify-center text-charcoal hover:bg-cream-surface"
+                        >
+                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <span className="text-sm font-semibold text-charcoal tabular-nums">
+                        {formatGbp(item.unitPriceGbp * item.quantity)}
+                      </span>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {items.length > 0 && (
+          <div className="border-t border-charcoal/10 bg-cream px-6 py-5">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-charcoal-muted">Demo Subtotal (GBP)</span>
+              <span className="text-base font-semibold text-charcoal tabular-nums">
+                {formatGbp(subtotalGbp)}
+              </span>
+            </div>
+            <p className="mt-2 text-xs text-charcoal-muted">
+              Checkout, payment processing, and UK delivery quotes are disabled during Phase 1
+              foundation testing.
+            </p>
+            <div className="mt-4 flex gap-3">
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="flex-1 cursor-not-allowed rounded-md bg-charcoal/20 px-4 py-2.5 text-sm font-medium text-charcoal/60"
+              >
+                Checkout Disabled (Phase 1)
+              </button>
+              <button
+                type="button"
+                onClick={clearBag}
+                className="rounded-md border border-charcoal/20 px-4 py-2.5 text-sm font-medium text-charcoal hover:bg-cream-surface"
+              >
+                Clear
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

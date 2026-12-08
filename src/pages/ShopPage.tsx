@@ -1,0 +1,217 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Search, SlidersHorizontal } from 'lucide-react';
+import { ProductCard } from '../components/ui/ProductCard';
+import { useRouter } from '../context/RouterContext';
+import { fetchPublishedCatalogue } from '../services/catalogueClient';
+import type { PublicProduct } from '../shared/types';
+
+const CATEGORY_OPTIONS = [
+  'All',
+  'Carry Goods',
+  'Homeware',
+  'Stationery',
+  'Apparel',
+  'Gifting',
+] as const;
+
+type SortMode = 'featured' | 'price-asc' | 'price-desc';
+
+export function ShopPage() {
+  const { searchParams, navigate } = useRouter();
+  const initialQuery = searchParams.get('q') ?? '';
+
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
+  const [sortMode, setSortMode] = useState<SortMode>('featured');
+  const [products, setProducts] = useState<PublicProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSearchQuery(searchParams.get('q') ?? '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    fetchPublishedCatalogue()
+      .then((list) => {
+        if (!active) return;
+        setProducts(list);
+        setError(null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setError('Unable to load the demonstration catalogue.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleProducts = useMemo(() => {
+    const cleanQuery = searchQuery.trim().toLowerCase();
+    const filtered = products.filter((product) => {
+      if (selectedCategory !== 'All' && product.category !== selectedCategory) {
+        return false;
+      }
+      if (cleanQuery.length > 0) {
+        const haystack = [
+          product.name,
+          product.sku,
+          product.category,
+          product.subtitle,
+          product.searchMetadata.searchableText,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return haystack.includes(cleanQuery);
+      }
+      return true;
+    });
+
+    if (sortMode === 'price-asc') {
+      return [...filtered].sort((a, b) => a.priceGbp - b.priceGbp);
+    }
+    if (sortMode === 'price-desc') {
+      return [...filtered].sort((a, b) => b.priceGbp - a.priceGbp);
+    }
+    return filtered;
+  }, [products, selectedCategory, searchQuery, sortMode]);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div className="border-b border-charcoal/10 pb-8">
+        <p className="text-xs font-medium tracking-wider text-forest uppercase">
+          Demo Catalogue · Non-Controlled Merchandise
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
+          Shop Botanical Merchandise
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
+          All listings shown below are demonstration placeholders representing non-controlled UK
+          retail merchandise. Unapproved or staged product imports are excluded from this view and
+          remain isolated in{' '}
+          <a
+            href="/governance"
+            onClick={(e) => {
+              e.preventDefault();
+              navigate('/governance');
+            }}
+            className="font-medium text-forest underline underline-offset-4"
+          >
+            Catalogue Governance
+          </a>
+          .
+        </p>
+      </div>
+
+      {/* Filter & Search Bar */}
+      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Filter by product category"
+        >
+          {CATEGORY_OPTIONS.map((category) => {
+            const active = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={`min-h-[44px] whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-medium transition-colors sm:min-h-[40px] ${
+                  active
+                    ? 'bg-forest text-cream'
+                    : 'border border-charcoal/15 bg-paper text-charcoal-muted hover:border-forest/40 hover:text-charcoal'
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-charcoal-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter by title or SKU..."
+              aria-label="Filter catalogue by title or SKU"
+              className="min-h-[44px] w-full rounded-md border border-charcoal/15 bg-paper pr-3 pl-9 text-sm text-charcoal placeholder:text-charcoal-muted/70 focus:border-forest focus:outline-none sm:min-h-[40px] sm:w-60"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-charcoal-muted" aria-hidden="true" />
+            <label htmlFor="sort-catalogue" className="sr-only">
+              Sort products
+            </label>
+            <select
+              id="sort-catalogue"
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value as SortMode)}
+              className="min-h-[44px] w-full rounded-md border border-charcoal/15 bg-paper px-3 text-sm text-charcoal focus:border-forest focus:outline-none sm:min-h-[40px] sm:w-auto"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High (£)</option>
+              <option value="price-desc">Price: High to Low (£)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Results Count */}
+      <div className="mt-6 text-xs text-charcoal-muted tabular-nums">
+        Showing {visibleProducts.length} approved demo {visibleProducts.length === 1 ? 'item' : 'items'}
+      </div>
+
+      {/* Product Grid */}
+      {loading ? (
+        <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2, 3, 4].map((idx) => (
+            <div key={idx} className="aspect-[4/3] animate-pulse rounded-lg bg-cream-surface" />
+          ))}
+        </div>
+      ) : error ? (
+        <div className="mt-6 rounded-lg border border-charcoal/15 bg-paper p-8 text-center text-sm text-charcoal-muted">
+          {error}
+        </div>
+      ) : visibleProducts.length === 0 ? (
+        <div className="mt-6 rounded-lg border border-charcoal/15 bg-paper p-10 text-center">
+          <p className="font-display text-lg font-medium text-charcoal">
+            No demonstration items match your filters
+          </p>
+          <p className="mt-2 text-sm text-charcoal-muted">
+            Reset the category or search filter to view all approved Phase 1 merchandise.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory('All');
+              setSearchQuery('');
+            }}
+            className="mt-5 min-h-[44px] rounded-md bg-forest px-5 py-2.5 text-sm font-medium text-cream hover:bg-forest-deep"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
