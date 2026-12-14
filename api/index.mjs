@@ -792,8 +792,15 @@ var shroomdexEntries = pgTable(
 
 // src/db/client.ts
 var globalCache = globalThis;
+function cleanEnvValue(raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
 function isDatabaseConfigured() {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = cleanEnvValue(process.env.DATABASE_URL);
   return Boolean(url && !url.includes("MY_DATABASE_URL") && url.startsWith("postgres"));
 }
 function getDb() {
@@ -802,7 +809,7 @@ function getDb() {
   }
   if (!globalCache.__sbNeonPool) {
     globalCache.__sbNeonPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: cleanEnvValue(process.env.DATABASE_URL),
       max: 3,
       idleTimeoutMillis: 1e4,
       connectionTimeoutMillis: 5e3
@@ -1795,19 +1802,26 @@ async function sendAdminAccountNotification(params, transportOptions) {
 }
 
 // src/server/auth.ts
+function cleanEnvValue2(raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
 function isAuthSecretConfigured() {
-  const secret = process.env.BETTER_AUTH_SECRET?.trim() ?? "";
+  const secret = cleanEnvValue2(process.env.BETTER_AUTH_SECRET);
   return secret.length >= 32 && !secret.includes("MY_BETTER_AUTH_SECRET") && !secret.includes("REPLACE_WITH");
 }
 function isDeployedVercelRuntime() {
   return process.env.VERCEL === "1" || process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
 }
 function normalizeOriginCandidate(raw, isHostOnly = false) {
-  const trimmed = raw?.trim();
+  const trimmed = cleanEnvValue2(raw);
   if (!trimmed || trimmed.startsWith("MY_") || trimmed.includes("REPLACE_WITH")) {
     return null;
   }
-  const withScheme = isHostOnly && !/^https?:\/\//i.test(trimmed) ? `https://${trimmed}` : trimmed;
+  const withScheme = !/^https?:\/\//i.test(trimmed) && (isHostOnly || !trimmed.includes("://")) ? `https://${trimmed}` : trimmed;
   try {
     return new URL(withScheme).origin;
   } catch {
@@ -1882,7 +1896,7 @@ function buildAuthInstance() {
     appName: "Shroom Bros UK",
     baseURL,
     basePath: "/api/auth",
-    secret: process.env.BETTER_AUTH_SECRET.trim(),
+    secret: cleanEnvValue2(process.env.BETTER_AUTH_SECRET),
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: schema_exports,
@@ -2146,38 +2160,58 @@ function requireServerRoles(allowedRoles, resolver = betterAuthSessionResolver) 
 // src/server/env.ts
 import fs from "fs";
 import path from "path";
-function parseOptionalHttpOrigin(rawValue, varName) {
-  const trimmed = rawValue?.trim();
-  if (!trimmed || trimmed === "MY_APP_URL" || trimmed.startsWith("MY_") || trimmed.includes("REPLACE_WITH")) {
+function stripSurroundingQuotes(raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+function parseOptionalHttpOrigin(rawValue, varName, isVercel) {
+  const cleaned = stripSurroundingQuotes(rawValue);
+  if (!cleaned || cleaned === "MY_APP_URL" || cleaned.startsWith("MY_") || cleaned.includes("REPLACE_WITH")) {
     return null;
   }
-  let parsedUrl;
+  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
   try {
-    parsedUrl = new URL(trimmed);
-  } catch {
-    throw new Error(`Invalid ${varName} "${trimmed}". Expected a valid http(s) URL.`);
+    const parsedUrl = new URL(withScheme);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      if (isVercel) {
+        console.warn(`[env] Ignoring invalid ${varName} protocol "${parsedUrl.protocol}".`);
+        return null;
+      }
+      throw new Error(`Invalid ${varName} protocol "${parsedUrl.protocol}". Use http: or https:.`);
+    }
+    return parsedUrl.origin;
+  } catch (err) {
+    if (isVercel) {
+      console.warn(`[env] Ignoring malformed ${varName} "${cleaned}".`);
+      return null;
+    }
+    if (err instanceof Error && err.message.startsWith("Invalid ")) throw err;
+    throw new Error(`Invalid ${varName} "${cleaned}". Expected a valid http(s) URL.`);
   }
-  if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-    throw new Error(`Invalid ${varName} protocol "${parsedUrl.protocol}". Use http: or https:.`);
-  }
-  return parsedUrl.origin;
 }
 function validateServerEnv(options) {
-  const rawNodeEnv = process.env.NODE_ENV ?? "development";
-  if (rawNodeEnv !== "development" && rawNodeEnv !== "production" && rawNodeEnv !== "test") {
+  const isVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
+  const rawNodeEnv = stripSurroundingQuotes(process.env.NODE_ENV) || "development";
+  const nodeEnv = rawNodeEnv === "production" || rawNodeEnv === "test" || rawNodeEnv === "development" ? rawNodeEnv : isVercel ? "production" : (() => {
     throw new Error(
       `Invalid NODE_ENV "${rawNodeEnv}". Expected "development", "production", or "test".`
     );
-  }
-  const rawPort = process.env.PORT ?? "3000";
+  })();
+  const rawPort = stripSurroundingQuotes(process.env.PORT) || "3000";
   const parsedPort = Number(rawPort);
-  if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
+  const port = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : isVercel ? 3e3 : (() => {
     throw new Error(`Invalid PORT "${rawPort}". Expected an integer between 1 and 65535.`);
-  }
-  const appOrigin = parseOptionalHttpOrigin(process.env.APP_URL, "APP_URL");
-  const betterAuthOrigin = parseOptionalHttpOrigin(process.env.BETTER_AUTH_URL, "BETTER_AUTH_URL");
-  const isVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
-  const isProduction = rawNodeEnv === "production";
+  })();
+  const appOrigin = parseOptionalHttpOrigin(process.env.APP_URL, "APP_URL", isVercel);
+  const betterAuthOrigin = parseOptionalHttpOrigin(
+    process.env.BETTER_AUTH_URL,
+    "BETTER_AUTH_URL",
+    isVercel
+  );
+  const isProduction = nodeEnv === "production";
   if (options?.requireStandaloneDist && isProduction && !isVercel && options.projectRootDir) {
     const distDir = path.resolve(options.projectRootDir, "dist");
     const distIndex = path.join(distDir, "index.html");
@@ -2188,8 +2222,8 @@ function validateServerEnv(options) {
     }
   }
   return {
-    port: parsedPort,
-    nodeEnv: rawNodeEnv,
+    port,
+    nodeEnv,
     isProduction,
     isVercel,
     appOrigin,
@@ -10968,7 +11002,8 @@ async function vercelApiHandler(req, res) {
     res.end(
       JSON.stringify({
         error: "Server configuration failed to initialise.",
-        code: "SERVER_INIT_ERROR"
+        code: "SERVER_INIT_ERROR",
+        reason: cachedInitErrorMessage
       })
     );
     return;

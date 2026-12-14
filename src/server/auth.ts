@@ -22,8 +22,19 @@ export interface AuthReadinessStatus {
   reasonIfDisabled?: string;
 }
 
+function cleanEnvValue(raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? '';
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function isAuthSecretConfigured(): boolean {
-  const secret = process.env.BETTER_AUTH_SECRET?.trim() ?? '';
+  const secret = cleanEnvValue(process.env.BETTER_AUTH_SECRET);
   return (
     secret.length >= 32 &&
     !secret.includes('MY_BETTER_AUTH_SECRET') &&
@@ -40,11 +51,14 @@ function isDeployedVercelRuntime(): boolean {
 }
 
 function normalizeOriginCandidate(raw: string | undefined, isHostOnly = false): string | null {
-  const trimmed = raw?.trim();
+  const trimmed = cleanEnvValue(raw);
   if (!trimmed || trimmed.startsWith('MY_') || trimmed.includes('REPLACE_WITH')) {
     return null;
   }
-  const withScheme = isHostOnly && !/^https?:\/\//i.test(trimmed) ? `https://${trimmed}` : trimmed;
+  const withScheme =
+    !/^https?:\/\//i.test(trimmed) && (isHostOnly || !trimmed.includes('://'))
+      ? `https://${trimmed}`
+      : trimmed;
   try {
     return new URL(withScheme).origin;
   } catch {
@@ -131,7 +145,7 @@ function buildAuthInstance() {
     appName: 'Shroom Bros UK',
     baseURL,
     basePath: '/api/auth',
-    secret: process.env.BETTER_AUTH_SECRET!.trim(),
+    secret: cleanEnvValue(process.env.BETTER_AUTH_SECRET),
     database: drizzleAdapter(db, {
       provider: 'pg',
       schema,

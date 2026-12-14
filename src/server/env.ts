@@ -10,50 +10,89 @@ export interface ValidatedServerEnv {
   betterAuthOrigin: string | null;
 }
 
-function parseOptionalHttpOrigin(rawValue: string | undefined, varName: string): string | null {
-  const trimmed = rawValue?.trim();
+function stripSurroundingQuotes(raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? '';
   if (
-    !trimmed ||
-    trimmed === 'MY_APP_URL' ||
-    trimmed.startsWith('MY_') ||
-    trimmed.includes('REPLACE_WITH')
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
+function parseOptionalHttpOrigin(
+  rawValue: string | undefined,
+  varName: string,
+  isVercel: boolean
+): string | null {
+  const cleaned = stripSurroundingQuotes(rawValue);
+  if (
+    !cleaned ||
+    cleaned === 'MY_APP_URL' ||
+    cleaned.startsWith('MY_') ||
+    cleaned.includes('REPLACE_WITH')
   ) {
     return null;
   }
-  let parsedUrl: URL;
+  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
   try {
-    parsedUrl = new URL(trimmed);
-  } catch {
-    throw new Error(`Invalid ${varName} "${trimmed}". Expected a valid http(s) URL.`);
+    const parsedUrl = new URL(withScheme);
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      if (isVercel) {
+        console.warn(`[env] Ignoring invalid ${varName} protocol "${parsedUrl.protocol}".`);
+        return null;
+      }
+      throw new Error(`Invalid ${varName} protocol "${parsedUrl.protocol}". Use http: or https:.`);
+    }
+    return parsedUrl.origin;
+  } catch (err) {
+    if (isVercel) {
+      console.warn(`[env] Ignoring malformed ${varName} "${cleaned}".`);
+      return null;
+    }
+    if (err instanceof Error && err.message.startsWith('Invalid ')) throw err;
+    throw new Error(`Invalid ${varName} "${cleaned}". Expected a valid http(s) URL.`);
   }
-  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-    throw new Error(`Invalid ${varName} protocol "${parsedUrl.protocol}". Use http: or https:.`);
-  }
-  return parsedUrl.origin;
 }
 
 export function validateServerEnv(options?: {
   projectRootDir?: string;
   requireStandaloneDist?: boolean;
 }): ValidatedServerEnv {
-  const rawNodeEnv = process.env.NODE_ENV ?? 'development';
-  if (rawNodeEnv !== 'development' && rawNodeEnv !== 'production' && rawNodeEnv !== 'test') {
-    throw new Error(
-      `Invalid NODE_ENV "${rawNodeEnv}". Expected "development", "production", or "test".`
-    );
-  }
-
-  const rawPort = process.env.PORT ?? '3000';
-  const parsedPort = Number(rawPort);
-  if (!Number.isInteger(parsedPort) || parsedPort < 1 || parsedPort > 65535) {
-    throw new Error(`Invalid PORT "${rawPort}". Expected an integer between 1 and 65535.`);
-  }
-
-  const appOrigin = parseOptionalHttpOrigin(process.env.APP_URL, 'APP_URL');
-  const betterAuthOrigin = parseOptionalHttpOrigin(process.env.BETTER_AUTH_URL, 'BETTER_AUTH_URL');
-
   const isVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
-  const isProduction = rawNodeEnv === 'production';
+
+  const rawNodeEnv = stripSurroundingQuotes(process.env.NODE_ENV) || 'development';
+  const nodeEnv: 'development' | 'production' | 'test' =
+    rawNodeEnv === 'production' || rawNodeEnv === 'test' || rawNodeEnv === 'development'
+      ? rawNodeEnv
+      : isVercel
+        ? 'production'
+        : (() => {
+            throw new Error(
+              `Invalid NODE_ENV "${rawNodeEnv}". Expected "development", "production", or "test".`
+            );
+          })();
+
+  const rawPort = stripSurroundingQuotes(process.env.PORT) || '3000';
+  const parsedPort = Number(rawPort);
+  const port =
+    Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535
+      ? parsedPort
+      : isVercel
+        ? 3000
+        : (() => {
+            throw new Error(`Invalid PORT "${rawPort}". Expected an integer between 1 and 65535.`);
+          })();
+
+  const appOrigin = parseOptionalHttpOrigin(process.env.APP_URL, 'APP_URL', isVercel);
+  const betterAuthOrigin = parseOptionalHttpOrigin(
+    process.env.BETTER_AUTH_URL,
+    'BETTER_AUTH_URL',
+    isVercel
+  );
+
+  const isProduction = nodeEnv === 'production';
 
   if (options?.requireStandaloneDist && isProduction && !isVercel && options.projectRootDir) {
     const distDir = path.resolve(options.projectRootDir, 'dist');
@@ -66,8 +105,8 @@ export function validateServerEnv(options?: {
   }
 
   return {
-    port: parsedPort,
-    nodeEnv: rawNodeEnv,
+    port,
+    nodeEnv,
     isProduction,
     isVercel,
     appOrigin,

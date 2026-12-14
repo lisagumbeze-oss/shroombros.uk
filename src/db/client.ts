@@ -20,8 +20,19 @@ interface GlobalDbCache {
 
 const globalCache = globalThis as unknown as GlobalDbCache;
 
+function cleanEnvValue(raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? '';
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 export function isDatabaseConfigured(): boolean {
-  const url = process.env.DATABASE_URL?.trim();
+  const url = cleanEnvValue(process.env.DATABASE_URL);
   return Boolean(url && !url.includes('MY_DATABASE_URL') && url.startsWith('postgres'));
 }
 
@@ -32,7 +43,7 @@ export function getDb(): AppDatabase | null {
 
   if (!globalCache.__sbNeonPool) {
     globalCache.__sbNeonPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: cleanEnvValue(process.env.DATABASE_URL),
       max: 3,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 5_000,

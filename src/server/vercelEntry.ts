@@ -59,6 +59,7 @@ export default async function vercelApiHandler(
       JSON.stringify({
         error: 'Server configuration failed to initialise.',
         code: 'SERVER_INIT_ERROR',
+        reason: cachedInitErrorMessage,
       })
     );
     return;
