@@ -1,0 +1,6 @@
+{
+  "name": "Shroom Bros UK",
+  "description": "Independent botanical lifestyle merchandise storefront and compliance-first catalogue foundation for Shroom Bros UK.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
