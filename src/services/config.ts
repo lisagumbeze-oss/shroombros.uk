@@ -8,6 +8,7 @@ export const SITE_CONFIG = {
   brandName: 'Shroom Bros UK',
   domain: 'https://shroombros.uk',
   supportEmail: 'support@shroombros.uk',
+  whatsappUrl: 'https://wa.me/447456046099',
   country: 'United Kingdom',
   currencyCode: 'GBP' as const,
   currencySymbol: '£',

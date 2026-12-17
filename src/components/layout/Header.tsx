@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
+import { SITE_CONFIG } from '../../services/config';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -92,6 +94,17 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
 
         {/* Zone 3: Utility Controls */}
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+          <a
+            href={SITE_CONFIG.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat on WhatsApp"
+            title="Chat on WhatsApp"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-[#25D366] transition-colors hover:bg-cream-surface hover:text-forest"
+          >
+            <WhatsAppIcon className="h-[18px] w-[18px]" />
+          </a>
+
           <button
             type="button"
             onClick={onOpenSearch}

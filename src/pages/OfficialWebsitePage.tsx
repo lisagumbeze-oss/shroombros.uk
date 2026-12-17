@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { SITE_CONFIG } from '../services/config';
 
 export function OfficialWebsitePage() {
@@ -33,6 +34,19 @@ export function OfficialWebsitePage() {
           <ul className="mt-4 space-y-2.5 text-sm text-charcoal-muted">
             <li>• Official UK Domain: <strong className="text-charcoal">https://shroombros.uk</strong></li>
             <li>• Official Email: <strong className="text-charcoal">{SITE_CONFIG.supportEmail}</strong></li>
+            <li>
+              • Official WhatsApp:{' '}
+              <a
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Official Shroom Bros UK WhatsApp"
+                className="inline-flex items-center gap-1.5 font-medium text-[#25D366] underline underline-offset-4 hover:text-forest"
+              >
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                <span>Chat via Official WhatsApp</span>
+              </a>
+            </li>
             <li>• Canadian Sister Reference: <strong className="text-charcoal">https://shroombros.co</strong></li>
           </ul>
         </section>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useRouter } from '../../context/RouterContext';
 import { SITE_CONFIG } from '../../services/config';
+import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 export function Footer() {
   const { navigate } = useRouter();
@@ -30,6 +31,20 @@ export function Footer() {
                 className="text-ochre underline decoration-ochre/60 underline-offset-4 transition-colors hover:text-forest"
               >
                 {SITE_CONFIG.supportEmail}
+              </a>
+            </p>
+            <p className="mt-2.5 text-sm">
+              <a
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                className="inline-flex items-center gap-2 text-[#25D366] transition-colors hover:text-forest"
+              >
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                <span className="underline decoration-[#25D366]/60 underline-offset-4">
+                  WhatsApp Support
+                </span>
               </a>
             </p>
             <p className="mt-2 text-xs text-charcoal-muted">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Mail } from 'lucide-react';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { SITE_CONFIG } from '../services/config';
 import { submitContactPlaceholder } from '../services/catalogueClient';
 
@@ -73,6 +74,18 @@ export function ContactPage() {
                 {SITE_CONFIG.supportEmail}
               </a>
             </p>
+            <div className="mt-4 border-t border-charcoal/10 pt-4">
+              <a
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                className="inline-flex items-center gap-2 text-sm font-medium text-[#25D366] underline underline-offset-4 transition-colors hover:text-forest"
+              >
+                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            </div>
             <p className="mt-4 text-xs leading-relaxed text-charcoal-muted">
               Operating Region: United Kingdom · Currency: GBP (£)
               <br />

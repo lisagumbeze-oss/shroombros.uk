@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
 import { MediaFrame } from '../components/ui/MediaFrame';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { fetchPublishedProductDetail } from '../services/catalogueClient';
+import { SITE_CONFIG } from '../services/config';
 import { formatGbpOrEnquiry } from '../shared/compliance';
 import type { ProductVariant, PublicProduct } from '../shared/types';
 
@@ -239,6 +241,16 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   >
                     <span>Request UK Pricing &amp; Order Enquiry</span>
                   </button>
+                  <a
+                    href={SITE_CONFIG.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Enquire on WhatsApp"
+                    className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#25D366]/45 bg-paper px-6 text-sm font-semibold text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/10"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                    <span>Enquire on WhatsApp</span>
+                  </a>
                   <p className="mt-2.5 text-center text-xs text-charcoal-muted">
                     Price on Enquiry — customer ordering, live shipping rates, and print production
                     fulfilment are disabled until UK GBP pricing &amp; supplier integration are verified.

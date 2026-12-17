@@ -1,4 +1,5 @@
 import React from 'react';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { SITE_CONFIG } from '../services/config';
 
 export function DeliveryReturnsPage() {
@@ -57,6 +58,17 @@ export function DeliveryReturnsPage() {
               className="font-medium text-forest underline underline-offset-4"
             >
               {SITE_CONFIG.supportEmail}
+            </a>{' '}
+            or via{' '}
+            <a
+              href={SITE_CONFIG.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat on WhatsApp"
+              className="inline-flex items-center gap-1 font-medium text-[#25D366] underline underline-offset-4 hover:text-forest"
+            >
+              <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+              <span>WhatsApp</span>
             </a>
             .
           </p>

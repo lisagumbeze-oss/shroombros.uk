@@ -5,8 +5,10 @@ import { SearchOverlay } from './components/drawers/SearchOverlay';
 import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
+import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
+import { SITE_CONFIG } from './services/config';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { BlogPage } from './pages/BlogPage';
@@ -130,6 +132,17 @@ function AppShell() {
       <SearchOverlay isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
       <BagDrawer />
       <AccountPlaceholderModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} />
+
+      <a
+        href={SITE_CONFIG.whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+        className="fixed bottom-5 left-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-[#12101d]/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.28)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366]"
+      >
+        <WhatsAppIcon className="h-6 w-6" />
+      </a>
     </div>
   );
 }
