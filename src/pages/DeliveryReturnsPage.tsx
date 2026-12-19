@@ -29,9 +29,10 @@ export function DeliveryReturnsPage() {
 
         <section>
           <h2 className="font-display text-xl font-medium text-charcoal">
-            2. Planned UK Delivery Structure
+            2. Minimum Order &amp; Planned UK Delivery Structure
           </h2>
           <p className="mt-2">
+            The minimum order requirement is <strong className="text-charcoal">£{SITE_CONFIG.minimumOrderGbp}.00 (GBP)</strong>.
             Once commercial operations are approved and enabled in a subsequent development phase,
             this page will detail UK domestic carrier options, dispatch cut-off times, postage rates
             in GBP (£), and packaging standards.

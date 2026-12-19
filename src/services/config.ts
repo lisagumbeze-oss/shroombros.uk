@@ -12,6 +12,7 @@ export const SITE_CONFIG = {
   country: 'United Kingdom',
   currencyCode: 'GBP' as const,
   currencySymbol: '£',
+  minimumOrderGbp: 100,
   phaseLabel: 'Phase 2 Infrastructure Foundation (Demonstration Storefront)',
   infrastructure: {
     hosting: 'Vercel (lhr1)',

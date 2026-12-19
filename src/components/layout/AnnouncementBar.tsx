@@ -12,7 +12,7 @@ export function AnnouncementBar() {
     <div className="border-b border-ochre/25 bg-paper text-ochre">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
         <p className="truncate font-medium tracking-wide text-ochre">
-          Shroom Bros UK · Official Domain: shroombros.uk · Support: support@shroombros.uk
+          Shroom Bros UK · Official Domain: shroombros.uk · Minimum Order: £100 · Support: support@shroombros.uk
         </p>
         <button
           type="button"

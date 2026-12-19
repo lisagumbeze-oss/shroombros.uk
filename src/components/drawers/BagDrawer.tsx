@@ -6,7 +6,18 @@ import { formatGbp } from '../../shared/compliance';
 import { MediaFrame } from '../ui/MediaFrame';
 
 export function BagDrawer() {
-  const { items, subtotalGbp, isBagOpen, closeBag, updateQuantity, removeItem, clearBag } = useBag();
+  const {
+    items,
+    subtotalGbp,
+    minimumOrderGbp,
+    meetsMinimumOrder,
+    remainingForMinimumOrderGbp,
+    isBagOpen,
+    closeBag,
+    updateQuantity,
+    removeItem,
+    clearBag,
+  } = useBag();
   const { navigate } = useRouter();
 
   useEffect(() => {
@@ -46,8 +57,8 @@ export function BagDrawer() {
         </div>
 
         <div className="border-b border-charcoal/10 bg-cream px-6 py-3 text-xs leading-relaxed text-charcoal-muted">
-          Phase 1 demonstration preview only. Payment processing, checkout, and shipping calculations
-          are intentionally disabled.
+          Minimum order value is <strong className="text-ochre">{formatGbp(minimumOrderGbp)}</strong>.
+          Phase 1 demonstration preview only — payment processing and live checkout are currently disabled.
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
@@ -140,6 +151,27 @@ export function BagDrawer() {
 
         {items.length > 0 && (
           <div className="border-t border-charcoal/10 bg-cream px-6 py-5">
+            <div className="mb-3 rounded-lg border border-ochre/20 bg-paper p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className={meetsMinimumOrder ? 'font-semibold text-forest' : 'text-ochre'}>
+                  {meetsMinimumOrder
+                    ? `Minimum order of ${formatGbp(minimumOrderGbp)} met`
+                    : `Add ${formatGbp(remainingForMinimumOrderGbp)} more to meet the ${formatGbp(minimumOrderGbp)} minimum order`}
+                </span>
+                <span className="font-mono text-[11px] text-charcoal-muted tabular-nums">
+                  {Math.min(100, Math.round((subtotalGbp / minimumOrderGbp) * 100))}%
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-cream-surface">
+                <div
+                  className={`h-full transition-all duration-300 ${
+                    meetsMinimumOrder ? 'bg-forest' : 'bg-ochre'
+                  }`}
+                  style={{ width: `${Math.min(100, (subtotalGbp / minimumOrderGbp) * 100)}%` }}
+                />
+              </div>
+            </div>
+
             <div className="flex items-center justify-between text-sm">
               <span className="text-charcoal-muted">Demo Subtotal (GBP)</span>
               <span className="text-base font-semibold text-charcoal tabular-nums">
@@ -147,8 +179,9 @@ export function BagDrawer() {
               </span>
             </div>
             <p className="mt-2 text-xs text-charcoal-muted">
-              Checkout, payment processing, and UK delivery quotes are disabled during Phase 1
-              foundation testing.
+              {meetsMinimumOrder
+                ? `Your bag satisfies the ${formatGbp(minimumOrderGbp)} minimum order requirement. Checkout remains disabled during Phase 1 testing.`
+                : `Orders must be at least ${formatGbp(minimumOrderGbp)} before proceeding to checkout.`}
             </p>
             <div className="mt-4 flex gap-3">
               <button
@@ -157,7 +190,9 @@ export function BagDrawer() {
                 aria-disabled="true"
                 className="flex-1 cursor-not-allowed rounded-md bg-charcoal/20 px-4 py-2.5 text-sm font-medium text-charcoal/60"
               >
-                Checkout Disabled (Phase 1)
+                {meetsMinimumOrder
+                  ? 'Minimum Met · Checkout Disabled'
+                  : `Minimum Order ${formatGbp(minimumOrderGbp)} Required`}
               </button>
               <button
                 type="button"

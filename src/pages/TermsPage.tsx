@@ -45,9 +45,10 @@ export function TermsPage() {
           </h2>
           <p className="mt-2">
             All demonstration prices are displayed in Great British Pounds (GBP £) strictly to
-            verify catalogue presentation and bag calculation layouts. Final retail pricing, VAT
-            treatment, and statutory UK consumer rights terms under the Consumer Rights Act 2015
-            will be confirmed before Phase 2 launch.
+            verify catalogue presentation and bag calculation layouts. A minimum order value of{' '}
+            <strong className="text-charcoal">£{SITE_CONFIG.minimumOrderGbp}.00 (GBP)</strong> applies
+            to orders. Final retail pricing, VAT treatment, and statutory UK consumer rights terms
+            under the Consumer Rights Act 2015 will be confirmed before Phase 2 launch.
           </p>
         </section>
 

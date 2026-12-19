@@ -16,6 +16,10 @@ const FAQ_ITEMS = [
     a: 'Every imported product record enters a separate staging queue defaulting to PENDING_REVIEW and UNPUBLISHED. Items cannot appear on the public storefront unless a human reviewer manually records approval, review date, and publication status. AI-generated legal approval is never used.',
   },
   {
+    q: 'Is there a minimum order value?',
+    a: `Yes. The minimum order value on Shroom Bros UK is £${SITE_CONFIG.minimumOrderGbp}.00 (GBP). Your bag tracks progress toward the £${SITE_CONFIG.minimumOrderGbp}.00 minimum automatically.`,
+  },
+  {
     q: 'Why is live checkout currently inactive?',
     a: 'Core infrastructure (Neon Serverless PostgreSQL, Better Auth sessions, and Resend transactional email) is in place, while payment gateways and shipping fulfillment remain intentionally disabled until final catalogue verification and owner launch approval.',
   },

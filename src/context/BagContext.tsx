@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { SITE_CONFIG } from '../services/config';
 import type { ProductVariant, PublicProduct } from '../shared/types';
 
 export interface BagLineItem {
@@ -17,6 +18,9 @@ interface BagContextValue {
   items: BagLineItem[];
   totalCount: number;
   subtotalGbp: number;
+  minimumOrderGbp: number;
+  meetsMinimumOrder: boolean;
+  remainingForMinimumOrderGbp: number;
   isBagOpen: boolean;
   openBag: () => void;
   closeBag: () => void;
@@ -100,12 +104,19 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     [items]
   );
 
+  const minimumOrderGbp = SITE_CONFIG.minimumOrderGbp;
+  const meetsMinimumOrder = subtotalGbp >= minimumOrderGbp;
+  const remainingForMinimumOrderGbp = Math.max(0, minimumOrderGbp - subtotalGbp);
+
   return (
     <BagContext.Provider
       value={{
         items,
         totalCount,
         subtotalGbp,
+        minimumOrderGbp,
+        meetsMinimumOrder,
+        remainingForMinimumOrderGbp,
         isBagOpen,
         openBag,
         closeBag,
