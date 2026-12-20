@@ -57,17 +57,17 @@ export function BlogPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="cosmic-hero-bg rounded-2xl border border-ochre/25 p-6 sm:p-10">
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-widest text-sage uppercase">
+      <div className="hero-light-banner rounded-2xl border border-[#eaeaec] p-6 sm:p-10">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-forest uppercase">
           <Sparkles className="h-4 w-4" aria-hidden="true" />
           <span>Mycology &amp; Culture Journal</span>
         </div>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-charcoal sm:text-5xl">
-          Shroom Bros Journal &amp; Guides
+        <h1 className="mt-3 font-display text-3xl font-normal tracking-tight text-[#191919] sm:text-5xl">
+          Shroom Bros Blog &amp; News
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
-          In-depth guides, strain notes, integration essays, and mycology research imported from the Shroom Bros archive,
-          published 3 times per week starting January 2024.
+          In-depth guides, strain notes, integration essays, and mycology research, published 3
+          times per week starting January 2024.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -81,7 +81,7 @@ export function BlogPage() {
                 setPage(1);
               }}
               placeholder="Search articles, guides, and topics..."
-              className="w-full rounded-lg border border-ochre/25 bg-cream/90 py-2.5 pr-4 pl-10 text-sm text-charcoal placeholder:text-charcoal-muted focus:border-forest focus:outline-none"
+              className="w-full rounded-lg border border-[#d6d6dc] bg-white py-2.5 pr-4 pl-10 text-sm text-charcoal placeholder:text-charcoal-muted focus:border-forest focus:outline-none"
             />
           </div>
           <select
@@ -91,7 +91,7 @@ export function BlogPage() {
               setCategory(e.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-ochre/25 bg-cream/90 px-4 py-2.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+            className="rounded-lg border border-[#d6d6dc] bg-white px-4 py-2.5 text-sm text-charcoal focus:border-forest focus:outline-none"
           >
             <option value="All">All Categories</option>
             {categories.map((cat) => (
@@ -105,17 +105,17 @@ export function BlogPage() {
 
       <div className="mt-6 flex items-center justify-between text-xs text-charcoal-muted">
         <span>{loading ? 'Loading articles...' : `${total} published articles (Page ${page} of ${totalPages})`}</span>
-        <span className="font-mono text-ochre">Schedule: 3 posts / week since Jan 2024</span>
+        <span className="font-mono text-forest">Schedule: 3 posts / week since Jan 2024</span>
       </div>
 
       {loading ? (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-80 animate-pulse rounded-xl border border-ochre/15 bg-paper" />
+            <div key={idx} className="h-80 animate-pulse rounded-xl border border-[#eaeaec] bg-[#f8f7fa]" />
           ))}
         </div>
       ) : posts.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-ochre/20 bg-paper p-10 text-center">
+        <div className="mt-10 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-10 text-center">
           <p className="text-sm text-charcoal-muted">No published articles matched your search.</p>
         </div>
       ) : (
@@ -124,9 +124,9 @@ export function BlogPage() {
             <article
               key={post.id}
               onClick={() => navigate(`/blog/${post.slug}`)}
-              className="gold-card group flex cursor-pointer flex-col overflow-hidden rounded-xl transition-all hover:border-forest/60 hover:shadow-[0_0_24px_rgba(3,240,232,0.12)]"
+              className="light-card group flex cursor-pointer flex-col overflow-hidden rounded-xl transition-all hover:border-forest/50"
             >
-              <div className="aspect-[16/9] overflow-hidden border-b border-ochre/15 bg-cream">
+              <div className="aspect-[16/9] overflow-hidden border-b border-[#eaeaec] bg-[#f8f7fa]">
                 {post.featuredImageUrl ? (
                   <img
                     src={post.featuredImageUrl}
@@ -135,7 +135,7 @@ export function BlogPage() {
                     className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="cosmic-hero-bg flex h-full w-full items-center justify-center font-display text-sm text-ochre">
+                  <div className="hero-light-banner flex h-full w-full items-center justify-center font-display text-sm text-forest">
                     SHROOM BROS JOURNAL
                   </div>
                 )}
@@ -143,7 +143,7 @@ export function BlogPage() {
 
               <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono font-semibold text-forest uppercase">{post.category}</span>
+                  <span className="font-bold text-forest uppercase">{post.category}</span>
                   <span className="inline-flex items-center gap-1 text-charcoal-muted">
                     <Calendar className="h-3 w-3" aria-hidden="true" />
                     {new Date(post.publishedAt).toLocaleDateString('en-GB', {
@@ -154,14 +154,14 @@ export function BlogPage() {
                   </span>
                 </div>
 
-                <h2 className="mt-2.5 line-clamp-2 font-display text-base font-semibold text-charcoal group-hover:text-forest">
+                <h2 className="mt-2.5 line-clamp-2 font-display text-base text-[#191919] group-hover:text-forest">
                   {post.title}
                 </h2>
                 <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-charcoal-muted">
                   {post.excerpt}
                 </p>
 
-                <div className="mt-4 border-t border-ochre/15 pt-3 text-xs font-medium text-ochre group-hover:text-forest">
+                <div className="mt-4 border-t border-[#eaeaec] pt-3 text-xs font-bold text-forest">
                   Read article →
                 </div>
               </div>
@@ -179,7 +179,7 @@ export function BlogPage() {
               setPage((p) => Math.max(1, p - 1));
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="rounded-lg border border-ochre/25 bg-paper px-4 py-2 text-xs font-medium text-charcoal disabled:opacity-40"
+            className="rounded-lg border border-[#eaeaec] bg-white px-4 py-2 text-xs font-bold text-charcoal disabled:opacity-40"
           >
             ← Previous
           </button>
@@ -193,7 +193,7 @@ export function BlogPage() {
               setPage((p) => Math.min(totalPages, p + 1));
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="rounded-lg border border-ochre/25 bg-paper px-4 py-2 text-xs font-medium text-charcoal disabled:opacity-40"
+            className="rounded-lg border border-[#eaeaec] bg-white px-4 py-2 text-xs font-bold text-charcoal disabled:opacity-40"
           >
             Next →
           </button>

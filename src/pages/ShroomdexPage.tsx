@@ -18,11 +18,11 @@ interface ShroomdexEntry {
 }
 
 const POTENCY_COLORS: Record<number, string> = {
-  1: 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300',
-  2: 'border-cyan-400/40 bg-cyan-500/10 text-cyan-300',
-  3: 'border-ochre/40 bg-ochre/10 text-ochre',
-  4: 'border-pink-400/40 bg-pink-500/10 text-pink-300',
-  5: 'border-fuchsia-400/50 bg-fuchsia-500/15 text-fuchsia-300',
+  1: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  2: 'border-cyan-200 bg-cyan-50 text-cyan-700',
+  3: 'border-amber-200 bg-amber-50 text-amber-800',
+  4: 'border-pink-200 bg-pink-50 text-pink-700',
+  5: 'border-purple-200 bg-purple-50 text-purple-800',
 };
 
 export function ShroomdexPage() {
@@ -59,18 +59,17 @@ export function ShroomdexPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <div className="cosmic-hero-bg rounded-2xl border border-ochre/25 p-6 sm:p-10">
-        <div className="flex items-center gap-2 text-xs font-semibold tracking-widest text-forest uppercase">
+      <div className="hero-light-banner rounded-2xl border border-[#eaeaec] p-6 sm:p-10">
+        <div className="flex items-center gap-2 text-xs font-bold tracking-widest text-forest uppercase">
           <BookOpen className="h-4 w-4" aria-hidden="true" />
           <span>Educational Mycology Reference</span>
         </div>
-        <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-charcoal sm:text-5xl">
+        <h1 className="mt-3 font-display text-3xl font-normal tracking-tight text-[#191919] sm:text-5xl">
           The Shroomdex Strain Encyclopedia
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
-          Explore our comprehensive botanical &amp; mycological strain reference imported from the Shroom Bros archive.
-          Entries are provided strictly for educational and historical reference on{' '}
-          <span className="text-ochre">shroombros.uk</span>.
+          Explore our 323-strain botanical &amp; mycological reference archive on{' '}
+          <span className="font-bold text-forest">shroombros.uk</span>.
         </p>
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -81,14 +80,14 @@ export function ShroomdexPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search strains (e.g. Golden Teacher, Enigma, Blue Meanie)..."
-              className="w-full rounded-lg border border-ochre/25 bg-cream/90 py-2.5 pr-4 pl-10 text-sm text-charcoal placeholder:text-charcoal-muted focus:border-forest focus:outline-none"
+              className="w-full rounded-lg border border-[#d6d6dc] bg-white py-2.5 pr-4 pl-10 text-sm text-charcoal placeholder:text-charcoal-muted focus:border-forest focus:outline-none"
             />
           </div>
           <select
             aria-label="Filter by potency level"
             value={potencyFilter}
             onChange={(e) => setPotencyFilter(e.target.value)}
-            className="rounded-lg border border-ochre/25 bg-cream/90 px-4 py-2.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+            className="rounded-lg border border-[#d6d6dc] bg-white px-4 py-2.5 text-sm text-charcoal focus:border-forest focus:outline-none"
           >
             <option value="all">All Potency Tiers</option>
             <option value="2">Mild to Moderate (2/5)</option>
@@ -104,20 +103,20 @@ export function ShroomdexPage() {
         <button
           type="button"
           onClick={() => navigate('/shop')}
-          className="font-medium text-forest hover:underline"
+          className="font-bold text-forest hover:underline"
         >
-          Browse UK Merch Storefront →
+          Browse UK Storefront →
         </button>
       </div>
 
       {loading ? (
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-64 animate-pulse rounded-xl border border-ochre/15 bg-paper" />
+            <div key={idx} className="h-64 animate-pulse rounded-xl border border-[#eaeaec] bg-[#f8f7fa]" />
           ))}
         </div>
       ) : entries.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-ochre/20 bg-paper p-10 text-center">
+        <div className="mt-10 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-10 text-center">
           <p className="text-sm text-charcoal-muted">No Shroomdex entries matched your search.</p>
         </div>
       ) : (
@@ -126,17 +125,17 @@ export function ShroomdexPage() {
             <article
               key={entry.id}
               onClick={() => setSelected(entry)}
-              className="gold-card group cursor-pointer overflow-hidden rounded-xl p-5 transition-all hover:border-forest/60 hover:shadow-[0_0_24px_rgba(3,240,232,0.12)]"
+              className="light-card group cursor-pointer overflow-hidden rounded-xl p-5 transition-all hover:border-forest/50"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-mono text-[11px] text-ochre uppercase">{entry.species}</p>
-                  <h2 className="mt-1 font-display text-lg font-semibold text-charcoal group-hover:text-forest">
+                  <p className="font-mono text-[11px] font-medium text-forest uppercase">{entry.species}</p>
+                  <h2 className="mt-1 font-display text-lg text-[#191919] group-hover:text-forest">
                     {entry.name}
                   </h2>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
                     POTENCY_COLORS[entry.potencyLevel] ?? POTENCY_COLORS[3]
                   }`}
                 >
@@ -145,7 +144,7 @@ export function ShroomdexPage() {
               </div>
 
               {entry.imageUrl && (
-                <div className="mt-4 aspect-[16/10] overflow-hidden rounded-lg border border-ochre/15 bg-cream">
+                <div className="mt-4 aspect-[16/10] overflow-hidden rounded-lg border border-[#eaeaec] bg-[#f8f7fa]">
                   <img
                     src={entry.imageUrl}
                     alt={entry.name}
@@ -159,9 +158,9 @@ export function ShroomdexPage() {
                 {entry.effectsSummary}
               </p>
 
-              <div className="mt-4 flex items-center justify-between border-t border-ochre/15 pt-3 text-[11px] text-charcoal-muted">
+              <div className="mt-4 flex items-center justify-between border-t border-[#eaeaec] pt-3 text-[11px] text-charcoal-muted">
                 <span>Potency: {entry.potencyLevel}/5</span>
-                <span className="inline-flex items-center gap-1 font-medium text-forest">
+                <span className="inline-flex items-center gap-1 font-bold text-forest">
                   <Sparkles className="h-3 w-3" aria-hidden="true" />
                   Inspect Profile
                 </span>
@@ -173,43 +172,43 @@ export function ShroomdexPage() {
 
       {selected && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
           onClick={() => setSelected(null)}
         >
           <div
-            className="gold-card max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl p-6 sm:p-8"
+            className="light-card max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 sm:p-8"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="font-mono text-xs text-ochre uppercase">{selected.species}</p>
-                <h2 className="mt-1 font-display text-2xl font-bold text-charcoal">{selected.name}</h2>
+                <p className="font-mono text-xs font-medium text-forest uppercase">{selected.species}</p>
+                <h2 className="mt-1 font-display text-2xl text-[#191919]">{selected.name}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-md border border-ochre/25 px-3 py-1.5 text-xs text-charcoal-muted hover:text-charcoal"
+                className="rounded-md border border-[#eaeaec] px-3 py-1.5 text-xs font-bold text-charcoal hover:border-forest"
               >
                 Close
               </button>
             </div>
 
             {selected.imageUrl && (
-              <div className="mt-5 aspect-[16/9] overflow-hidden rounded-xl border border-ochre/20 bg-cream">
+              <div className="mt-5 aspect-[16/9] overflow-hidden rounded-xl border border-[#eaeaec] bg-[#f8f7fa]">
                 <img src={selected.imageUrl} alt={selected.name} className="h-full w-full object-cover" />
               </div>
             )}
 
             <div className="mt-5 space-y-4 text-sm leading-relaxed text-charcoal-muted">
               <div>
-                <h3 className="text-xs font-semibold tracking-wider text-ochre uppercase">Summary &amp; Notes</h3>
+                <h3 className="text-xs font-bold tracking-wider text-forest uppercase">Summary &amp; Notes</h3>
                 <p className="mt-1 text-charcoal">{selected.effectsSummary}</p>
               </div>
               <div>
-                <h3 className="text-xs font-semibold tracking-wider text-ochre uppercase">Visual Characteristics</h3>
+                <h3 className="text-xs font-bold tracking-wider text-forest uppercase">Visual Characteristics</h3>
                 <p className="mt-1">{selected.visualNotes}</p>
               </div>
-              <div className="rounded-lg border border-ochre/25 bg-cream/60 p-3 text-xs text-ochre">
+              <div className="rounded-lg border border-forest/20 bg-[#fdf3f9] p-3 text-xs text-forest">
                 {selected.dosageGuide}
               </div>
             </div>

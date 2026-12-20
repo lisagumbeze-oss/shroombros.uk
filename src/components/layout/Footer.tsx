@@ -12,118 +12,89 @@ export function Footer() {
   };
 
   return (
-    <footer className="border-t border-ochre/25 bg-forest-deep text-charcoal">
+    <footer className="border-t border-[#eaeaec] bg-[#f8f7fa] text-charcoal">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          {/* Brand Summary */}
+          {/* SHROOM BROS */}
           <div className="md:col-span-4">
             <img
               src="/logo.png"
               alt={SITE_CONFIG.brandName}
               className="h-12 w-auto object-contain"
             />
-            <p className="sr-only">{SITE_CONFIG.brandName}</p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-charcoal-muted">
-              Cosmic mycology journal, Shroomdex strain encyclopedia, and compliance-verified UK
-              merchandise at <span className="text-ochre">{SITE_CONFIG.domain}</span>.
+              Shroom Bros UK ({SITE_CONFIG.domain}) — United Kingdom&apos;s botanical &amp;
+              mycology storefront, Shroomdex encyclopedia, and compliance-verified merchandise hub.
             </p>
-            <p className="mt-4 text-sm text-charcoal">
-              Support:{' '}
-              <a
-                href={`mailto:${SITE_CONFIG.supportEmail}`}
-                className="text-ochre underline decoration-ochre/60 underline-offset-4 transition-colors hover:text-forest"
-              >
-                {SITE_CONFIG.supportEmail}
-              </a>
-            </p>
-            <p className="mt-2.5 text-sm">
-              <a
-                href={SITE_CONFIG.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat on WhatsApp"
-                className="inline-flex items-center gap-2 text-[#25D366] transition-colors hover:text-forest"
-              >
-                <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                <span className="underline decoration-[#25D366]/60 underline-offset-4">
-                  WhatsApp Support
-                </span>
-              </a>
-            </p>
-            <p className="mt-2 text-xs text-charcoal-muted">
+            <p className="mt-4 text-xs font-medium text-charcoal-muted">
               Region: {SITE_CONFIG.country} · Currency: {SITE_CONFIG.currencyCode} (
-              {SITE_CONFIG.currencySymbol})
+              {SITE_CONFIG.currencySymbol}) · Minimum Order: £{SITE_CONFIG.minimumOrderGbp}
             </p>
           </div>
 
-          {/* Explore */}
-          <div className="md:col-span-3">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-ochre">
-              Explore
+          {/* CATEGORIES */}
+          <div className="md:col-span-2">
+            <h2 className="font-sans text-xs font-bold uppercase tracking-wider text-forest">
+              Shop &amp; Explore
             </h2>
             <ul className="mt-4 space-y-1.5 text-sm text-charcoal-muted">
               <li>
-                <a href="/" onClick={linkHandler('/')} className="inline-block py-1 hover:text-forest">
-                  Home
+                <a href="/shop" onClick={linkHandler('/shop')} className="inline-block py-1 hover:text-forest">
+                  All Merchandise
                 </a>
               </li>
               <li>
-                <a href="/shop" onClick={linkHandler('/shop')} className="inline-block py-1 hover:text-forest">
-                  Shop Merchandise
+                <a href="/shop?category=Apparel" onClick={linkHandler('/shop?category=Apparel')} className="inline-block py-1 hover:text-forest">
+                  Apparel
+                </a>
+              </li>
+              <li>
+                <a href="/shop?category=Art%20%26%20Prints" onClick={linkHandler('/shop?category=Art%20%26%20Prints')} className="inline-block py-1 hover:text-forest">
+                  Art &amp; Prints
+                </a>
+              </li>
+              <li>
+                <a href="/shop?category=Carry%20Goods" onClick={linkHandler('/shop?category=Carry%20Goods')} className="inline-block py-1 hover:text-forest">
+                  Carry Goods
+                </a>
+              </li>
+              <li>
+                <a href="/shop?category=Homeware" onClick={linkHandler('/shop?category=Homeware')} className="inline-block py-1 hover:text-forest">
+                  Homeware
                 </a>
               </li>
               <li>
                 <a href="/shroomdex" onClick={linkHandler('/shroomdex')} className="inline-block py-1 hover:text-forest">
-                  Shroomdex Encyclopedia
-                </a>
-              </li>
-              <li>
-                <a href="/magic-mushroom-blog" onClick={linkHandler('/magic-mushroom-blog')} className="inline-block py-1 hover:text-forest">
-                  Mycology Blog
-                </a>
-              </li>
-              <li>
-                <a href="/about-us" onClick={linkHandler('/about-us')} className="inline-block py-1 hover:text-forest">
-                  About Us
-                </a>
-              </li>
-              <li>
-                <a href="/contact-us" onClick={linkHandler('/contact-us')} className="inline-block py-1 hover:text-forest">
-                  Contact Us
+                  Shroomdex
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* UK Regions */}
-          <div className="md:col-span-2">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-ochre">
-              UK Coverage
-            </h2>
-            <ul className="mt-4 space-y-1.5 text-sm text-charcoal-muted">
-              <li>London</li>
-              <li>Manchester</li>
-              <li>Birmingham</li>
-              <li>Edinburgh</li>
-              <li>Glasgow</li>
-              <li>Bristol &amp; Leeds</li>
-            </ul>
-          </div>
-
-          {/* Policies & Verification */}
+          {/* USEFUL LINKS */}
           <div className="md:col-span-3">
-            <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-ochre">
-              Policies &amp; Verification
+            <h2 className="font-sans text-xs font-bold uppercase tracking-wider text-forest">
+              Useful Links
             </h2>
             <ul className="mt-4 space-y-1.5 text-sm text-charcoal-muted">
               <li>
-                <a href="/official-website" onClick={linkHandler('/official-website')} className="inline-block py-1 hover:text-forest">
-                  Official Website &amp; Scam Warning
+                <a href="/blog-news" onClick={linkHandler('/blog-news')} className="inline-block py-1 hover:text-forest">
+                  Blog / News
                 </a>
               </li>
               <li>
-                <a href="/governance" onClick={linkHandler('/governance')} className="inline-block py-1 hover:text-forest">
-                  Catalogue Governance &amp; RBAC
+                <a href="/about" onClick={linkHandler('/about')} className="inline-block py-1 hover:text-forest">
+                  About us
+                </a>
+              </li>
+              <li>
+                <a href="/track-your-order" onClick={linkHandler('/track-your-order')} className="inline-block py-1 hover:text-forest">
+                  Track Your Order
+                </a>
+              </li>
+              <li>
+                <a href="/payment-policy" onClick={linkHandler('/payment-policy')} className="inline-block py-1 hover:text-forest">
+                  Payment Policy
                 </a>
               </li>
               <li>
@@ -132,32 +103,68 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/payment-refund-policy" onClick={linkHandler('/payment-refund-policy')} className="inline-block py-1 hover:text-forest">
-                  Payment &amp; Returns Policy
-                </a>
-              </li>
-              <li>
                 <a href="/shipping-policy" onClick={linkHandler('/shipping-policy')} className="inline-block py-1 hover:text-forest">
                   Shipping Policy
                 </a>
               </li>
               <li>
-                <a href="/faq" onClick={linkHandler('/faq')} className="inline-block py-1 hover:text-forest">
-                  FAQ
+                <a href="/returns-and-refund" onClick={linkHandler('/returns-and-refund')} className="inline-block py-1 hover:text-forest">
+                  Returns &amp; Refund
                 </a>
               </li>
               <li>
-                <a href="/terms" onClick={linkHandler('/terms')} className="inline-block py-1 hover:text-forest">
+                <a href="/terms-and-conditions" onClick={linkHandler('/terms-and-conditions')} className="inline-block py-1 hover:text-forest">
                   Terms &amp; Conditions
+                </a>
+              </li>
+              <li>
+                <a href="/official-website" onClick={linkHandler('/official-website')} className="inline-block py-1 hover:text-forest">
+                  Official Website
+                </a>
+              </li>
+              <li>
+                <a href="/governance" onClick={linkHandler('/governance')} className="inline-block py-1 hover:text-forest">
+                  Governance &amp; Compliance
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* CONTACTS */}
+          <div className="md:col-span-3">
+            <h2 className="font-sans text-xs font-bold uppercase tracking-wider text-forest">
+              Contacts
+            </h2>
+            <ul className="mt-4 space-y-2.5 text-sm text-charcoal-muted">
+              <li>
+                <a
+                  href={`mailto:${SITE_CONFIG.supportEmail}`}
+                  className="font-medium text-charcoal underline decoration-forest/50 underline-offset-4 hover:text-forest"
+                >
+                  {SITE_CONFIG.supportEmail}
+                </a>
+              </li>
+              <li>9:00 am – 5:00 pm, Monday to Saturday</li>
+              <li>Nationwide UK Dispatch (England, Scotland, Wales, NI)</li>
+              <li className="pt-1">
+                <a
+                  href={SITE_CONFIG.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Chat on WhatsApp"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#25D366]/40 bg-white px-3.5 py-2 text-xs font-semibold text-[#128C7E] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/10"
+                >
+                  <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
+                  <span>Join / Chat on WhatsApp</span>
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-ochre/20 pt-6 text-xs text-charcoal-muted sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-[#eaeaec] pt-6 text-xs text-charcoal-muted sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} Shroom Bros UK ({SITE_CONFIG.domain}). All rights reserved.</p>
-          <p>Official Support: {SITE_CONFIG.supportEmail}</p>
+          <p>Customer support: {SITE_CONFIG.supportEmail}</p>
         </div>
       </div>
     </footer>

@@ -11,12 +11,13 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
   { label: 'Shop', href: '/shop' },
   { label: 'Shroomdex', href: '/shroomdex' },
-  { label: 'Blog', href: '/magic-mushroom-blog' },
-  { label: 'About Us', href: '/about-us' },
-  { label: 'Contact', href: '/contact-us' },
-  { label: 'Governance', href: '/governance' },
+  { label: 'Blog/News', href: '/blog-news' },
+  { label: 'Contact us', href: '/contact-us' },
+  { label: 'Track Your Order', href: '/track-your-order' },
 ] as const;
 
 export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
@@ -30,7 +31,7 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ochre/20 bg-cream/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#eaeaec] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 lg:gap-8 sm:px-6 lg:px-8">
         {/* Zone 1: Brand Logo */}
         <a

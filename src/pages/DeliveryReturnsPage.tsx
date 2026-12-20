@@ -5,58 +5,66 @@ import { SITE_CONFIG } from '../services/config';
 export function DeliveryReturnsPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-      <p className="text-xs font-medium tracking-wider text-forest uppercase">
-        Operations Placeholder · Draft Template
+      <p className="text-xs font-bold tracking-wider text-forest uppercase">
+        Shipping, Packaging &amp; Returns Policy
       </p>
-      <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-        Delivery and Returns
+      <h1 className="mt-2 font-display text-3xl font-normal tracking-tight text-[#191919] sm:text-4xl">
+        Shipping, Delivery &amp; Returns
       </h1>
-      <p className="mt-3 text-xs text-charcoal-muted">
-        Document Status: Phase 1 Placeholder · Shipping calculations and carrier SLAs are not active.
+      <p className="mt-3 text-sm leading-relaxed text-charcoal-muted">
+        At Shroom Bros UK ({SITE_CONFIG.domain}), we are committed to ensuring your products arrive
+        safely, securely, and in a timely manner across the United Kingdom.
       </p>
 
-      <div className="mt-8 space-y-8 border-t border-charcoal/10 pt-8 text-sm leading-relaxed text-charcoal-muted">
+      <div className="mt-8 space-y-8 border-t border-[#eaeaec] pt-8 text-sm leading-relaxed text-charcoal-muted">
         <section>
-          <h2 className="font-display text-xl font-medium text-charcoal">
-            1. Phase 1 Dispatch Status
+          <h2 className="font-display text-xl font-normal text-[#191919]">
+            1. Discreet Packaging &amp; Protection
           </h2>
           <p className="mt-2">
-            Live order placement, courier integrations, and shipping fee calculators are intentionally
-            disabled during this Phase 1 foundation build. No delivery timeframes or dispatch
-            promises are made at this stage.
+            All orders are shipped using discreet packaging, with no indication of the contents on
+            the exterior of the parcel. Each package is carefully sealed in a tear-proof protective
+            bag and cushioned with environmentally friendly packing materials so your items arrive in
+            perfect condition.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-medium text-charcoal">
-            2. Minimum Order &amp; Planned UK Delivery Structure
+          <h2 className="font-display text-xl font-normal text-[#191919]">
+            2. Minimum Order &amp; Tracked UK Delivery
           </h2>
           <p className="mt-2">
-            The minimum order requirement is <strong className="text-charcoal">£{SITE_CONFIG.minimumOrderGbp}.00 (GBP)</strong>.
-            Once commercial operations are approved and enabled in a subsequent development phase,
-            this page will detail UK domestic carrier options, dispatch cut-off times, postage rates
-            in GBP (£), and packaging standards.
+            The minimum order requirement is{' '}
+            <strong className="text-charcoal">£{SITE_CONFIG.minimumOrderGbp}.00 (GBP)</strong>.
+            Orders are dispatched daily via secure, trackable UK delivery services (1–3 business
+            days), with same-day dispatch on confirmed orders placed before 11am.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-medium text-charcoal">
-            3. Statutory Cancellation & Returns Placeholder
+          <h2 className="font-display text-xl font-normal text-[#191919]">
+            3. Damaged Items, Returns &amp; Refund Policy
           </h2>
           <p className="mt-2">
-            Final return eligibility, unused merchandise inspection rules, and statutory UK online
-            cancellation rights under the Consumer Contracts Regulations will be published here prior
-            to live checkout activation.
+            All customer concerns, defective item reports, and refund requests must be submitted
+            within <strong className="text-charcoal">7 days of delivery</strong> so our management
+            team can investigate right away. Where appropriate, a replacement product or single-use
+            store credit coupon (valid for 90 days) may be issued on a case-by-case basis.
+          </p>
+          <p className="mt-2">
+            In cases where an item is defective or incorrect, we cover return shipping costs. In the
+            rare event an item becomes unavailable before dispatch, we will contact you within 3
+            days to arrange a suitable alternative or resolution.
           </p>
         </section>
 
         <section>
-          <h2 className="font-display text-xl font-medium text-charcoal">4. Support Contact</h2>
+          <h2 className="font-display text-xl font-normal text-[#191919]">4. Support Contact</h2>
           <p className="mt-2">
-            Direct correspondence regarding future fulfilment may be sent to{' '}
+            Questions regarding shipping or returns may be sent to{' '}
             <a
               href={`mailto:${SITE_CONFIG.supportEmail}`}
-              className="font-medium text-forest underline underline-offset-4"
+              className="font-bold text-forest underline underline-offset-4"
             >
               {SITE_CONFIG.supportEmail}
             </a>{' '}
@@ -66,9 +74,9 @@ export function DeliveryReturnsPage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Chat on WhatsApp"
-              className="inline-flex items-center gap-1 font-medium text-[#25D366] underline underline-offset-4 hover:text-forest"
+              className="inline-flex items-center gap-1 font-bold text-[#128C7E] underline underline-offset-4 hover:text-forest"
             >
-              <WhatsAppIcon className="h-3.5 w-3.5 shrink-0" />
+              <WhatsAppIcon className="h-3.5 w-3.5 shrink-0 text-[#25D366]" />
               <span>WhatsApp</span>
             </a>
             .

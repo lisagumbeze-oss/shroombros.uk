@@ -1,38 +1,32 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Shroom Bros Cosmic Dark Palette (Aligned with shroombros.co) */
-  --sb-forest: #03f0e8;          /* Neon Cyan primary accent */
-  --sb-forest-deep: #0b0914;     /* Deep cosmic obsidian surface */
-  --sb-cream: #07070c;           /* Primary cosmic dark canvas */
-  --sb-cream-surface: #12101d;   /* Elevated dark card surface */
-  --sb-paper: #161324;           /* Panel / modal surface */
-  --sb-sage: #fa03a1;            /* Neon Magenta secondary accent */
-  --sb-charcoal: #f5f2eb;        /* Primary crisp light ink */
-  --sb-charcoal-muted: #a6a2b8;  /* Muted lavender-slate ink */
-  --sb-ochre: #e8c468;           /* Warm gold accent */
-  --sb-ochre-dark: #f6dc8c;      /* Bright gold highlight */
+  /* Shroom Bros UK Light Palette (Aligned with shroombros.co.uk) */
+  --sb-forest: #c81284;          /* Primary Magenta Accent (--tb-theme-color) */
+  --sb-forest-deep: #a10d6a;     /* Deep Magenta Hover */
+  --sb-cream: #ffffff;           /* Clean White Page Canvas */
+  --sb-cream-surface: #f8f7fa;   /* Soft Light Tint Surface */
+  --sb-paper: #ffffff;           /* Card & Panel Surface */
+  --sb-sage: #2aded7;            /* Secondary Cyan Accent (--tb-theme-color-second) */
+  --sb-charcoal: #24272d;        /* Primary Crisp Dark Charcoal Ink */
+  --sb-charcoal-muted: #5a5e66;  /* Muted Slate Ink */
+  --sb-ochre: #c81284;           /* Brand Magenta Highlight */
+  --sb-ochre-dark: #f1b51e;      /* Gold Star / Reward Accent */
 
-  --sb-sky-top: #2a0b45;
-  --sb-sky-glow: #ff5fa2;
-  --sb-hairline: rgba(232, 199, 122, 0.24);
-  --sb-border-hairline: rgba(232, 199, 122, 0.22);
-  --sb-border-strong: rgba(3, 240, 232, 0.35);
+  --sb-hairline: #eaeaec;
+  --sb-border-hairline: #eaeaec;
+  --sb-border-strong: rgba(200, 18, 132, 0.28);
 
-  /* Typography */
-  --sb-font-display: 'Unbounded', 'Archivo Black', sans-serif;
-  --sb-font-condensed: 'Barlow Condensed', sans-serif;
-  --sb-font-script: 'Yellowtail', cursive;
-  --sb-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Typography (Aligned with shroombros.co.uk) */
+  --sb-font-display: 'Marcellus', Georgia, serif;
+  --sb-font-sans: 'Lato', -apple-system, BlinkMacSystemFont, sans-serif;
   --sb-font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Radii & Elevation */
   --sb-radius-sm: 6px;
   --sb-radius-md: 10px;
-  --sb-radius-lg: 16px;
-  --sb-glow-cyan: 0 0 6px rgba(3, 240, 232, 0.85), 0 0 18px rgba(3, 240, 232, 0.45);
-  --sb-glow-magenta: 0 0 6px rgba(250, 3, 161, 0.85), 0 0 18px rgba(250, 3, 161, 0.45);
-  --sb-shadow-card: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --sb-shadow-hover: 0 12px 36px rgba(3, 240, 232, 0.14);
+  --sb-radius-lg: 14px;
+  --sb-shadow-card: 0 4px 18px rgba(36, 39, 45, 0.06);
+  --sb-shadow-hover: 0 10px 28px rgba(200, 18, 132, 0.12);
   --sb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }

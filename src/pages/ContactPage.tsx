@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Mail } from 'lucide-react';
+import { CheckCircle2, Clock, Mail } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { SITE_CONFIG } from '../services/config';
 import { submitContactPlaceholder } from '../services/catalogueClient';
 
 const TOPICS = [
-  'General Storefront Inquiry',
+  'Order & Tracking Support',
   'Merchandise & Sizing',
+  'Minimum Order & Payment Enquiry',
   'Compliance & Governance',
-  'Press & Partnerships',
 ] as const;
 
 export function ContactPage() {
@@ -52,64 +52,70 @@ export function ContactPage() {
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <p className="text-xs font-medium tracking-wider text-forest uppercase">Contact Us</p>
-          <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-            Get in touch with Shroom Bros UK.
+          <p className="text-xs font-bold tracking-wider text-forest uppercase">Contact Us</p>
+          <h1 className="mt-2 font-display text-3xl font-normal tracking-tight text-[#191919] sm:text-4xl">
+            Have any Questions?
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-charcoal-muted sm:text-base">
-            For general enquiries, catalogue governance questions, or Phase 1 demonstration
-            feedback, please contact our UK support desk or test the server-validated inquiry form.
+            Our Shroom Bros UK experts are here to assist you with your orders, merchandise
+            enquiries, and knowledgeable guidance.
           </p>
 
-          <div className="mt-8 rounded-xl border border-charcoal/10 bg-paper p-6">
-            <div className="flex items-center gap-2.5 text-sm font-semibold text-charcoal">
-              <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
-              <span>Customer Support Email</span>
+          <div className="light-card mt-8 space-y-5 rounded-xl p-6">
+            <div>
+              <div className="flex items-center gap-2.5 text-sm font-bold text-[#191919]">
+                <Mail className="h-4 w-4 text-forest" aria-hidden="true" />
+                <span>Customer Support Email</span>
+              </div>
+              <p className="mt-1.5 text-sm">
+                <a
+                  href={`mailto:${SITE_CONFIG.supportEmail}`}
+                  className="font-bold text-forest underline underline-offset-4"
+                >
+                  {SITE_CONFIG.supportEmail}
+                </a>
+              </p>
             </div>
-            <p className="mt-2 text-sm">
-              <a
-                href={`mailto:${SITE_CONFIG.supportEmail}`}
-                className="font-medium text-forest underline underline-offset-4"
-              >
-                {SITE_CONFIG.supportEmail}
-              </a>
-            </p>
-            <div className="mt-4 border-t border-charcoal/10 pt-4">
+
+            <div className="border-t border-[#eaeaec] pt-4">
+              <div className="flex items-center gap-2.5 text-sm font-bold text-[#191919]">
+                <Clock className="h-4 w-4 text-forest" aria-hidden="true" />
+                <span>Support Hours</span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
+                9:00 am to 5:00 pm, Monday to Saturday
+                <br />
+                Operating Region: United Kingdom · Currency: GBP (£) · Minimum Order: £
+                {SITE_CONFIG.minimumOrderGbp}
+              </p>
+            </div>
+
+            <div className="border-t border-[#eaeaec] pt-4">
               <a
                 href={SITE_CONFIG.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat on WhatsApp"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#25D366] underline underline-offset-4 transition-colors hover:text-forest"
+                className="inline-flex items-center gap-2 rounded-md border border-[#25D366]/50 bg-[#f8fdf9] px-4 py-2 text-sm font-bold text-[#128C7E] transition-colors hover:border-[#25D366]"
               >
-                <WhatsAppIcon className="h-4 w-4 shrink-0" />
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
                 <span>Chat on WhatsApp</span>
               </a>
             </div>
-            <p className="mt-4 text-xs leading-relaxed text-charcoal-muted">
-              Operating Region: United Kingdom · Currency: GBP (£)
-              <br />
-              Note: Live order tracking and phone support are not active during Phase 1.
-            </p>
           </div>
         </div>
 
         <div className="lg:col-span-7">
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-xl border border-charcoal/10 bg-paper p-6 sm:p-8"
-          >
-            <h2 className="font-display text-xl font-medium text-charcoal">
-              Send an Inquiry (Demonstration Form)
-            </h2>
+          <form onSubmit={handleSubmit} className="light-card rounded-xl p-6 sm:p-8">
+            <h2 className="font-display text-xl font-normal text-[#191919]">Send a Message</h2>
             <p className="mt-1 text-xs text-charcoal-muted">
-              Inputs are validated on the Express server. No external CRM persistence is active yet.
+              Our team responds promptly during UK support hours.
             </p>
 
             <div className="mt-6 space-y-5">
               <div>
-                <label htmlFor="contact-name" className="block text-xs font-semibold text-charcoal">
-                  Full Name
+                <label htmlFor="contact-name" className="block text-xs font-bold text-charcoal">
+                  Your Name
                 </label>
                 <input
                   id="contact-name"
@@ -118,13 +124,13 @@ export function ContactPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Taylor"
-                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-charcoal/20 bg-cream px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-xs font-semibold text-charcoal">
-                  Email Address
+                <label htmlFor="contact-email" className="block text-xs font-bold text-charcoal">
+                  Your Email
                 </label>
                 <input
                   id="contact-email"
@@ -133,19 +139,19 @@ export function ContactPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@example.co.uk"
-                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-charcoal/20 bg-cream px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-topic" className="block text-xs font-semibold text-charcoal">
+                <label htmlFor="contact-topic" className="block text-xs font-bold text-charcoal">
                   Topic
                 </label>
                 <select
                   id="contact-topic"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-charcoal/20 bg-cream px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                  className="mt-1.5 min-h-[44px] w-full rounded-md border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
                 >
                   {TOPICS.map((item) => (
                     <option key={item} value={item}>
@@ -156,10 +162,7 @@ export function ContactPage() {
               </div>
 
               <div>
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-semibold text-charcoal"
-                >
+                <label htmlFor="contact-message" className="block text-xs font-bold text-charcoal">
                   Message
                 </label>
                 <textarea
@@ -169,22 +172,22 @@ export function ContactPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="How can our team help?"
-                  className="mt-1.5 w-full rounded-md border border-charcoal/20 bg-cream p-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                  className="mt-1.5 w-full rounded-md border border-[#d6d6dc] bg-white p-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitState.status === 'submitting'}
-                className="min-h-[44px] rounded-md bg-forest px-6 text-sm font-medium text-cream transition-colors hover:bg-forest-deep disabled:opacity-60"
+                className="min-h-[44px] rounded-md bg-forest px-6 text-sm font-bold text-white transition-colors hover:bg-forest-deep disabled:opacity-60"
               >
-                {submitState.status === 'submitting' ? 'Validating...' : 'Submit Inquiry'}
+                {submitState.status === 'submitting' ? 'Sending...' : 'Send a Message'}
               </button>
 
               {submitState.status === 'success' && (
                 <div
                   role="status"
-                  className="flex items-start gap-2 rounded-md border border-forest/25 bg-cream p-3.5 text-xs text-forest"
+                  className="flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800"
                 >
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{submitState.feedback}</span>

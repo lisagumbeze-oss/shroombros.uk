@@ -19,11 +19,13 @@ import { FaqPage } from './pages/FaqPage';
 import { GovernancePage } from './pages/GovernancePage';
 import { HomePage } from './pages/HomePage';
 import { OfficialWebsitePage } from './pages/OfficialWebsitePage';
+import { PaymentPolicyPage } from './pages/PaymentPolicyPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { ShopPage } from './pages/ShopPage';
 import { ShroomdexPage } from './pages/ShroomdexPage';
 import { TermsPage } from './pages/TermsPage';
+import { TrackOrderPage } from './pages/TrackOrderPage';
 
 function StorefrontRoutes() {
   const { currentPath, navigate } = useRouter();
@@ -43,7 +45,7 @@ function StorefrontRoutes() {
   if (currentPath === '/shroomdex' || currentPath.startsWith('/shroomdex/')) {
     return <ShroomdexPage />;
   }
-  if (currentPath === '/magic-mushroom-blog' || currentPath === '/blog') {
+  if (currentPath === '/magic-mushroom-blog' || currentPath === '/blog' || currentPath === '/blog-news') {
     return <BlogPage />;
   }
   if (currentPath.startsWith('/blog/')) {
@@ -61,19 +63,30 @@ function StorefrontRoutes() {
   if (currentPath === '/official-website') {
     return <OfficialWebsitePage />;
   }
+  if (currentPath === '/payment-policy') {
+    return <PaymentPolicyPage />;
+  }
+  if (
+    currentPath === '/track-your-order' ||
+    currentPath === '/tracking-order' ||
+    currentPath === '/parcel-panel'
+  ) {
+    return <TrackOrderPage />;
+  }
   if (currentPath === '/faq') {
     return <FaqPage />;
   }
   if (currentPath === '/privacy' || currentPath === '/privacy-policy') {
     return <PrivacyPolicyPage />;
   }
-  if (currentPath === '/terms') {
+  if (currentPath === '/terms' || currentPath === '/terms-and-conditions') {
     return <TermsPage />;
   }
   if (
     currentPath === '/delivery-returns' ||
     currentPath === '/payment-refund-policy' ||
-    currentPath === '/shipping-policy'
+    currentPath === '/shipping-policy' ||
+    currentPath === '/returns-and-refund'
   ) {
     return <DeliveryReturnsPage />;
   }
@@ -139,7 +152,7 @@ function AppShell() {
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         title="Chat on WhatsApp"
-        className="fixed bottom-5 left-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-[#12101d]/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.28)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366]"
+        className="fixed bottom-5 left-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-white/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.22)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366]"
       >
         <WhatsAppIcon className="h-6 w-6" />
       </a>

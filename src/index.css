@@ -2,21 +2,19 @@
 @import "./styles/tokens.css";
 
 @theme {
-  --color-forest: #03f0e8;
-  --color-forest-deep: #0b0914;
-  --color-cream: #07070c;
-  --color-cream-surface: #12101d;
-  --color-paper: #161324;
-  --color-sage: #fa03a1;
-  --color-charcoal: #f5f2eb;
-  --color-charcoal-muted: #a6a2b8;
-  --color-ochre: #e8c468;
-  --color-ochre-dark: #f6dc8c;
+  --color-forest: #c81284;
+  --color-forest-deep: #a10d6a;
+  --color-cream: #ffffff;
+  --color-cream-surface: #f8f7fa;
+  --color-paper: #ffffff;
+  --color-sage: #2aded7;
+  --color-charcoal: #24272d;
+  --color-charcoal-muted: #5a5e66;
+  --color-ochre: #c81284;
+  --color-ochre-dark: #f1b51e;
 
-  --font-display: "Unbounded", "Archivo Black", sans-serif;
-  --font-condensed: "Barlow Condensed", sans-serif;
-  --font-script: "Yellowtail", cursive;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: "Marcellus", Georgia, serif;
+  --font-sans: "Lato", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -34,14 +32,13 @@
     margin: 0;
     min-height: 100vh;
     overflow-x: hidden;
-    background: radial-gradient(circle at 50% -10%, rgba(42, 11, 69, 0.72) 0%, #07070c 52%);
     background-color: var(--sb-cream);
     color: var(--sb-charcoal);
   }
 
   h1, h2, h3, h4 {
     font-family: var(--sb-font-display);
-    color: var(--sb-charcoal);
+    color: #191919;
     text-wrap: balance;
   }
 
@@ -55,35 +52,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-.cosmic-hero-bg {
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 95, 162, 0.22) 0%, transparent 60%),
-    radial-gradient(ellipse 70% 50% at 20% 20%, rgba(3, 240, 232, 0.14) 0%, transparent 55%),
-    linear-gradient(180deg, #1b0830 0%, #0b0914 60%, #07070c 100%);
+.hero-light-banner {
+  background: linear-gradient(135deg, #fdf3f9 0%, #ffffff 55%, #effbfa 100%);
 }
 
-.glow-cyan-text {
-  text-shadow: 0 0 12px rgba(3, 240, 232, 0.55);
+.light-card {
+  border: 1px solid #eaeaec;
+  background-color: #ffffff;
+  box-shadow: var(--sb-shadow-card);
 }
 
-.glow-magenta-text {
-  text-shadow: 0 0 12px rgba(250, 3, 161, 0.55);
-}
-
-.gold-card {
-  border: 1px solid var(--sb-hairline);
-  background: linear-gradient(180deg, rgba(22, 19, 36, 0.96) 0%, rgba(11, 9, 20, 0.98) 100%);
-}
-
-/* Override text-cream on neon cyan buttons so dark ink is legible on bright cyan */
+/* Ensure white text on primary magenta buttons */
 .bg-forest.text-cream {
-  color: #07070c !important;
-  font-weight: 600;
+  color: #ffffff !important;
+  font-weight: 700;
 }
 
 .hover\:bg-forest-deep:hover {
-  background-color: #2ce8e1 !important;
-  color: #07070c !important;
+  background-color: #a10d6a !important;
+  color: #ffffff !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
