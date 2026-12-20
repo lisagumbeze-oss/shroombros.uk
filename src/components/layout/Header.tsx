@@ -32,37 +32,22 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-ochre/20 bg-cream/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 lg:gap-8 sm:px-6 lg:px-8">
-        {/* Zone 1: Brand Wordmark */}
+        {/* Zone 1: Brand Logo */}
         <a
           href="/"
           onClick={(e) => {
             e.preventDefault();
             handleLinkClick('/');
           }}
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-lg font-semibold tracking-tight text-forest sm:gap-2.5 sm:text-xl"
+          aria-label="Shroom Bros UK Home"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap"
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0 text-forest sm:h-6 sm:w-6"
-          >
-            <path
-              d="M12 3C7.5 3 4 6.5 4 10.5C4 12.2 5.2 13 6.8 13H17.2C18.8 13 20 12.2 20 10.5C20 6.5 16.5 3 12 3Z"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M10 13V19C10 20.1 10.9 21 12 21C13.1 21 14 20.1 14 19V13"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
-          <span>Shroom Bros UK</span>
+          <img
+            src="/logo.png"
+            alt="Shroom Bros UK"
+            className="h-9 w-auto object-contain sm:h-10"
+          />
+          <span className="sr-only">Shroom Bros UK</span>
         </a>
 
         {/* Zone 2: Concise Single-Line Navigation */}

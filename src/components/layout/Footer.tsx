@@ -17,9 +17,12 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Summary */}
           <div className="md:col-span-4">
-            <p className="font-display text-2xl font-bold tracking-tight text-forest glow-cyan-text">
-              {SITE_CONFIG.brandName}
-            </p>
+            <img
+              src="/logo.png"
+              alt={SITE_CONFIG.brandName}
+              className="h-12 w-auto object-contain"
+            />
+            <p className="sr-only">{SITE_CONFIG.brandName}</p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-charcoal-muted">
               Cosmic mycology journal, Shroomdex strain encyclopedia, and compliance-verified UK
               merchandise at <span className="text-ochre">{SITE_CONFIG.domain}</span>.

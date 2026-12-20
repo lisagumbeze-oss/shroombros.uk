@@ -235,9 +235,11 @@ function AdminWorkspaceContent() {
       <div className="flex min-h-screen items-center justify-center bg-cream p-4 sm:p-6">
         <div className="w-full max-w-md rounded-lg border border-charcoal/15 bg-paper p-6 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md bg-forest text-ochre">
-              <Lock className="h-5 w-5" aria-hidden="true" />
-            </div>
+            <img
+              src="/logo.png"
+              alt="Shroom Bros UK"
+              className="h-11 w-auto shrink-0 object-contain"
+            />
             <div>
               <p className="font-mono text-[11px] font-semibold tracking-wider text-forest uppercase">
                 Shroom Bros UK

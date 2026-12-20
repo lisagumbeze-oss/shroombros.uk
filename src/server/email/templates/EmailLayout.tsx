@@ -6,6 +6,7 @@ import {
   Heading,
   Hr,
   Html,
+  Img,
   Preview,
   Section,
   Text,
@@ -49,10 +50,16 @@ export function EmailLayout({
         >
           <Section
             style={{
-              backgroundColor: '#183D32',
+              backgroundColor: '#0b0914',
               padding: '24px 32px',
             }}
           >
+            <Img
+              src="https://shroombros.uk/logo.png"
+              alt="Shroom Bros UK"
+              width="136"
+              style={{ marginBottom: '10px', display: 'block' }}
+            />
             <Text
               style={{
                 color: '#D5AA59',

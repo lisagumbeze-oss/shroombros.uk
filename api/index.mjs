@@ -902,6 +902,7 @@ import {
   Heading,
   Hr,
   Html,
+  Img,
   Preview,
   Section,
   Text
@@ -942,10 +943,19 @@ function EmailLayout({
                 Section,
                 {
                   style: {
-                    backgroundColor: "#183D32",
+                    backgroundColor: "#0b0914",
                     padding: "24px 32px"
                   },
                   children: [
+                    /* @__PURE__ */ jsx(
+                      Img,
+                      {
+                        src: "https://shroombros.uk/logo.png",
+                        alt: "Shroom Bros UK",
+                        width: "136",
+                        style: { marginBottom: "10px", display: "block" }
+                      }
+                    ),
                     /* @__PURE__ */ jsx(
                       Text,
                       {
