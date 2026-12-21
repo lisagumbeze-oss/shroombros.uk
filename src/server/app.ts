@@ -1958,6 +1958,74 @@ export function createApp(options?: CreateAppOptions): Express {
     }
   });
 
+  app.post('/api/orders', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+      const email = typeof body.email === 'string' ? body.email.trim() : '';
+      const addressLine1 = typeof body.addressLine1 === 'string' ? body.addressLine1.trim() : '';
+      const city = typeof body.city === 'string' ? body.city.trim() : '';
+      const postcode = typeof body.postcode === 'string' ? body.postcode.trim() : '';
+      const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+      const paymentMethod = typeof body.paymentMethod === 'string' ? body.paymentMethod.trim() : 'bank_transfer';
+      const rawItems = Array.isArray(body.items) ? body.items : [];
+
+      if (fullName.length < 2 || !email.includes('@') || addressLine1.length < 3 || city.length < 2 || postcode.length < 3) {
+        res.status(400).json({ accepted: false, error: 'Please complete all required delivery fields.' });
+        return;
+      }
+      if (rawItems.length === 0) {
+        res.status(400).json({ accepted: false, error: 'Your shopping bag is empty.' });
+        return;
+      }
+
+      let subtotalGbp = 0;
+      const lines: string[] = [];
+      for (const item of rawItems as Array<Record<string, unknown>>) {
+        const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity ?? 1))));
+        const unit = Number(item.unitPriceGbp ?? 0);
+        if (!Number.isFinite(unit) || unit <= 0) continue;
+        subtotalGbp += unit * qty;
+        lines.push(`${qty}x ${String(item.name ?? '')} (${String(item.variantLabel ?? 'Standard')}) @ £${unit.toFixed(2)}`);
+      }
+
+      if (subtotalGbp < 100) {
+        res.status(400).json({ accepted: false, error: 'Minimum order value is £100.00 (GBP).' });
+        return;
+      }
+
+      const shippingGbp = subtotalGbp >= 150 ? 0 : 9.99;
+      const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
+      const summaryMessage = [
+        `Payment Method: ${paymentMethod}`,
+        `Delivery: ${addressLine1}, ${city}, ${postcode}`,
+        `Subtotal: £${subtotalGbp.toFixed(2)} | Shipping: £${shippingGbp.toFixed(2)} | Total: £${totalGbp.toFixed(2)}`,
+        `Items: ${lines.join('; ')}`,
+        notes ? `Notes: ${notes}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const submission = await recordContactSubmission({
+        name: fullName,
+        email,
+        topic: 'Order Checkout',
+        message: summaryMessage,
+      });
+
+      const orderReference = submission.referenceCode || `SB-UK-${Date.now().toString().slice(-6)}`;
+      res.status(200).json({
+        accepted: true,
+        orderReference,
+        subtotalGbp,
+        shippingGbp,
+        totalGbp,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.post('/api/contact', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
     try {
       const outcome = validateContactPayload(req.body);

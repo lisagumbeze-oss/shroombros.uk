@@ -1,0 +1,443 @@
+import React, { useState } from 'react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  CreditCard,
+  Landmark,
+  Lock,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+} from 'lucide-react';
+import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { useBag } from '../context/BagContext';
+import { useRouter } from '../context/RouterContext';
+import { SITE_CONFIG } from '../services/config';
+import { formatGbp } from '../shared/compliance';
+
+type PaymentMethod = 'bank_transfer' | 'crypto' | 'card_apple_pay';
+
+const PAYMENT_OPTIONS: Array<{
+  id: PaymentMethod;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    id: 'bank_transfer',
+    title: 'UK Bank Transfer (Faster Payments)',
+    subtitle: 'Receive UK banking details & your unique order reference immediately after placing your order.',
+    icon: Landmark,
+  },
+  {
+    id: 'crypto',
+    title: 'Cryptocurrency (BTC / ETH / LTC / Monero)',
+    subtitle: 'Fast, discreet settlement. Wallet instructions provided upon order confirmation.',
+    icon: ShieldCheck,
+  },
+  {
+    id: 'card_apple_pay',
+    title: 'Card / Apple Pay Payment Link',
+    subtitle: 'We send a secure Visa/Mastercard & Apple Pay checkout link to your email or WhatsApp.',
+    icon: CreditCard,
+  },
+];
+
+export function CheckoutPage() {
+  const { navigate } = useRouter();
+  const {
+    items,
+    subtotalGbp,
+    minimumOrderGbp,
+    meetsMinimumOrder,
+    remainingForMinimumOrderGbp,
+    clearBag,
+  } = useBag();
+
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [addressLine1, setAddressLine1] = useState('');
+  const [city, setCity] = useState('');
+  const [postcode, setPostcode] = useState('');
+  const [notes, setNotes] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmedOrder, setConfirmedOrder] = useState<{
+    orderReference: string;
+    totalGbp: number;
+    shippingGbp: number;
+    paymentMethod: PaymentMethod;
+    email: string;
+  } | null>(null);
+
+  const shippingGbp = subtotalGbp >= 150 ? 0 : 9.99;
+  const totalGbp = subtotalGbp + shippingGbp;
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!meetsMinimumOrder) {
+      setError(`Minimum order is ${formatGbp(minimumOrderGbp)}.`);
+      return;
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          addressLine1: addressLine1.trim(),
+          city: city.trim(),
+          postcode: postcode.trim(),
+          notes: notes.trim(),
+          paymentMethod,
+          items: items.map((item) => ({
+            sku: item.sku,
+            name: item.name,
+            variantLabel: item.variantLabel,
+            quantity: item.quantity,
+            unitPriceGbp: item.unitPriceGbp,
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.accepted) {
+        setError(data.error || 'Unable to submit order. Please check your details.');
+        return;
+      }
+      setConfirmedOrder({
+        orderReference: data.orderReference,
+        totalGbp: data.totalGbp,
+        shippingGbp: data.shippingGbp,
+        paymentMethod,
+        email: email.trim(),
+      });
+      clearBag();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      setError('Network error while submitting order. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (confirmedOrder) {
+    const whatsappText = encodeURIComponent(
+      `Hi Shroom Bros UK, I just placed order ${confirmedOrder.orderReference} (${formatGbp(confirmedOrder.totalGbp)}). Please share payment instructions.`
+    );
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="light-card rounded-2xl p-6 text-center sm:p-10">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+            <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+          </div>
+          <p className="mt-4 text-xs font-bold tracking-wider text-forest uppercase">
+            Order Received
+          </p>
+          <h1 className="mt-1 font-display text-3xl text-[#191919]">
+            Thank You for Your Order!
+          </h1>
+          <p className="mt-3 text-sm text-charcoal-muted">
+            Your order reference is{' '}
+            <strong className="font-mono text-[#191919]">{confirmedOrder.orderReference}</strong>.
+            A confirmation has been logged for{' '}
+            <strong className="text-[#191919]">{confirmedOrder.email}</strong>.
+          </p>
+
+          <div className="mt-6 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-5 text-left text-sm">
+            <div className="flex justify-between py-1">
+              <span className="text-charcoal-muted">Shipping</span>
+              <span className="font-semibold text-[#191919]">
+                {confirmedOrder.shippingGbp === 0 ? 'Free UK Priority' : formatGbp(confirmedOrder.shippingGbp)}
+              </span>
+            </div>
+            <div className="flex justify-between border-t border-[#eaeaec] pt-2 text-base font-extrabold text-[#191919]">
+              <span>Order Total</span>
+              <span>{formatGbp(confirmedOrder.totalGbp)}</span>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-charcoal-muted">
+              Our UK dispatch team will send your payment instructions via email (
+              {SITE_CONFIG.supportEmail}). For instant payment instructions and same-day dispatch,
+              tap WhatsApp below and quote{' '}
+              <strong className="font-mono text-[#191919]">{confirmedOrder.orderReference}</strong>.
+            </p>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <a
+              href={`${SITE_CONFIG.whatsappUrl}?text=${whatsappText}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#1ebe5d]"
+            >
+              <WhatsAppIcon className="h-4 w-4 text-white" />
+              <span>Complete Payment via WhatsApp</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => navigate('/shop')}
+              className="min-h-[46px] rounded-xl border border-[#eaeaec] bg-white px-6 text-sm font-bold text-charcoal hover:border-forest hover:text-forest"
+            >
+              Continue Shopping
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
+        <ShoppingBag className="mx-auto h-10 w-10 text-charcoal-muted" aria-hidden="true" />
+        <h1 className="mt-4 font-display text-3xl text-[#191919]">Your Bag Is Empty</h1>
+        <p className="mt-2 text-sm text-charcoal-muted">
+          Add at least {formatGbp(minimumOrderGbp)} of products to proceed to checkout.
+        </p>
+        <button
+          type="button"
+          onClick={() => navigate('/shop')}
+          className="mt-6 min-h-[44px] rounded-xl bg-forest px-6 text-sm font-bold text-white hover:bg-forest-deep"
+        >
+          Browse Shop
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <button
+        type="button"
+        onClick={() => navigate('/shop')}
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-forest hover:underline"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+        Back to Shop
+      </button>
+
+      <h1 className="mt-3 font-display text-3xl font-normal text-[#191919] sm:text-4xl">
+        Checkout
+      </h1>
+      <p className="mt-1.5 text-sm text-charcoal-muted">
+        Discreet UK Priority delivery (1–3 business days) · Minimum order{' '}
+        {formatGbp(minimumOrderGbp)}.
+      </p>
+
+      {!meetsMinimumOrder && (
+        <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          Add <strong>{formatGbp(remainingForMinimumOrderGbp)}</strong> more to your bag to reach
+          the <strong>{formatGbp(minimumOrderGbp)}</strong> minimum order before placing your order.
+        </div>
+      )}
+
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+        {/* Left: Delivery & Payment Form */}
+        <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
+          <div className="light-card rounded-2xl p-6 sm:p-8">
+            <h2 className="font-display text-xl text-[#191919]">1. UK Delivery Details</h2>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="chk-name" className="block text-xs font-bold text-charcoal">
+                  Full Name *
+                </label>
+                <input
+                  id="chk-name"
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Alex Taylor"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="chk-email" className="block text-xs font-bold text-charcoal">
+                  Email Address *
+                </label>
+                <input
+                  id="chk-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="alex@example.co.uk"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="chk-addr" className="block text-xs font-bold text-charcoal">
+                  Street Address *
+                </label>
+                <input
+                  id="chk-addr"
+                  type="text"
+                  required
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                  placeholder="Flat 4, 22 High Street"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="chk-city" className="block text-xs font-bold text-charcoal">
+                  Town / City *
+                </label>
+                <input
+                  id="chk-city"
+                  type="text"
+                  required
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="London"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="chk-postcode" className="block text-xs font-bold text-charcoal">
+                  UK Postcode *
+                </label>
+                <input
+                  id="chk-postcode"
+                  type="text"
+                  required
+                  value={postcode}
+                  onChange={(e) => setPostcode(e.target.value)}
+                  placeholder="SW1A 1AA"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal uppercase focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="chk-notes" className="block text-xs font-bold text-charcoal">
+                  Delivery Notes (Optional)
+                </label>
+                <textarea
+                  id="chk-notes"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Safe place instructions or order notes..."
+                  className="mt-1.5 w-full rounded-xl border border-[#d6d6dc] bg-white p-3 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="light-card rounded-2xl p-6 sm:p-8">
+            <h2 className="font-display text-xl text-[#191919]">2. Payment Method</h2>
+            <div className="mt-4 space-y-3">
+              {PAYMENT_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const selected = paymentMethod === opt.id;
+                return (
+                  <label
+                    key={opt.id}
+                    className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all ${
+                      selected
+                        ? 'border-forest bg-[#fdf3f9]/60 ring-1 ring-forest/25'
+                        : 'border-[#eaeaec] bg-white hover:border-forest/40'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      value={opt.id}
+                      checked={selected}
+                      onChange={() => setPaymentMethod(opt.id)}
+                      className="mt-1 h-4 w-4 accent-forest"
+                    />
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
+                    <div>
+                      <p className="text-sm font-bold text-[#191919]">{opt.title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
+                        {opt.subtitle}
+                      </p>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {error && (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-800">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={!meetsMinimumOrder || submitting}
+            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-forest-deep disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Lock className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {submitting
+                ? 'Placing Order...'
+                : `Place Order — ${formatGbp(totalGbp)}`}
+            </span>
+          </button>
+        </form>
+
+        {/* Right: Sticky Order Summary */}
+        <aside className="lg:sticky lg:top-24 lg:col-span-5">
+          <div className="light-card rounded-2xl p-6">
+            <h2 className="font-display text-xl text-[#191919]">Order Summary</h2>
+            <ul className="mt-4 divide-y divide-[#eaeaec]">
+              {items.map((item) => (
+                <li key={item.sku} className="flex items-center gap-3 py-3">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#eaeaec] bg-[#f8f7fa] p-1">
+                    {item.imageUrl ? (
+                      <img
+                        src={item.imageUrl}
+                        alt={item.imageAlt}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    ) : null}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-[#191919]">{item.name}</p>
+                    <p className="text-xs text-charcoal-muted">
+                      {item.variantLabel} × {item.quantity}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-bold text-[#191919] tabular-nums">
+                    {formatGbp(item.unitPriceGbp * item.quantity)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-4 space-y-2 border-t border-[#eaeaec] pt-4 text-sm tabular-nums">
+              <div className="flex justify-between text-charcoal-muted">
+                <span>Subtotal</span>
+                <span className="font-semibold text-[#191919]">{formatGbp(subtotalGbp)}</span>
+              </div>
+              <div className="flex justify-between text-charcoal-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <Truck className="h-4 w-4 text-[#2aded7]" aria-hidden="true" />
+                  UK Priority Shipping
+                </span>
+                <span className="font-semibold text-[#191919]">
+                  {shippingGbp === 0 ? 'Free' : formatGbp(shippingGbp)}
+                </span>
+              </div>
+              <div className="flex justify-between border-t border-[#eaeaec] pt-3 text-base font-extrabold text-[#191919]">
+                <span>Total (GBP)</span>
+                <span>{formatGbp(totalGbp)}</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+}

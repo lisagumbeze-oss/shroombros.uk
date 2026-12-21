@@ -36,14 +36,14 @@ export function BagDrawer() {
       className="fixed inset-0 z-50 flex justify-end bg-charcoal/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Demonstration shopping bag"
+      aria-label="Shopping bag"
     >
       <div className="flex h-full w-full max-w-md flex-col border-l border-charcoal/15 bg-paper shadow-2xl">
         <div className="flex items-center justify-between border-b border-charcoal/10 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-forest" aria-hidden="true" />
             <h2 className="font-display text-lg font-semibold text-charcoal">
-              Demonstration Bag
+              Shopping Bag
             </h2>
           </div>
           <button
@@ -56,9 +56,9 @@ export function BagDrawer() {
           </button>
         </div>
 
-        <div className="border-b border-charcoal/10 bg-cream px-6 py-3 text-xs leading-relaxed text-charcoal-muted">
-          Minimum order value is <strong className="text-ochre">{formatGbp(minimumOrderGbp)}</strong>.
-          Phase 1 demonstration preview only — payment processing and live checkout are currently disabled.
+        <div className="border-b border-charcoal/10 bg-cream-surface px-6 py-3 text-xs leading-relaxed text-charcoal-muted">
+          Minimum order value is <strong className="text-forest">{formatGbp(minimumOrderGbp)}</strong>.
+          Spend over <strong className="text-charcoal">£150.00</strong> for free tracked UK Priority delivery.
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
@@ -173,27 +173,38 @@ export function BagDrawer() {
             </div>
 
             <div className="flex items-center justify-between text-sm">
-              <span className="text-charcoal-muted">Demo Subtotal (GBP)</span>
+              <span className="text-charcoal-muted">Subtotal (GBP)</span>
               <span className="text-base font-semibold text-charcoal tabular-nums">
                 {formatGbp(subtotalGbp)}
               </span>
             </div>
             <p className="mt-2 text-xs text-charcoal-muted">
               {meetsMinimumOrder
-                ? `Your bag satisfies the ${formatGbp(minimumOrderGbp)} minimum order requirement. Checkout remains disabled during Phase 1 testing.`
+                ? `Your bag meets the ${formatGbp(minimumOrderGbp)} minimum order. Proceed to checkout to complete your UK delivery details.`
                 : `Orders must be at least ${formatGbp(minimumOrderGbp)} before proceeding to checkout.`}
             </p>
             <div className="mt-4 flex gap-3">
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="flex-1 cursor-not-allowed rounded-md bg-charcoal/20 px-4 py-2.5 text-sm font-medium text-charcoal/60"
-              >
-                {meetsMinimumOrder
-                  ? 'Minimum Met · Checkout Disabled'
-                  : `Minimum Order ${formatGbp(minimumOrderGbp)} Required`}
-              </button>
+              {meetsMinimumOrder ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeBag();
+                    navigate('/checkout');
+                  }}
+                  className="flex-1 rounded-md bg-forest px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-forest-deep"
+                >
+                  Proceed to Checkout
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  className="flex-1 cursor-not-allowed rounded-md bg-charcoal/15 px-4 py-2.5 text-sm font-medium text-charcoal/55"
+                >
+                  Minimum Order {formatGbp(minimumOrderGbp)} Required
+                </button>
+              )}
               <button
                 type="button"
                 onClick={clearBag}

@@ -22,9 +22,9 @@ export const SITE_CONFIG = {
     email: 'Resend + React Email',
   },
   features: {
-    checkoutEnabled: false,
-    paymentsEnabled: false,
-    shippingCalculationEnabled: false,
+    checkoutEnabled: true,
+    paymentsEnabled: true,
+    shippingCalculationEnabled: true,
   },
   responsiveBreakpoints: [360, 390, 768, 1024, 1440] as const,
 } as const;

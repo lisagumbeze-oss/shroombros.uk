@@ -14,6 +14,7 @@ import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
+import { CheckoutPage } from './pages/CheckoutPage';
 import { ContactPage } from './pages/ContactPage';
 import { DeliveryReturnsPage } from './pages/DeliveryReturnsPage';
 import { FaqPage } from './pages/FaqPage';
@@ -34,6 +35,9 @@ function StorefrontRoutes() {
   }
   if (currentPath === '/shop' || currentPath.startsWith('/product-category/')) {
     return <ShopPage />;
+  }
+  if (currentPath === '/checkout') {
+    return <CheckoutPage />;
   }
   if (currentPath.startsWith('/shop/')) {
     const slug = currentPath.slice('/shop/'.length);
