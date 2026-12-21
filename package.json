@@ -22,6 +22,7 @@
     "catalogue:discover": "tsx src/acquisition/discoverCli.ts",
     "import:shroombros": "tsx src/acquisition/importShroombrosCo.ts",
     "import:shroombros-uk": "tsx src/acquisition/importShroombrosCoUkShop.ts",
+    "sync:variant-prices": "tsx src/acquisition/syncVariantPrices.ts",
     "test:acquisition": "tsx --test tests/acquisition.test.ts tests/acquisition-phase41.test.ts"
   },
   "dependencies": {
