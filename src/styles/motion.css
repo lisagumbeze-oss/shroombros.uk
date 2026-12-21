@@ -1,0 +1,248 @@
+/* ==========================================================================
+   Shroom Bros UK — Unified Motion System (Compositor-Only, 60fps, SEO-Safe)
+   ========================================================================== */
+
+:root {
+  --dur-instant: 100ms;
+  --dur-fast: 180ms;
+  --dur-base: 280ms;
+  --dur-slow: 420ms;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.64, 0, 0.78, 0);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --dist-sm: 8px;
+  --dist-md: 16px;
+  --dist-lg: 24px;
+}
+
+/* --- Progressive-Enhancement Scroll Reveals ---
+   Elements remain 100% visible without JS or under reduced-motion.
+   Hidden initial state applies ONLY when html.sb-motion-ready is active. */
+html.sb-motion-ready [data-reveal] {
+  opacity: 0;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(min(var(--stagger-index, 0), 7) * 45ms);
+}
+
+html.sb-motion-ready [data-reveal="fade-up"] {
+  transform: translate3d(0, var(--dist-md), 0);
+}
+
+html.sb-motion-ready [data-reveal="scale"] {
+  transform: scale(0.97);
+}
+
+html.sb-motion-ready [data-reveal="fade"] {
+  transform: none;
+}
+
+html.sb-motion-ready [data-reveal][data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* --- Swift Page Transition (never delays LCP hero) --- */
+@keyframes sb-page-enter {
+  from {
+    opacity: 0.01;
+    transform: translate3d(0, var(--dist-sm), 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sb-page-enter {
+  animation: sb-page-enter var(--dur-fast) var(--ease-out) both;
+}
+
+/* --- Button Press Micro-Interaction --- */
+.sb-btn-press {
+  transition:
+    transform var(--dur-instant) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.sb-btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* --- Card Hover Lift (hover-capable devices only, opacity shadow layer) --- */
+.sb-card-lift {
+  position: relative;
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out);
+}
+
+.sb-card-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 14px 30px rgba(200, 18, 132, 0.11);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .sb-card-lift:hover {
+    transform: translate3d(0, -4px, 0);
+  }
+  .sb-card-lift:hover::after {
+    opacity: 1;
+  }
+}
+
+/* --- Cart Badge Bump on Count Change --- */
+@keyframes sb-badge-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.sb-badge-bump {
+  animation: sb-badge-bump 240ms var(--ease-out);
+}
+
+/* --- Drawers, Modals & Backdrops (transform + opacity only) --- */
+@keyframes sb-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sb-drawer-right-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sb-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--dist-sm), 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes sb-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.sb-backdrop-in {
+  animation: sb-backdrop-in var(--dur-fast) var(--ease-out) both;
+}
+
+.sb-drawer-right-in {
+  animation: sb-drawer-right-in var(--dur-base) var(--ease-out) both;
+}
+
+.sb-modal-in {
+  animation: sb-modal-in var(--dur-fast) var(--ease-out) both;
+}
+
+.sb-dropdown-in {
+  animation: sb-dropdown-in var(--dur-fast) var(--ease-out) both;
+}
+
+/* --- Smooth FAQ Accordion (grid-template-rows, zero height jank) --- */
+.sb-accordion-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--dur-base) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+.sb-accordion-content[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.sb-accordion-inner {
+  overflow: hidden;
+}
+
+/* --- Scroll Progress Bar (compositor-only scaleX) --- */
+.sb-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #c81284 0%, #2aded7 100%);
+}
+
+/* --- Off-screen Marquee Pause --- */
+.sb-marquee-paused {
+  animation-play-state: paused !important;
+}
+
+/* --- Reduced Motion Override (Mandatory Accessibility) --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  html.sb-motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .sb-page-enter,
+  .sb-badge-bump,
+  .sb-backdrop-in,
+  .sb-drawer-right-in,
+  .sb-modal-in,
+  .sb-dropdown-in {
+    animation: none !important;
+  }
+
+  .sb-card-lift,
+  .sb-card-lift::after,
+  .sb-btn-press,
+  .sb-accordion-content {
+    transition: none !important;
+  }
+
+  .sb-scroll-progress {
+    display: none !important;
+  }
+}

@@ -33,12 +33,12 @@ export function BagDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-charcoal/45 backdrop-blur-xs"
+      className="sb-backdrop-in fixed inset-0 z-50 flex justify-end bg-charcoal/45 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label="Shopping bag"
     >
-      <div className="flex h-full w-full max-w-md flex-col border-l border-charcoal/15 bg-paper shadow-2xl">
+      <div className="sb-drawer-right-in flex h-full w-full max-w-md flex-col border-l border-charcoal/15 bg-paper shadow-2xl">
         <div className="flex items-center justify-between border-b border-charcoal/10 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <ShoppingBag className="h-5 w-5 text-forest" aria-hidden="true" />

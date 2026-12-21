@@ -77,11 +77,13 @@ export function FaqPage() {
                   aria-hidden="true"
                 />
               </button>
-              {isOpen && (
-                <p className="px-5 pb-5 text-sm leading-relaxed text-charcoal-muted sm:px-6">
-                  {item.a}
-                </p>
-              )}
+              <div className="sb-accordion-content" data-open={isOpen ? 'true' : 'false'}>
+                <div className="sb-accordion-inner">
+                  <p className="px-5 pb-5 text-sm leading-relaxed text-charcoal-muted sm:px-6">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
             </div>
           );
         })}

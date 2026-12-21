@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, MessagesSquare } from 'lucide-react';
 import { SITE_CONFIG } from '../../services/config';
 
@@ -49,9 +49,25 @@ function AnnouncementItems({ duplicate = false }: { duplicate?: boolean }) {
 }
 
 export function AnnouncementBar() {
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const node = barRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { threshold: 0 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="overflow-hidden bg-[#c81284] py-2.5 text-white">
-      <div className="sb-marquee-track">
+    <div ref={barRef} className="overflow-hidden bg-[#c81284] py-2.5 text-white">
+      <div className={`sb-marquee-track ${inView ? '' : 'sb-marquee-paused'}`}>
         <AnnouncementItems />
         <AnnouncementItems duplicate />
       </div>

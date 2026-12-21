@@ -146,7 +146,7 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
             type="button"
             onClick={openBag}
             aria-label={`Shopping bag, ${totalCount} items`}
-            className={`inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-xs font-bold transition-all ${
+            className={`sb-btn-press inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-xs font-bold ${
               totalCount > 0
                 ? 'bg-forest text-white shadow-xs hover:bg-forest-deep'
                 : 'border border-[#eaeaec] bg-[#f8f7fa] text-[#191919] hover:border-forest/40 hover:bg-white hover:text-forest'
@@ -155,7 +155,8 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
             <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Bag</span>
             <span
-              className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums ${
+              key={totalCount}
+              className={`sb-badge-bump inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums ${
                 totalCount > 0 ? 'bg-white text-forest' : 'bg-[#eaeaec] text-[#191919]'
               }`}
             >
@@ -183,7 +184,7 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-[#eaeaec] bg-white px-4 py-4 shadow-lg lg:hidden"
+          className="sb-dropdown-in border-t border-[#eaeaec] bg-white px-4 py-4 shadow-lg lg:hidden"
         >
           <ul className="grid grid-cols-1 gap-1">
             {NAV_LINKS.map((link) => {

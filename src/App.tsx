@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { AccountPlaceholderModal } from './components/drawers/AccountPlaceholderModal';
 import { BagDrawer } from './components/drawers/BagDrawer';
@@ -10,6 +10,7 @@ import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
+import { initRevealObserver, prefersReducedMotionOrSaveData } from './lib/motion';
 import { SITE_CONFIG } from './services/config';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -122,13 +123,44 @@ function AppShell() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 240);
-    onScroll();
+    let rafId = 0;
+    const reduced = prefersReducedMotionOrSaveData();
+    const updateScroll = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setShowBackToTop(y > 240);
+      if (!reduced && progressBarRef.current) {
+        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
+        progressBarRef.current.style.transform = `scaleX(${ratio})`;
+      }
+    };
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScroll);
+      }
+    };
+    updateScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [currentPath]);
+
+  useEffect(() => {
+    const cleanup = initRevealObserver();
+    const timer = window.setTimeout(() => {
+      initRevealObserver();
+    }, 180);
+    return () => {
+      window.clearTimeout(timer);
+      cleanup();
+    };
+  }, [currentPath]);
 
   if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
     return <AdminDashboardPage />;
@@ -136,6 +168,7 @@ function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-cream pb-16 text-charcoal md:pb-0">
+      <div ref={progressBarRef} aria-hidden="true" className="sb-scroll-progress" />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:text-cream"
@@ -150,7 +183,9 @@ function AppShell() {
       />
 
       <main id="main-content" className="flex-1">
-        <StorefrontRoutes />
+        <div key={currentPath} className="sb-page-enter">
+          <StorefrontRoutes />
+        </div>
       </main>
 
       <Footer />
@@ -181,7 +216,7 @@ function AppShell() {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Back to top"
             title="Back to top"
-            className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#eaeaec] bg-white/95 text-charcoal shadow-[0_6px_22px_rgba(36,39,45,0.12)] backdrop-blur-sm transition-all hover:scale-105 hover:border-forest hover:text-forest"
+            className="sb-modal-in sb-btn-press inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#eaeaec] bg-white/95 text-charcoal shadow-[0_6px_22px_rgba(36,39,45,0.12)] backdrop-blur-sm hover:border-forest hover:text-forest"
           >
             <ArrowUp className="h-5 w-5" aria-hidden="true" />
           </button>

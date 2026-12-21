@@ -156,7 +156,7 @@ export function AboutPage() {
         </section>
 
         {/* What We Offer Grid */}
-        <section className="mt-12">
+        <section data-reveal="fade-up" className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold tracking-wider text-forest uppercase">
@@ -196,7 +196,7 @@ export function AboutPage() {
         </section>
 
         {/* Professional Packaging & Nationwide Delivery Split */}
-        <section className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section data-reveal="fade-up" className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="rounded-3xl border border-[#eaeaec] bg-[#f8f7fa] p-7 sm:p-9">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-forest shadow-2xs ring-1 ring-[#eaeaec]">
               <PackageCheck className="h-6 w-6" aria-hidden="true" />
@@ -268,7 +268,7 @@ export function AboutPage() {
         </section>
 
         {/* Bottom CTA */}
-        <section className="mt-12 rounded-3xl border border-[#eaeaec] bg-[#fdf3f9] p-6 text-center sm:p-10">
+        <section data-reveal="fade-up" className="mt-12 rounded-3xl border border-[#eaeaec] bg-[#fdf3f9] p-6 text-center sm:p-10">
           <h2 className="font-display text-2xl font-normal text-[#191919] sm:text-3xl">
             Ready to Begin Your Next Journey with #DABRO?
           </h2>

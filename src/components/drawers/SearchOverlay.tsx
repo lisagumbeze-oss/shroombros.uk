@@ -83,12 +83,12 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-charcoal/50 px-3 pt-12 backdrop-blur-xs sm:px-4 sm:pt-24"
+      className="sb-backdrop-in fixed inset-0 z-50 flex items-start justify-center bg-charcoal/50 px-3 pt-12 backdrop-blur-xs sm:px-4 sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Search retail catalogue"
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-xl border border-charcoal/15 bg-paper shadow-2xl">
+      <div className="sb-modal-in w-full max-w-2xl overflow-hidden rounded-xl border border-charcoal/15 bg-paper shadow-2xl">
         <form
           onSubmit={handleSearchSubmit}
           className="flex items-center gap-2 border-b border-charcoal/10 px-3 py-3 sm:gap-3 sm:px-6"

@@ -67,7 +67,10 @@ export function Footer() {
       </div>
 
       {/* Main Footer Grid */}
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <div
+        data-reveal="fade-up"
+        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+      >
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-4">
@@ -132,11 +135,10 @@ export function Footer() {
                   <a
                     href={item.href}
                     onClick={linkHandler(item.href)}
-                    className={`inline-block transition-colors ${
-                      'highlight' in item && item.highlight
-                        ? 'font-bold text-emerald-700 hover:text-forest'
-                        : 'hover:text-forest'
-                    }`}
+                    className={`inline-block transition-colors ${'highlight' in item && item.highlight
+                      ? 'font-bold text-emerald-700 hover:text-forest'
+                      : 'hover:text-forest'
+                      }`}
                   >
                     {item.label}
                   </a>

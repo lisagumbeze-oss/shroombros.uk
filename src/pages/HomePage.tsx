@@ -300,7 +300,7 @@ export function HomePage() {
 
       {/* 2. Shop by Category Visual Showcase */}
       {categoryShowcase.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <section data-reveal="fade-up" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold tracking-wider text-forest uppercase">
@@ -353,7 +353,7 @@ export function HomePage() {
       )}
 
       {/* 3. Interactive Category Product Explorer (Matching shroombros.co.uk category tabs) */}
-      <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
+      <section data-reveal="fade-up" className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -413,7 +413,7 @@ export function HomePage() {
       </section>
 
       {/* 4. We are SHROOM BROS UK — Editorial Section */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section data-reveal="fade-up" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-xs font-bold tracking-wider text-forest uppercase">
@@ -486,7 +486,7 @@ export function HomePage() {
       </section>
 
       {/* 5. What Our Customers Say */}
-      <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
+      <section data-reveal="fade-up" className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <p className="text-xs font-bold tracking-wider text-forest uppercase">1.5k+ Reviews</p>
@@ -518,7 +518,7 @@ export function HomePage() {
       </section>
 
       {/* 6. Popular in Our Store Now */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <section data-reveal="fade-up" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-wider text-forest uppercase">
@@ -554,7 +554,7 @@ export function HomePage() {
       </section>
 
       {/* 7. Frequently Asked Questions */}
-      <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
+      <section data-reveal="fade-up" className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <p className="text-xs font-bold tracking-wider text-forest uppercase">Help &amp; Info</p>
@@ -598,7 +598,7 @@ export function HomePage() {
 
       {/* 8. Learn on Our Blog */}
       {latestPosts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <section data-reveal="fade-up" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold tracking-wider text-forest uppercase">Journal</p>
@@ -657,7 +657,7 @@ export function HomePage() {
       )}
 
       {/* 9. Official Verification & Newsletter */}
-      <section className="border-t border-[#eaeaec] bg-[#f8f7fa] py-14">
+      <section data-reveal="fade-up" className="border-t border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="light-card rounded-2xl p-6 sm:p-8">
             <div className="flex items-center gap-2 text-forest">

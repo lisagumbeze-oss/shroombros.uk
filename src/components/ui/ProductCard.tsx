@@ -51,7 +51,7 @@ export function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#eaeaec] bg-white p-3.5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-forest/40 hover:shadow-[0_12px_28px_rgba(200,18,132,0.10)]">
+    <article className="sb-card-lift group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#eaeaec] bg-white p-3.5 shadow-xs hover:border-forest/40">
       <a
         href={`/shop/${product.slug}`}
         onClick={(e) => {
@@ -125,7 +125,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <button
               type="button"
               onClick={handleQuickAdd}
-              className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors ${
+              className={`sb-btn-press inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold ${
                 justAdded
                   ? 'bg-emerald-600 text-white'
                   : 'bg-forest text-white hover:bg-forest-deep'
@@ -150,7 +150,7 @@ export function ProductCard({ product }: ProductCardProps) {
               rel="noopener noreferrer"
               aria-label={`Order or enquire about ${product.name} on WhatsApp`}
               title={`Ask about ${product.name} on WhatsApp`}
-              className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-[#25D366]/50 bg-[#f2fbf5] text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
+              className="sb-btn-press inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-[#25D366]/50 bg-[#f2fbf5] text-[#25D366] hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
             >
               <WhatsAppIcon className="h-4 w-4" />
             </a>
