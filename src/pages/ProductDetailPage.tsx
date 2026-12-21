@@ -340,7 +340,9 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       <span>Request UK Pricing &amp; Order Enquiry</span>
                     </button>
                     <a
-                      href={SITE_CONFIG.whatsappUrl}
+                      href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+                        `Hi Shroom Bros UK, I'm viewing "${product.name}"${selectedVariant ? ` (${selectedVariant.label})` : ''} at ${SITE_CONFIG.domain}/shop/${product.slug} and would like to enquire about ordering.`
+                      )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Enquire on WhatsApp"
@@ -397,7 +399,9 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                     </div>
 
                     <a
-                      href={SITE_CONFIG.whatsappUrl}
+                      href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+                        `Hi Shroom Bros UK, I'm viewing "${product.name}"${selectedVariant ? ` (${selectedVariant.label} — ${formatGbpOrEnquiry(effectivePrice, false)})` : ''} at ${SITE_CONFIG.domain}/shop/${product.slug}. Could you help me with this product?`
+                      )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Chat on WhatsApp"

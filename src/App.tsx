@@ -156,7 +156,9 @@ function AppShell() {
 
       <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2.5 md:bottom-5 md:left-5">
         <a
-          href={SITE_CONFIG.whatsappUrl}
+          href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+            `Hi Shroom Bros UK, I'm currently browsing ${SITE_CONFIG.domain}${currentPath} and have a question.`
+          )}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"

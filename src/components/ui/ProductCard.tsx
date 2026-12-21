@@ -1,7 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Check, ShoppingBag } from 'lucide-react';
+import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
+import { SITE_CONFIG } from '../../services/config';
 import { formatGbpOrEnquiry, getProductPriceDisplay } from '../../shared/compliance';
 import type { PublicProduct } from '../../shared/types';
+import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -9,11 +13,41 @@ interface ProductCardProps {
 
 export function ProductCard({ product }: ProductCardProps) {
   const { navigate } = useRouter();
+  const { addToBag } = useBag();
+  const [justAdded, setJustAdded] = useState(false);
+
   const primaryImage = product.images[0];
   const priceDisplay = getProductPriceDisplay(product);
+  const defaultVariant = product.variants[0];
+  const addablePrice =
+    defaultVariant?.salePriceGbp ??
+    defaultVariant?.priceGbp ??
+    product.salePriceGbp ??
+    product.priceGbp;
+  const canQuickAdd = Boolean(
+    defaultVariant && !product.enquiryOnly && addablePrice !== null && addablePrice > 0
+  );
+
+  const productUrl = `${SITE_CONFIG.domain}/shop/${product.slug}`;
+  const whatsappMessage = encodeURIComponent(
+    `Hi Shroom Bros UK, I'm interested in "${product.name}" (${priceDisplay.label}) on ${productUrl}. Could you share more details or help me place an order?`
+  );
+  const whatsappHref = `${SITE_CONFIG.whatsappUrl}?text=${whatsappMessage}`;
 
   const handleOpen = () => {
     navigate(`/shop/${product.slug}`);
+  };
+
+  const handleQuickAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!canQuickAdd || !defaultVariant) {
+      handleOpen();
+      return;
+    }
+    addToBag(product, defaultVariant, 1);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1600);
   };
 
   return (
@@ -63,27 +97,64 @@ export function ProductCard({ product }: ProductCardProps) {
           </h3>
         </div>
 
-        <div className="mt-2 flex min-w-0 items-center justify-between gap-2 border-t border-[#eaeaec] pt-2.5">
-          <div className="flex min-w-0 items-baseline gap-1.5 tabular-nums">
-            <span className="truncate text-sm font-extrabold text-[#191919]">
-              {priceDisplay.label}
-            </span>
-            {priceDisplay.hasSale && priceDisplay.strikePrice !== null && (
-              <span className="text-xs text-charcoal-muted line-through">
-                {formatGbpOrEnquiry(priceDisplay.strikePrice, false)}
+        <div>
+          <div className="mt-2 flex min-w-0 items-center justify-between gap-2 border-t border-[#eaeaec] pt-2.5">
+            <div className="flex min-w-0 items-baseline gap-1.5 tabular-nums">
+              <span className="truncate text-sm font-extrabold text-[#191919]">
+                {priceDisplay.label}
+              </span>
+              {priceDisplay.hasSale && priceDisplay.strikePrice !== null && (
+                <span className="text-xs text-charcoal-muted line-through">
+                  {formatGbpOrEnquiry(priceDisplay.strikePrice, false)}
+                </span>
+              )}
+            </div>
+
+            {priceDisplay.variantCount > 1 ? (
+              <span className="shrink-0 rounded-full bg-[#fdf3f9] px-2 py-0.5 text-[10px] font-bold text-forest">
+                {priceDisplay.variantCount} options
+              </span>
+            ) : (
+              <span className="min-w-0 truncate font-mono text-[10px] text-charcoal-muted tabular-nums">
+                {product.sku}
               </span>
             )}
           </div>
 
-          {priceDisplay.variantCount > 1 ? (
-            <span className="shrink-0 rounded-full bg-[#fdf3f9] px-2 py-0.5 text-[10px] font-bold text-forest">
-              {priceDisplay.variantCount} options
-            </span>
-          ) : (
-            <span className="min-w-0 truncate font-mono text-[10px] text-charcoal-muted tabular-nums">
-              {product.sku}
-            </span>
-          )}
+          <div className="mt-2.5 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleQuickAdd}
+              className={`inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors ${
+                justAdded
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-forest text-white hover:bg-forest-deep'
+              }`}
+            >
+              {justAdded ? (
+                <>
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Added</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>Add to Cart</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Order or enquire about ${product.name} on WhatsApp`}
+              title={`Ask about ${product.name} on WhatsApp`}
+              className="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-[#25D366]/50 bg-[#f2fbf5] text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
+            >
+              <WhatsAppIcon className="h-4 w-4" />
+            </a>
+          </div>
         </div>
       </div>
     </article>
