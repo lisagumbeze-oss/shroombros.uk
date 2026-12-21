@@ -30,10 +30,6 @@ export function initRevealObserver(root: Document | HTMLElement = document): () 
 
   document.documentElement.classList.add('sb-motion-ready');
 
-  if (elements.length === 0) {
-    return () => {};
-  }
-
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -44,17 +40,43 @@ export function initRevealObserver(root: Document | HTMLElement = document): () 
       }
     },
     {
-      rootMargin: '0px 0px -6% 0px',
-      threshold: 0.08,
+      rootMargin: '0px 0px -2% 0px',
+      threshold: 0.01,
     }
   );
 
-  for (const el of elements) {
-    if (el.dataset.revealed === 'true') continue;
+  const observed = new WeakSet<HTMLElement>();
+  const observeElement = (el: HTMLElement) => {
+    if (el.dataset.revealed === 'true' || observed.has(el)) return;
+    observed.add(el);
     observer.observe(el);
+  };
+
+  for (const el of elements) {
+    observeElement(el);
+  }
+
+  let mutationObserver: MutationObserver | null = null;
+  if (typeof MutationObserver !== 'undefined') {
+    const observeTarget = root instanceof Document ? (root.body ?? root.documentElement) : root;
+    mutationObserver = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof HTMLElement)) continue;
+          if (node.matches('[data-reveal]')) {
+            observeElement(node);
+          }
+          for (const descendant of node.querySelectorAll<HTMLElement>('[data-reveal]')) {
+            observeElement(descendant);
+          }
+        }
+      }
+    });
+    mutationObserver.observe(observeTarget, { childList: true, subtree: true });
   }
 
   return () => {
+    mutationObserver?.disconnect();
     observer.disconnect();
   };
 }

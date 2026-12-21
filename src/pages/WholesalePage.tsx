@@ -493,15 +493,23 @@ export function WholesalePage() {
             </div>
           ) : (
             <div className="mt-5 overflow-hidden rounded-2xl border border-[#eaeaec] bg-white">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
+              {/* Desktop / Tablet: fixed-layout table fits all 5 columns without horizontal scroll */}
+              <div className="hidden md:block">
+                <table className="w-full table-fixed border-collapse text-left text-xs lg:text-sm">
+                  <colgroup>
+                    <col />
+                    <col className="w-[82px] lg:w-[96px]" />
+                    <col className="w-[186px] lg:w-[216px]" />
+                    <col className="w-[144px] lg:w-[162px]" />
+                    <col className="w-[104px] lg:w-[120px]" />
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-[#eaeaec] bg-[#f8f7fa] text-[11px] font-bold tracking-wider text-charcoal-muted uppercase">
-                      <th className="px-4 py-3">Product</th>
-                      <th className="px-4 py-3">Retail</th>
-                      <th className="px-4 py-3">Bulk Qty</th>
-                      <th className="px-4 py-3">Tier Unit Price</th>
-                      <th className="px-4 py-3 text-right">Line Total</th>
+                      <th className="px-3 py-3 lg:px-4">Product</th>
+                      <th className="px-3 py-3 whitespace-nowrap lg:px-4">Retail</th>
+                      <th className="px-3 py-3 whitespace-nowrap lg:px-4">Bulk Qty</th>
+                      <th className="px-3 py-3 whitespace-nowrap lg:px-4">Tier Unit Price</th>
+                      <th className="px-3 py-3 text-right whitespace-nowrap lg:px-4">Line Total</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#eaeaec]">
@@ -513,8 +521,8 @@ export function WholesalePage() {
                       const previewCalc = getLineTotalGbp(base, variant.salePriceGbp, Math.max(1, qty));
                       return (
                         <tr key={product.id} className="hover:bg-[#f8f7fa]/60">
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-3">
+                          <td className="px-3 py-3 lg:px-4">
+                            <div className="flex min-w-0 items-center gap-3">
                               <img
                                 src={product.images[0]?.url || '/logo.png'}
                                 alt={product.name}
@@ -523,25 +531,26 @@ export function WholesalePage() {
                                 height={40}
                                 className="h-10 w-10 shrink-0 rounded-lg border border-[#eaeaec] bg-[#f8f7fa] object-contain p-0.5"
                               />
-                              <div className="min-w-0">
+                              <div className="min-w-0 flex-1">
                                 <button
                                   type="button"
+                                  title={product.name}
                                   onClick={() => navigate(`/shop/${product.slug}`)}
-                                  className="block truncate text-left font-bold text-[#191919] hover:text-forest"
+                                  className="block w-full truncate text-left font-bold text-[#191919] hover:text-forest"
                                 >
                                   {product.name}
                                 </button>
-                                <span className="text-[11px] text-charcoal-muted">
+                                <span className="block truncate text-[11px] text-charcoal-muted">
                                   {product.category} · {variant.label}
                                 </span>
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-3 font-mono text-xs text-charcoal-muted tabular-nums">
+                          <td className="px-3 py-3 font-mono text-xs whitespace-nowrap text-charcoal-muted tabular-nums lg:px-4">
                             {formatGbp(variant.salePriceGbp ?? base)}
                           </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-1.5">
+                          <td className="px-3 py-3 lg:px-4">
+                            <div className="flex items-center gap-1 lg:gap-1.5">
                               <input
                                 type="number"
                                 min={0}
@@ -549,14 +558,14 @@ export function WholesalePage() {
                                 value={qty}
                                 onChange={(e) => handleSetQty(product.id, Number(e.target.value))}
                                 aria-label={`Quantity for ${product.name}`}
-                                className="min-h-[38px] w-20 rounded-lg border border-[#d6d6dc] bg-white px-2.5 text-center font-mono text-xs font-bold text-[#191919] focus:border-forest focus:outline-none"
+                                className="min-h-[36px] w-16 rounded-lg border border-[#d6d6dc] bg-white px-2 text-center font-mono text-xs font-bold text-[#191919] focus:border-forest focus:outline-none lg:w-20"
                               />
                               {[10, 50, 100].map((preset) => (
                                 <button
                                   key={preset}
                                   type="button"
                                   onClick={() => handleSetQty(product.id, preset)}
-                                  className={`hidden rounded-md border px-2 py-1 text-[10px] font-bold sm:inline-block ${
+                                  className={`rounded-md border px-1.5 py-1 text-[10px] font-bold lg:px-2 ${
                                     qty === preset
                                       ? 'border-forest bg-forest text-white'
                                       : 'border-[#eaeaec] bg-[#f8f7fa] text-charcoal-muted hover:border-forest hover:text-forest'
@@ -567,17 +576,17 @@ export function WholesalePage() {
                               ))}
                             </div>
                           </td>
-                          <td className="px-4 py-3 tabular-nums">
+                          <td className="px-3 py-3 whitespace-nowrap tabular-nums lg:px-4">
                             <span className="font-mono font-bold text-[#191919]">
                               {formatGbp(previewCalc.unitPriceGbp)}
                             </span>
                             {qty >= WHOLESALE_CONFIG.moq && previewCalc.discountPercent > 0 && (
-                              <span className="ml-1.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                              <span className="ml-1.5 inline-block rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
                                 -{previewCalc.discountPercent}%
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-right font-mono font-bold text-[#191919] tabular-nums">
+                          <td className="px-3 py-3 text-right font-mono font-bold whitespace-nowrap text-[#191919] tabular-nums lg:px-4">
                             {qty > 0 ? formatGbp(previewCalc.lineTotalGbp) : '—'}
                           </td>
                         </tr>
@@ -585,6 +594,107 @@ export function WholesalePage() {
                     })}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile: stacked cards with zero horizontal scroll */}
+              <div className="divide-y divide-[#eaeaec] md:hidden">
+                {filteredProducts.map((product) => {
+                  const variant = product.variants[0];
+                  if (!variant) return null;
+                  const base = variant.priceGbp ?? variant.salePriceGbp ?? product.priceGbp ?? 0;
+                  const qty = quantities[product.id] ?? 0;
+                  const previewCalc = getLineTotalGbp(base, variant.salePriceGbp, Math.max(1, qty));
+                  return (
+                    <div key={product.id} className="space-y-3 p-4">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <img
+                          src={product.images[0]?.url || '/logo.png'}
+                          alt={product.name}
+                          loading="lazy"
+                          width={40}
+                          height={40}
+                          className="h-10 w-10 shrink-0 rounded-lg border border-[#eaeaec] bg-[#f8f7fa] object-contain p-0.5"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <button
+                            type="button"
+                            title={product.name}
+                            onClick={() => navigate(`/shop/${product.slug}`)}
+                            className="block w-full truncate text-left text-sm font-bold text-[#191919] hover:text-forest"
+                          >
+                            {product.name}
+                          </button>
+                          <span className="block truncate text-[11px] text-charcoal-muted">
+                            {product.category} · {variant.label}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold tracking-wider text-charcoal-muted uppercase">
+                          Bulk Qty
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="number"
+                            min={0}
+                            max={WHOLESALE_CONFIG.maxLineQty}
+                            value={qty}
+                            onChange={(e) => handleSetQty(product.id, Number(e.target.value))}
+                            aria-label={`Quantity for ${product.name}`}
+                            className="min-h-[38px] w-20 rounded-lg border border-[#d6d6dc] bg-white px-2.5 text-center font-mono text-xs font-bold text-[#191919] focus:border-forest focus:outline-none"
+                          />
+                          {[10, 50, 100].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => handleSetQty(product.id, preset)}
+                              className={`rounded-md border px-2 py-1.5 text-[10px] font-bold ${
+                                qty === preset
+                                  ? 'border-forest bg-forest text-white'
+                                  : 'border-[#eaeaec] bg-[#f8f7fa] text-charcoal-muted hover:border-forest hover:text-forest'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#f8f7fa] px-3 py-2 text-xs tabular-nums">
+                        <div>
+                          <span className="block text-[10px] font-bold tracking-wider text-charcoal-muted uppercase">
+                            Retail
+                          </span>
+                          <span className="font-mono text-charcoal-muted">
+                            {formatGbp(variant.salePriceGbp ?? base)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[10px] font-bold tracking-wider text-charcoal-muted uppercase">
+                            Tier Unit
+                          </span>
+                          <span className="font-mono font-bold text-[#191919]">
+                            {formatGbp(previewCalc.unitPriceGbp)}
+                          </span>
+                          {qty >= WHOLESALE_CONFIG.moq && previewCalc.discountPercent > 0 && (
+                            <span className="ml-1 inline-block rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-800">
+                              -{previewCalc.discountPercent}%
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <span className="block text-[10px] font-bold tracking-wider text-charcoal-muted uppercase">
+                            Line Total
+                          </span>
+                          <span className="font-mono font-bold text-[#191919]">
+                            {qty > 0 ? formatGbp(previewCalc.lineTotalGbp) : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
