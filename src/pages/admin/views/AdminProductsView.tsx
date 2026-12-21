@@ -4,6 +4,7 @@ import {
   Archive,
   CheckCircle2,
   Eye,
+  FileSearch,
   Pencil,
   Plus,
   Power,
@@ -29,6 +30,7 @@ import {
 import { useToast } from '../../../components/admin/ToastProvider';
 import {
   archiveAdminProductRequest,
+  bulkTransitionAdminReviewsRequest,
   createAdminProductRequest,
   deleteAdminProductRequest,
   fetchAdminCategories,
@@ -90,6 +92,8 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
   const { notify } = useToast();
   const canManageCatalogue =
     principal.role === 'OWNER_ADMIN' || principal.role === 'CATALOGUE_MANAGER';
+  const canReview =
+    principal.role === 'OWNER_ADMIN' || principal.role === 'COMPLIANCE_REVIEWER';
   const isOwnerAdmin = principal.role === 'OWNER_ADMIN';
 
   const [items, setItems] = useState<AdminProductItem[]>([]);
@@ -100,6 +104,14 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [includeArchived, setIncludeArchived] = useState(false);
+
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [selectAllMatching, setSelectAllMatching] = useState(false);
+  const [bulkAction, setBulkAction] = useState<{
+    targetState: GovernanceWorkflowState;
+    autoStartReview?: boolean;
+    label: string;
+  } | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -149,6 +161,83 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
   const openEditModal = (product: AdminProductItem) => {
     setEditingProduct(product);
     setEditorMode('edit');
+  };
+
+  const pageIds = items.filter((i) => !i.archived).map((i) => i.id);
+  const allOnPageChecked =
+    pageIds.length > 0 && pageIds.every((id) => selectAllMatching || checkedIds.has(id));
+  const selectedCount = selectAllMatching ? total : checkedIds.size;
+
+  const toggleItemChecked = (id: string) => {
+    setSelectAllMatching(false);
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAllOnPage = () => {
+    if (allOnPageChecked) {
+      setSelectAllMatching(false);
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of pageIds) next.delete(id);
+        return next;
+      });
+    } else {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of pageIds) next.add(id);
+        return next;
+      });
+    }
+  };
+
+  const clearSelection = () => {
+    setSelectAllMatching(false);
+    setCheckedIds(new Set());
+  };
+
+  const handleBulkConfirm = async (reason: string) => {
+    if (!bulkAction) return;
+    setActionBusy(true);
+    try {
+      const res = await bulkTransitionAdminReviewsRequest({
+        ...(selectAllMatching
+          ? {
+              selectAllMatching: {
+                q: query,
+                status: statusFilter,
+                categoryId: categoryFilter,
+              },
+            }
+          : { productIds: Array.from(checkedIds) }),
+        targetState: bulkAction.targetState,
+        autoStartReview: bulkAction.autoStartReview,
+        reason,
+      });
+      notify({
+        tone: 'success',
+        title: `Updated ${res.updatedCount} product${res.updatedCount === 1 ? '' : 's'} to ${res.targetState}`,
+        detail:
+          res.skippedCount > 0
+            ? `${res.skippedCount} item(s) were skipped because their current state was not eligible.`
+            : 'All selected products updated and recorded in audit history.',
+      });
+      setBulkAction(null);
+      clearSelection();
+      await loadData();
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Bulk action failed',
+        detail: err instanceof Error ? err.message : 'Unable to apply bulk transition.',
+      });
+    } finally {
+      setActionBusy(false);
+    }
   };
 
   const handlePublishConfirm = async (reason: string) => {
@@ -263,6 +352,7 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
               onChange={(e) => {
                 setQuery(e.target.value);
                 setPage(1);
+                clearSelection();
               }}
               placeholder="Search name or SKU..."
               aria-label="Search products"
@@ -276,6 +366,7 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
             onChange={(e) => {
               setCategoryFilter(e.target.value);
               setPage(1);
+              clearSelection();
             }}
             className="min-h-[40px] rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
           >
@@ -293,6 +384,7 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
+              clearSelection();
             }}
             className="min-h-[40px] rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
           >
@@ -352,6 +444,81 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
         )}
       </div>
 
+      {canReview && selectedCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-forest/30 bg-forest/8 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="font-semibold text-charcoal">
+              {selectAllMatching
+                ? `All ${total} matching products selected`
+                : `${selectedCount} product${selectedCount === 1 ? '' : 's'} selected`}
+            </span>
+            {!selectAllMatching && allOnPageChecked && total > items.length && (
+              <button
+                type="button"
+                onClick={() => setSelectAllMatching(true)}
+                className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
+              >
+                Select all {total} matching products
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={clearSelection}
+              className="text-charcoal-muted underline underline-offset-4 hover:text-charcoal"
+            >
+              Clear selection
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setBulkAction({
+                  targetState: 'UNDER_REVIEW',
+                  label: `Start Review (${selectedCount})`,
+                })
+              }
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-charcoal/20 bg-white px-3 text-xs font-semibold text-charcoal hover:bg-cream-surface"
+            >
+              <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
+              Start Review
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setBulkAction({
+                  targetState: 'APPROVED',
+                  autoStartReview: true,
+                  label: `Approve Selected (${selectedCount})`,
+                })
+              }
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-forest px-3.5 text-xs font-semibold text-cream hover:bg-forest-deep"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Approve Selected
+            </button>
+
+            {isOwnerAdmin && (
+              <button
+                type="button"
+                onClick={() =>
+                  setBulkAction({
+                    targetState: 'PUBLISHED',
+                    label: `Publish Approved (${selectedCount})`,
+                  })
+                }
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-forest/40 bg-white px-3 text-xs font-semibold text-forest hover:bg-forest/10"
+              >
+                <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                Publish Approved
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {loading && items.length === 0 ? (
         <AdminLoadingState label="Loading product catalogue..." />
       ) : error && items.length === 0 ? (
@@ -378,7 +545,31 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
             <table className="w-full min-w-[860px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-charcoal/12 bg-cream-surface/60 text-xs font-semibold tracking-wide text-charcoal-muted uppercase">
-                  <th className="px-4 py-3">Product &amp; SKU</th>
+                  {canReview && (
+                    <th className="w-10 px-4 py-3">
+                      <input
+                        type="checkbox"
+                        checked={allOnPageChecked}
+                        onChange={toggleSelectAllOnPage}
+                        aria-label="Select all products on this page"
+                        className="h-4 w-4 cursor-pointer rounded border-charcoal/30 accent-forest"
+                      />
+                    </th>
+                  )}
+                  <th className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <span>Product &amp; SKU</span>
+                      {canReview && total > 0 && !selectAllMatching && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectAllMatching(true)}
+                          className="text-[11px] font-semibold tracking-normal text-forest normal-case hover:underline"
+                        >
+                          Select all {total}
+                        </button>
+                      )}
+                    </div>
+                  </th>
                   <th className="px-4 py-3">Category</th>
                   <th className="px-4 py-3">GBP Price</th>
                   <th className="px-4 py-3">Stock</th>
@@ -390,8 +581,21 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
               <tbody className="divide-y divide-charcoal/10">
                 {items.map((item) => {
                   const primaryAvail = item.variants[0]?.availability ?? 'OUT_OF_STOCK';
+                  const isChecked = selectAllMatching || checkedIds.has(item.id);
                   return (
                     <tr key={item.id} className="hover:bg-cream/60">
+                      {canReview && (
+                        <td className="px-4 py-3">
+                          <input
+                            type="checkbox"
+                            disabled={item.archived}
+                            checked={!item.archived && isChecked}
+                            onChange={() => toggleItemChecked(item.id)}
+                            aria-label={`Select ${item.name}`}
+                            className="h-4 w-4 cursor-pointer rounded border-charcoal/30 accent-forest disabled:opacity-40"
+                          />
+                        </td>
+                      )}
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {item.images[0] ? (
@@ -578,6 +782,27 @@ export function AdminProductsView({ principal, onNavigate }: AdminProductsViewPr
           onClose={() => setPreviewProduct(null)}
         />
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(bulkAction)}
+        title={bulkAction ? bulkAction.label : 'Confirm Bulk Action'}
+        description={
+          bulkAction
+            ? `Apply "${bulkAction.targetState}" to ${
+                selectAllMatching
+                  ? `all ${total} matching products`
+                  : `${selectedCount} selected product${selectedCount === 1 ? '' : 's'}`
+              }? Only items in an eligible workflow state will be transitioned.`
+            : ''
+        }
+        confirmLabel={bulkAction?.label ?? 'Confirm'}
+        requireReason
+        reasonLabel="Compliance Audit Reason"
+        reasonPlaceholder="Document review verification or publication rationale (min 8 chars)..."
+        busy={actionBusy}
+        onCancel={() => setBulkAction(null)}
+        onConfirm={handleBulkConfirm}
+      />
 
       <ConfirmDialog
         isOpen={Boolean(publishTarget)}

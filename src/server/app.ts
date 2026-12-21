@@ -1242,6 +1242,12 @@ export function createApp(options?: CreateAppOptions): Express {
             ? {
                 q: typeof rawSelectAll.q === 'string' ? rawSelectAll.q : undefined,
                 status: typeof rawSelectAll.status === 'string' ? rawSelectAll.status : undefined,
+                categoryId:
+                  typeof rawSelectAll.categoryId === 'string' &&
+                  (rawSelectAll.categoryId === 'ALL' ||
+                    UUID_OR_ID_REGEX.test(rawSelectAll.categoryId))
+                    ? rawSelectAll.categoryId
+                    : undefined,
               }
             : undefined,
           targetState: parsed.data.targetState,

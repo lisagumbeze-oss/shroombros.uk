@@ -384,7 +384,7 @@ export async function transitionAdminProductRequest(
 
 export async function bulkTransitionAdminReviewsRequest(payload: {
   productIds?: string[];
-  selectAllMatching?: { q?: string; status?: string };
+  selectAllMatching?: { q?: string; status?: string; categoryId?: string };
   targetState: GovernanceWorkflowState;
   autoStartReview?: boolean;
   reason: string;

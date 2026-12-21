@@ -6681,7 +6681,10 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     if (params.productIds && params.productIds.length > 0) {
       conditions.push(inArray4(products.id, params.productIds));
     } else if (params.selectAllMatching) {
-      const { q, status } = params.selectAllMatching;
+      const { q, status, categoryId } = params.selectAllMatching;
+      if (categoryId && categoryId !== "ALL") {
+        conditions.push(eq7(products.categoryId, categoryId));
+      }
       if (status && status !== "ALL") {
         conditions.push(eq7(products.workflowState, status));
       }
@@ -10513,7 +10516,8 @@ function createApp(options) {
           productIds: rawIds && rawIds.length > 0 ? rawIds : void 0,
           selectAllMatching: rawSelectAll ? {
             q: typeof rawSelectAll.q === "string" ? rawSelectAll.q : void 0,
-            status: typeof rawSelectAll.status === "string" ? rawSelectAll.status : void 0
+            status: typeof rawSelectAll.status === "string" ? rawSelectAll.status : void 0,
+            categoryId: typeof rawSelectAll.categoryId === "string" && (rawSelectAll.categoryId === "ALL" || UUID_OR_ID_REGEX.test(rawSelectAll.categoryId)) ? rawSelectAll.categoryId : void 0
           } : void 0,
           targetState: parsed.data.targetState,
           autoStartReview: body.autoStartReview === true,

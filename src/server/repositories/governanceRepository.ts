@@ -570,6 +570,7 @@ export interface BulkTransitionParams {
   selectAllMatching?: {
     q?: string;
     status?: string;
+    categoryId?: string;
   };
   targetState: GovernanceWorkflowState;
   autoStartReview?: boolean;
@@ -654,7 +655,10 @@ export async function bulkTransitionProductWorkflowsInDb(
     if (params.productIds && params.productIds.length > 0) {
       conditions.push(inArray(products.id, params.productIds));
     } else if (params.selectAllMatching) {
-      const { q, status } = params.selectAllMatching;
+      const { q, status, categoryId } = params.selectAllMatching;
+      if (categoryId && categoryId !== 'ALL') {
+        conditions.push(eq(products.categoryId, categoryId));
+      }
       if (status && status !== 'ALL') {
         conditions.push(eq(products.workflowState, status as GovernanceWorkflowState));
       }
