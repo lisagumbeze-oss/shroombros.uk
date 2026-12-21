@@ -198,92 +198,47 @@ export function HomePage() {
 
   return (
     <div className="bg-white text-charcoal">
-      {/* 1. Light Editorial Hero Banner (Aligned with shroombros.co.uk) */}
-      <section className="hero-light-banner border-b border-[#eaeaec]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-2 rounded-full border border-forest/25 bg-white px-3.5 py-1 text-xs font-bold tracking-wider text-forest uppercase shadow-xs">
-                Shroom Bros UK · Minimum Order £{SITE_CONFIG.minimumOrderGbp}
-              </span>
-              <h1 className="mt-5 font-display text-4xl leading-tight font-normal tracking-tight text-[#191919] sm:text-5xl">
-                Shop Best Botanical Goods &amp; Merchandise — We are{' '}
-                <span className="text-forest">SHROOM BROS UK</span>
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-charcoal-muted">
-                Welcome to {SITE_CONFIG.domain}, the United Kingdom storefront for Shroom Bros.
-                Explore our compliance-verified merchandise, 323-strain Shroomdex encyclopedia, and
-                nearly 500 mycology &amp; lifestyle journal guides.
-              </p>
+      {/* 1. Twilight Neon Rounded Hero Banner + Clean White Trust Strip */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
+          <div className="relative flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#110a1e] px-6 py-14 text-center shadow-md sm:min-h-[420px] lg:min-h-[470px]">
+            <img
+              src="/hero-banner.jpg"
+              alt="Shroom Bros UK twilight neon hero banner"
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/35 to-black/25"
+              aria-hidden="true"
+            />
 
-              <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="relative z-10 mx-auto -mt-8 max-w-3xl sm:-mt-14">
+              <h1 className="font-sans text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-5xl">
+                Shop Best Shroom Bros UK
+              </h1>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={() => navigate('/shop')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md bg-forest px-7 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-forest-deep"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/85 bg-black/45 px-9 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-all hover:border-forest hover:bg-forest"
                 >
-                  <span>Shop Now</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  Shop Now
                 </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/shroomdex')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-[#eaeaec] bg-white px-6 py-3 text-sm font-bold text-charcoal transition-colors hover:border-forest hover:text-forest"
-                >
-                  <span>Explore Shroomdex</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/blog-news')}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-md border border-[#eaeaec] bg-white px-6 py-3 text-sm font-bold text-charcoal transition-colors hover:border-forest hover:text-forest"
-                >
-                  <span>Blog / News</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 lg:col-span-5">
-              <div className="overflow-hidden rounded-xl border border-[#eaeaec] bg-white shadow-sm">
-                <img
-                  src="/src/assets/images/hero_botanical_atelier_1796660643272.jpg"
-                  alt="Shroom Bros UK Studio Collection"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <div className="p-3">
-                  <p className="font-display text-sm text-[#191919]">Official UK Merchandise</p>
-                  <p className="text-xs text-charcoal-muted">Apparel, Prints &amp; Homeware</p>
-                </div>
-              </div>
-              <div className="overflow-hidden rounded-xl border border-[#eaeaec] bg-white shadow-sm">
-                <img
-                  src="/src/assets/images/editorial_studio_craft_1796660645131.jpg"
-                  alt="Shroom Bros UK Botanical Craft"
-                  className="aspect-[4/3] w-full object-cover"
-                />
-                <div className="p-3">
-                  <p className="font-display text-sm text-[#191919]">Shroomdex &amp; Guides</p>
-                  <p className="text-xs text-charcoal-muted">323 Strains · 460+ Articles</p>
-                </div>
               </div>
             </div>
           </div>
 
-          {/* 4-Pillar Trust Bar matching shroombros.co.uk */}
-          <div className="mt-10 grid grid-cols-2 gap-4 border-t border-[#eaeaec] pt-8 lg:grid-cols-4">
+          {/* 4-Pillar Trust Bar on White (Cyan Icons matching reference) */}
+          <div className="grid grid-cols-2 gap-4 border-b border-[#eaeaec] py-5 lg:grid-cols-4">
             {TRUST_FEATURES.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="flex items-start gap-3 rounded-xl border border-[#eaeaec] bg-white p-4 shadow-xs"
+                  className="flex items-center justify-center gap-2.5 text-center"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#fdf3f9] text-forest">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#191919]">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-charcoal-muted">{item.subtitle}</p>
-                  </div>
+                  <Icon className="h-5 w-5 shrink-0 text-[#2aded7]" aria-hidden="true" />
+                  <span className="text-sm font-medium text-[#24272d]">{item.title}</span>
                 </div>
               );
             })}
