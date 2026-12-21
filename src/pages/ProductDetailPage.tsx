@@ -11,6 +11,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { fetchPublishedProductDetail } from '../services/catalogueClient';
@@ -713,6 +714,17 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
             )}
           </div>
         </section>
+
+        <QuestionFaqSection
+          currentPath={`/shop/${product.slug}`}
+          headingOverride={`Questions & Answers About ${product.name}`}
+          variables={{
+            product: product.name,
+            category: product.category,
+            price: formatGbpOrEnquiry(effectivePrice, isEnquiryOnly),
+          }}
+          compact
+        />
       </div>
     </div>
   );

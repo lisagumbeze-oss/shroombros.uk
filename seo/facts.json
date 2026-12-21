@@ -1,0 +1,92 @@
+{
+  "updatedAt": "2026-12-21T10:50:00Z",
+  "brand": {
+    "name": "Shroom Bros UK",
+    "domain": "https://shroombros.uk",
+    "supportEmail": "support@shroombros.uk",
+    "hours": "Monday to Saturday, 9:00 am – 5:00 pm (UK time)",
+    "about": "Shroom Bros UK (#DABRO) is a UK online botanical and mycology storefront supplying 220+ curated dried magic mushrooms, shroom chocolate bars, gummies, microdose capsules, DMT vapes, and official merch.",
+    "packaging": "Every order is sealed in air-tight bags using sanitized glove handling to preserve freshness and shipped in plain, unmarked outer packaging with zero reference to the contents.",
+    "location": "United Kingdom (nationwide UK dispatch across England, Scotland, Wales, and Northern Ireland)"
+  },
+  "ordering": {
+    "minimumOrderGbp": 100,
+    "currency": "GBP (£)",
+    "sameDayCutoff": "Orders confirmed before 11:00 am ship the same working day.",
+    "tracking": "Every order receives a unique SB-UK order reference by email. Customers can check live status and courier tracking anytime on /track-your-order and receive automatic status-update emails."
+  },
+  "shipping": {
+    "areas": [
+      "United Kingdom (England, Scotland, Wales, Northern Ireland)",
+      "Europe (Germany, Netherlands, Spain, and EU destinations)",
+      "International (United States, Canada, Australia, and Worldwide)"
+    ],
+    "uk": {
+      "method": "UK Tracked Priority Shipping",
+      "cost": "£9.99 (FREE on UK orders over £500)",
+      "deliveryTime": "1–3 business days"
+    },
+    "europe": {
+      "method": "European Tracked Delivery",
+      "cost": "£19.99",
+      "deliveryTime": "3–7 business days"
+    },
+    "international": {
+      "method": "International Tracked Airmail",
+      "cost": "£29.99",
+      "deliveryTime": "5–12 business days"
+    }
+  },
+  "payments": {
+    "methods": [
+      "UK Bank Transfer (Faster Payments)",
+      "Cryptocurrency (Bitcoin BTC, Ethereum ETH, Litecoin LTC, and Monero XMR)"
+    ],
+    "cryptoDiscount": "5% automatic discount on the order subtotal when paying with Cryptocurrency at checkout.",
+    "cryptoGuide": "Customers without an existing crypto wallet can purchase BTC, ETH, or LTC by card or Apple Pay via MoonPay, buy.bitcoin.com, or Coinbase following our step-by-step guide at /how-to-pay-with-crypto."
+  },
+  "returns": {
+    "window": "7 days from delivery for damaged, defective, or incorrect items",
+    "process": "Email support@shroombros.uk within 7 days with your SB-UK order reference and photo evidence to arrange a replacement, store credit, or refund.",
+    "policyUrl": "/returns-and-refund"
+  },
+  "wholesale": {
+    "moq": "6 units minimum (mix and match any products or variants across the entire cart)",
+    "tiers": "6–11 units: 10% OFF | 12–24 units: 15% OFF | 25–49 units: 20% OFF (Most Popular) | 50–99 units: 25% OFF | 100+ units: 30% OFF (Best Value)",
+    "invoiceBeforeCheckout": "Buyers can download a server-generated A4 PDF Proforma Invoice or email a quote with a 7-day resume link directly from /wholesale before paying.",
+    "saleStacking": "Best-of rule: automatic bulk discounts apply whenever they beat an existing sale price (discounts do not double-stack on top of sale prices)."
+  },
+  "deals": {
+    "summary": "Seasonal Spend & Save offers on /deals, automatic 5% OFF Cryptocurrency checkout discount, 10%–30% wholesale tiers on /wholesale, and Free UK Tracked Shipping on UK orders over £500."
+  },
+  "categories": {
+    "shroom-chocolates": {
+      "name": "Shroom Chocolates",
+      "summary": "Artisan dark, milk, and flavoured magic mushroom chocolate bars crafted for consistent portions, air-tight sealed for freshness, and eligible for 10%–30% mix-and-match wholesale discounts."
+    },
+    "shroom-gummies": {
+      "name": "Shroom Gummies",
+      "summary": "Fruit-infused magic mushroom gummies and edibles sealed in moisture-resistant pouches for discreet storage and convenient portioning."
+    },
+    "magic-mushrooms": {
+      "name": "Dried Magic Mushrooms",
+      "summary": "Curated dried and freeze-dried psilocybin strains including Golden Teachers, Penis Envy, Blue Meanies, Makilla Gorilla, and Albino MVP in multiple weight options."
+    },
+    "shroom-capsules": {
+      "name": "Shroom Capsules",
+      "summary": "Precision-measured microdose and wavy capsules designed for consistent, taste-free measurement with multiple pack sizes."
+    },
+    "dmt-vape": {
+      "name": "DMT Vape Pens & Cartridges",
+      "summary": "Pre-filled DMT vape cartridges, complete pen kits, and compatible batteries dispatched in plain discreet tracked packaging across the UK, Europe, and worldwide."
+    },
+    "merch": {
+      "name": "Official Shroom Bros UK Merch",
+      "summary": "Official Shroom Bros UK hoodies, tees, and apparel shipped nationwide across the UK and internationally."
+    }
+  },
+  "safety": {
+    "alcohol": "Mixing alcohol with psilocybin mushrooms is generally discouraged because alcohol can dull clarity, increase nausea or dehydration, and make effects less predictable. See our full informational guide at /blog/is-it-safe-to-mix-alcohol-with-psilocybin.",
+    "storage": "Keep dried products and edibles sealed in their air-tight packaging in a cool, dark, dry place away from direct sunlight, heat, and moisture."
+  }
+}

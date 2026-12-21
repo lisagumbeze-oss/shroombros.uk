@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
 import { useRouter } from '../context/RouterContext';
 import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { SITE_CONFIG } from '../services/config';
@@ -223,6 +224,13 @@ export function BlogPostPage({ slug }: { slug: string }) {
             </a>
           </div>
         </div>
+
+        <QuestionFaqSection
+          currentPath={`/blog/${post.slug}`}
+          headingOverride="Reader Questions & Quick Answers"
+          variables={{ topic: post.title }}
+          compact
+        />
       </div>
     </article>
   );
