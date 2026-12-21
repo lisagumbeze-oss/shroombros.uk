@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
+import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { useRouter } from '../context/RouterContext';
 import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { SITE_CONFIG } from '../services/config';
@@ -173,6 +174,15 @@ export function BlogPostPage({ slug }: { slug: string }) {
             </span>
           </div>
         </header>
+
+        <QuickAnswerBox
+          currentPath={`/blog/${post.slug}`}
+          variables={{
+            title: post.title,
+            category: post.category,
+          }}
+          inline
+        />
 
         {post.featuredImageUrl && (
           <div className="mt-8 aspect-[16/9] overflow-hidden rounded-3xl border border-[#eaeaec] bg-[#f8f7fa] shadow-xs">

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { ChevronDown, HelpCircle } from 'lucide-react';
 import { getPageQuestionPlan } from '../../generated/questionPlan';
-import { setDynamicJsonLd } from '../../lib/seo';
+import { setMergedFaqEntries } from '../../lib/seo';
 
 interface QuestionFaqSectionProps {
   currentPath: string;
@@ -37,20 +37,11 @@ export function QuestionFaqSection({
   }, [plan, variables]);
 
   useEffect(() => {
-    if (items.length === 0) return;
-    setDynamicJsonLd('faq', {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: items.map((item) => ({
-        '@type': 'Question',
-        name: item.question,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.answer,
-        },
-      })),
-    });
-    return () => setDynamicJsonLd('faq', null);
+    setMergedFaqEntries(
+      'faq-list',
+      items.map((item) => ({ question: item.question, answer: item.answer }))
+    );
+    return () => setMergedFaqEntries('faq-list', []);
   }, [items]);
 
   if (!plan || items.length === 0) return null;

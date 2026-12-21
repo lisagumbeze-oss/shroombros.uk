@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
-import { setDynamicJsonLd } from '../lib/seo';
+import { setMergedFaqEntries } from '../lib/seo';
 import { SITE_CONFIG } from '../services/config';
 
 const FAQ_ITEMS = [
@@ -47,19 +47,11 @@ export function FaqPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   useEffect(() => {
-    setDynamicJsonLd('faq', {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: FAQ_ITEMS.map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: item.a,
-        },
-      })),
-    });
-    return () => setDynamicJsonLd('faq', null);
+    setMergedFaqEntries(
+      'faq-list',
+      FAQ_ITEMS.map((item) => ({ question: item.q, answer: item.a }))
+    );
+    return () => setMergedFaqEntries('faq-list', []);
   }, []);
 
   return (

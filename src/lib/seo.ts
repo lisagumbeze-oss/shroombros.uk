@@ -223,3 +223,50 @@ export function setDynamicJsonLd(id: string, schema: Record<string, unknown> | n
     document.head.appendChild(el);
   }
 }
+
+export interface FaqSchemaItem {
+  question: string;
+  answer: string;
+}
+
+const faqBuckets: Record<'quick-answer' | 'faq-list', FaqSchemaItem[]> = {
+  'quick-answer': [],
+  'faq-list': [],
+};
+
+/**
+ * Guarantees strictly ONE FAQPage JSON-LD block per page, always placing
+ * the Quick Answer first followed by any page-level FAQ items (deduplicated).
+ */
+export function setMergedFaqEntries(
+  bucket: 'quick-answer' | 'faq-list',
+  items: FaqSchemaItem[]
+): void {
+  faqBuckets[bucket] = items;
+  const seen = new Set<string>();
+  const combined: FaqSchemaItem[] = [];
+  for (const list of [faqBuckets['quick-answer'], faqBuckets['faq-list']]) {
+    for (const item of list) {
+      const key = item.question.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      combined.push(item);
+    }
+  }
+  if (combined.length === 0) {
+    setDynamicJsonLd('faq', null);
+    return;
+  }
+  setDynamicJsonLd('faq', {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: combined.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  });
+}

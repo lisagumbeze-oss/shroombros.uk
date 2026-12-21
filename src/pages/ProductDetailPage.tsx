@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
+import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { fetchPublishedProductDetail } from '../services/catalogueClient';
@@ -596,6 +597,17 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
             </div>
           </div>
         </div>
+
+        {/* Quick Answer Callout for AI Search & Users */}
+        <QuickAnswerBox
+          currentPath={`/shop/${product.slug}`}
+          variables={{
+            product: product.name,
+            category: product.category,
+            price: formatGbpOrEnquiry(effectivePrice, isEnquiryOnly),
+          }}
+          inline
+        />
 
         {/* Full-Width Product Details Tabs BELOW Images & Buy Box */}
         <section className="mt-12 rounded-2xl border border-[#eaeaec] bg-[#f8f7fa] p-6 sm:p-8">
