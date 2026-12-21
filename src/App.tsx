@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { AccountPlaceholderModal } from './components/drawers/AccountPlaceholderModal';
 import { BagDrawer } from './components/drawers/BagDrawer';
 import { SearchOverlay } from './components/drawers/SearchOverlay';
@@ -113,6 +114,14 @@ function AppShell() {
   const { currentPath } = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > 240);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
     return <AdminDashboardPage />;
@@ -145,16 +154,30 @@ function AppShell() {
 
       <MobileBottomNav onOpenSearch={() => setSearchOpen(true)} />
 
-      <a
-        href={SITE_CONFIG.whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Chat on WhatsApp"
-        title="Chat on WhatsApp"
-        className="fixed bottom-20 left-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-white/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.22)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366] md:bottom-5 md:left-5"
-      >
-        <WhatsAppIcon className="h-6 w-6" />
-      </a>
+      <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2.5 md:bottom-5 md:left-5">
+        <a
+          href={SITE_CONFIG.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          title="Chat on WhatsApp"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-white/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.22)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366]"
+        >
+          <WhatsAppIcon className="h-6 w-6" />
+        </a>
+
+        {showBackToTop && (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label="Back to top"
+            title="Back to top"
+            className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#eaeaec] bg-white/95 text-charcoal shadow-[0_6px_22px_rgba(36,39,45,0.12)] backdrop-blur-sm transition-all hover:scale-105 hover:border-forest hover:text-forest"
+          >
+            <ArrowUp className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
