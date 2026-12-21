@@ -10,6 +10,7 @@ import {
   History,
   Package,
   RefreshCw,
+  ShoppingBag,
 } from 'lucide-react';
 import {
   AdminEmptyState,
@@ -63,6 +64,13 @@ export function AdminOverviewView({ principal, onNavigate }: AdminOverviewViewPr
   const { metrics, recentActivities } = data;
 
   const kpis = [
+    {
+      label: 'Customer Orders',
+      value: metrics.totalOrders ?? 0,
+      note: `${metrics.pendingOrders ?? 0} active · £${(metrics.totalRevenueGbp ?? 0).toFixed(2)} value`,
+      Icon: ShoppingBag,
+      path: '/admin/orders',
+    },
     {
       label: 'Published Products',
       value: metrics.totalPublishedProducts,
@@ -129,8 +137,7 @@ export function AdminOverviewView({ principal, onNavigate }: AdminOverviewViewPr
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-charcoal-muted">
-          Live operational counts derived directly from Neon PostgreSQL. Checkout &amp; payment
-          metrics remain disabled in Phase 3.
+          Live operational counts for orders, products, and inventory derived directly from Neon PostgreSQL.
         </p>
         <button
           type="button"

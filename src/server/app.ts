@@ -57,6 +57,14 @@ import {
   unsubscribeNewsletterByToken,
 } from './repositories/formsRepository.ts';
 import {
+  createOrder,
+  deleteAdminOrder,
+  listAdminOrders,
+  updateAdminOrder,
+  VALID_ORDER_STATUSES,
+  type OrderStatus,
+} from './repositories/ordersRepository.ts';
+import {
   bulkTransitionProductWorkflowsInDb,
   editMaterialComplianceFieldsInDb,
   getAuditLogFromDb,
@@ -1995,12 +2003,23 @@ export function createApp(options?: CreateAppOptions): Express {
 
       let subtotalGbp = 0;
       const lines: string[] = [];
+      const orderItems: Array<{
+        sku: string;
+        name: string;
+        variantLabel: string;
+        quantity: number;
+        unitPriceGbp: number;
+      }> = [];
       for (const item of rawItems as Array<Record<string, unknown>>) {
         const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity ?? 1))));
         const unit = Number(item.unitPriceGbp ?? 0);
         if (!Number.isFinite(unit) || unit <= 0) continue;
         subtotalGbp += unit * qty;
-        lines.push(`${qty}x ${String(item.name ?? '')} (${String(item.variantLabel ?? 'Standard')}) @ £${unit.toFixed(2)}`);
+        const name = String(item.name ?? 'Product');
+        const variantLabel = String(item.variantLabel ?? 'Standard');
+        const sku = String(item.sku ?? 'ITEM');
+        orderItems.push({ sku, name, variantLabel, quantity: qty, unitPriceGbp: unit });
+        lines.push(`${qty}x ${name} (${variantLabel}) @ £${unit.toFixed(2)}`);
       }
 
       if (subtotalGbp < 100) {
@@ -2024,7 +2043,26 @@ export function createApp(options?: CreateAppOptions): Express {
               : 9.99;
       const resolvedCountry = country || 'United Kingdom';
       const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
+
+      const savedOrder = await createOrder({
+        customerName: fullName,
+        customerEmail: email,
+        country: resolvedCountry,
+        addressLine1,
+        city,
+        postcode,
+        shippingMethod,
+        shippingLabel,
+        paymentMethod,
+        subtotalGbp,
+        shippingGbp,
+        totalGbp,
+        items: orderItems,
+        customerNotes: notes,
+      });
+
       const summaryMessage = [
+        `Order Reference: ${savedOrder.orderReference}`,
         `Payment Method: ${paymentMethod}`,
         `Shipping Method: ${shippingLabel} (£${shippingGbp.toFixed(2)})`,
         `Delivery: ${addressLine1}, ${city}, ${postcode}, ${resolvedCountry}`,
@@ -2035,17 +2073,18 @@ export function createApp(options?: CreateAppOptions): Express {
         .filter(Boolean)
         .join('\n');
 
-      const submission = await recordContactSubmission({
+      // Best-effort email notification via existing contact outbox
+      void recordContactSubmission({
         name: fullName,
         email,
         topic: 'Order Checkout',
         message: summaryMessage,
-      });
+      }).catch(() => undefined);
 
-      const orderReference = submission.referenceCode || `SB-UK-${Date.now().toString().slice(-6)}`;
       res.status(200).json({
         accepted: true,
-        orderReference,
+        orderId: savedOrder.id,
+        orderReference: savedOrder.orderReference,
         shippingMethod,
         shippingLabel,
         subtotalGbp,
@@ -2056,6 +2095,114 @@ export function createApp(options?: CreateAppOptions): Express {
       next(err);
     }
   });
+
+  // --- Admin Orders Management ---
+
+  app.get(
+    '/api/admin/orders',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER', 'COMPLIANCE_REVIEWER'], resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+        const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+        const rawPage = Number(req.query.page ?? 1);
+        const rawLimit = Number(req.query.limit ?? 30);
+        const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+        const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 30;
+        const result = await listAdminOrders({ q, status, page, limit });
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  app.patch(
+    '/api/admin/orders/:id',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER'], resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const id = Array.isArray(req.params.id) ? req.params.id[0] ?? '' : req.params.id ?? '';
+        const body = (req.body ?? {}) as Record<string, unknown>;
+        const patch: Parameters<typeof updateAdminOrder>[1] = {};
+
+        if (typeof body.status === 'string' && VALID_ORDER_STATUSES.has(body.status as OrderStatus)) {
+          patch.status = body.status as OrderStatus;
+        }
+        if (typeof body.customerName === 'string' && body.customerName.trim()) {
+          patch.customerName = body.customerName.trim();
+        }
+        if (typeof body.customerEmail === 'string' && body.customerEmail.trim()) {
+          patch.customerEmail = body.customerEmail.trim();
+        }
+        if (typeof body.country === 'string') {
+          patch.country = body.country.trim();
+        }
+        if (typeof body.addressLine1 === 'string' && body.addressLine1.trim()) {
+          patch.addressLine1 = body.addressLine1.trim();
+        }
+        if (typeof body.city === 'string' && body.city.trim()) {
+          patch.city = body.city.trim();
+        }
+        if (typeof body.postcode === 'string' && body.postcode.trim()) {
+          patch.postcode = body.postcode.trim();
+        }
+        if (body.shippingMethod === 'uk' || body.shippingMethod === 'europe' || body.shippingMethod === 'international') {
+          patch.shippingMethod = body.shippingMethod;
+        }
+        if (typeof body.shippingGbp === 'number' && Number.isFinite(body.shippingGbp) && body.shippingGbp >= 0) {
+          patch.shippingGbp = body.shippingGbp;
+        }
+        if (body.paymentMethod === 'bank_transfer' || body.paymentMethod === 'crypto') {
+          patch.paymentMethod = body.paymentMethod;
+        }
+        if (typeof body.trackingNumber === 'string') {
+          patch.trackingNumber = body.trackingNumber.trim();
+        }
+        if (typeof body.customerNotes === 'string') {
+          patch.customerNotes = body.customerNotes.trim();
+        }
+        if (typeof body.adminNotes === 'string') {
+          patch.adminNotes = body.adminNotes.trim();
+        }
+
+        const updated = await updateAdminOrder(id, patch, {
+          uid: req.principal!.uid,
+          email: req.principal!.email,
+          role: req.principal!.role,
+        });
+        if (!updated) {
+          res.status(404).json({ error: 'Order not found.' });
+          return;
+        }
+        res.status(200).json({ order: updated });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  app.delete(
+    '/api/admin/orders/:id',
+    requireServerRoles(['OWNER_ADMIN'], resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const id = Array.isArray(req.params.id) ? req.params.id[0] ?? '' : req.params.id ?? '';
+        const deleted = await deleteAdminOrder(id, {
+          uid: req.principal!.uid,
+          email: req.principal!.email,
+          role: req.principal!.role,
+        });
+        if (!deleted) {
+          res.status(404).json({ error: 'Order not found.' });
+          return;
+        }
+        res.status(200).json({ deleted: true });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
 
   app.post('/api/contact', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
     try {

@@ -19,6 +19,7 @@ import { AdminAuditView } from './views/AdminAuditView';
 import { AdminCategoriesView } from './views/AdminCategoriesView';
 import { AdminEmailOutboxView } from './views/AdminEmailOutboxView';
 import { AdminInventoryView } from './views/AdminInventoryView';
+import { AdminOrdersView } from './views/AdminOrdersView';
 import { AdminOverviewView } from './views/AdminOverviewView';
 import { AdminProductsView } from './views/AdminProductsView';
 import { AdminReviewsView } from './views/AdminReviewsView';
@@ -36,7 +37,11 @@ function resolveSectionFromPath(pathname: string): AdminSectionKey {
 const SECTION_META: Record<AdminSectionKey, { title: string; subtitle: string }> = {
   overview: {
     title: 'Administrative Overview',
-    subtitle: 'Real-time product workflow, compliance queue, and inventory metrics from Neon PostgreSQL.',
+    subtitle: 'Real-time orders, product workflow, compliance queue, and inventory metrics from Neon PostgreSQL.',
+  },
+  orders: {
+    title: 'Customer Orders Management',
+    subtitle: 'View, edit, update fulfillment status, add tracking numbers, and manage UK, EU & International orders.',
   },
   products: {
     title: 'Product Catalogue Management',
@@ -385,6 +390,8 @@ function AdminWorkspaceContent() {
     switch (section) {
       case 'overview':
         return <AdminOverviewView principal={principal} onNavigate={navigate} />;
+      case 'orders':
+        return <AdminOrdersView principal={principal} />;
       case 'products':
         return <AdminProductsView principal={principal} onNavigate={navigate} />;
       case 'categories':

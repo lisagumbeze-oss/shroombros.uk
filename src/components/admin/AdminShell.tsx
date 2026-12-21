@@ -13,6 +13,7 @@ import {
   Mail,
   Menu,
   Package,
+  ShoppingBag,
   Users,
   X,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ import type { AdminPrincipal } from '../../services/adminClient';
 
 export type AdminSectionKey =
   | 'overview'
+  | 'orders'
   | 'products'
   | 'categories'
   | 'inventory'
@@ -46,6 +48,13 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     path: '/admin',
     allowedRoles: ['OWNER_ADMIN', 'COMPLIANCE_REVIEWER', 'CATALOGUE_MANAGER'],
     Icon: LayoutDashboard,
+  },
+  {
+    key: 'orders',
+    label: 'Orders',
+    path: '/admin/orders',
+    allowedRoles: ['OWNER_ADMIN', 'CATALOGUE_MANAGER', 'COMPLIANCE_REVIEWER'],
+    Icon: ShoppingBag,
   },
   {
     key: 'products',

@@ -32,6 +32,7 @@ __export(schema_exports, {
   inventoryAdjustments: () => inventoryAdjustments,
   newsletterStatusEnum: () => newsletterStatusEnum,
   newsletterSubscribers: () => newsletterSubscribers,
+  orders: () => orders,
   productAvailabilityEnum: () => productAvailabilityEnum,
   productCategories: () => productCategories,
   productImages: () => productImages,
@@ -787,6 +788,37 @@ var shroomdexEntries = pgTable(
   (table) => [
     index("idx_shroomdex_sort_order").on(table.sortOrder),
     index("idx_shroomdex_potency").on(table.potencyLevel)
+  ]
+);
+var orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderReference: text("order_reference").notNull().unique(),
+    status: text("status").notNull().default("PENDING_PAYMENT"),
+    customerName: text("customer_name").notNull(),
+    customerEmail: text("customer_email").notNull(),
+    country: text("country").notNull().default("United Kingdom"),
+    addressLine1: text("address_line_1").notNull(),
+    city: text("city").notNull(),
+    postcode: text("postcode").notNull(),
+    shippingMethod: text("shipping_method").notNull().default("uk"),
+    shippingLabel: text("shipping_label").notNull().default("UK Shipping"),
+    paymentMethod: text("payment_method").notNull().default("bank_transfer"),
+    subtotalGbp: numeric("subtotal_gbp", { precision: 10, scale: 2 }).notNull(),
+    shippingGbp: numeric("shipping_gbp", { precision: 10, scale: 2 }).notNull().default("0.00"),
+    totalGbp: numeric("total_gbp", { precision: 10, scale: 2 }).notNull(),
+    items: jsonb("items").$type().notNull().default([]),
+    trackingNumber: text("tracking_number").notNull().default(""),
+    customerNotes: text("customer_notes").notNull().default(""),
+    adminNotes: text("admin_notes").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
+  },
+  (table) => [
+    index("idx_orders_status").on(table.status),
+    index("idx_orders_created_at").on(table.createdAt),
+    index("idx_orders_customer_email").on(table.customerEmail)
   ]
 );
 
@@ -2482,7 +2514,7 @@ function assertDbConfigured() {
 }
 async function getAdminOverviewMetrics() {
   const db = assertDbConfigured();
-  const [stateCounts, invMetrics, recentRows] = await Promise.all([
+  const [stateCounts, invMetrics, recentRows, orderMetrics] = await Promise.all([
     db.select({
       workflowState: products.workflowState,
       archived: products.archived,
@@ -2493,7 +2525,12 @@ async function getAdminOverviewMetrics() {
       totalUnitsOnHand: sql3`coalesce(sum(${inventory.quantity}), 0)::int`,
       lowStockProducts: sql3`count(*) filter (where ${inventory.trackInventory} = true and ${inventory.quantity} <= ${inventory.lowStockThreshold})::int`
     }).from(inventory),
-    db.select().from(governanceAuditLog).orderBy(desc(governanceAuditLog.createdAt)).limit(12)
+    db.select().from(governanceAuditLog).orderBy(desc(governanceAuditLog.createdAt)).limit(12),
+    db.select({
+      totalOrders: sql3`count(*)::int`,
+      pendingOrders: sql3`count(*) filter (where ${orders.status} in ('PENDING_PAYMENT', 'PAID', 'PROCESSING'))::int`,
+      totalRevenueGbp: sql3`coalesce(sum(${orders.totalGbp}) filter (where ${orders.status} <> 'CANCELLED'), 0)::float8`
+    }).from(orders).catch(() => [{ totalOrders: 0, pendingOrders: 0, totalRevenueGbp: 0 }])
   ]);
   let totalPublishedProducts = 0;
   let draftProducts = 0;
@@ -2546,7 +2583,10 @@ async function getAdminOverviewMetrics() {
       archivedProducts,
       totalInventoryItems: Number(invMetrics[0]?.totalInventoryItems ?? 0),
       totalUnitsOnHand: Number(invMetrics[0]?.totalUnitsOnHand ?? 0),
-      lowStockProducts: Number(invMetrics[0]?.lowStockProducts ?? 0)
+      lowStockProducts: Number(invMetrics[0]?.lowStockProducts ?? 0),
+      totalOrders: Number(orderMetrics[0]?.totalOrders ?? 0),
+      pendingOrders: Number(orderMetrics[0]?.pendingOrders ?? 0),
+      totalRevenueGbp: Math.round((Number(orderMetrics[0]?.totalRevenueGbp ?? 0) + Number.EPSILON) * 100) / 100
     },
     recentActivities: recentRows.map((row) => ({
       id: row.id,
@@ -6223,8 +6263,183 @@ async function recordContactSubmission(params) {
   };
 }
 
+// src/server/repositories/ordersRepository.ts
+import crypto4 from "crypto";
+import { and as and6, desc as desc5, eq as eq7, ilike as ilike4, or as or4, sql as sql6 } from "drizzle-orm";
+var VALID_ORDER_STATUSES = /* @__PURE__ */ new Set([
+  "PENDING_PAYMENT",
+  "PAID",
+  "PROCESSING",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED"
+]);
+function assertDb() {
+  const db = getDb();
+  if (!db || !isDatabaseConfigured()) {
+    throw new Error("DATABASE_NOT_CONFIGURED");
+  }
+  return db;
+}
+function toDto(row) {
+  const rawMethod = row.shippingMethod;
+  const shippingMethod = rawMethod === "europe" || rawMethod === "international" ? rawMethod : "uk";
+  const paymentMethod = row.paymentMethod === "crypto" ? "crypto" : "bank_transfer";
+  const status = VALID_ORDER_STATUSES.has(row.status) ? row.status : "PENDING_PAYMENT";
+  return {
+    id: row.id,
+    orderReference: row.orderReference,
+    status,
+    customerName: row.customerName,
+    customerEmail: row.customerEmail,
+    country: row.country,
+    addressLine1: row.addressLine1,
+    city: row.city,
+    postcode: row.postcode,
+    shippingMethod,
+    shippingLabel: row.shippingLabel,
+    paymentMethod,
+    subtotalGbp: Number(row.subtotalGbp),
+    shippingGbp: Number(row.shippingGbp),
+    totalGbp: Number(row.totalGbp),
+    items: Array.isArray(row.items) ? row.items : [],
+    trackingNumber: row.trackingNumber,
+    customerNotes: row.customerNotes,
+    adminNotes: row.adminNotes,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString()
+  };
+}
+async function createOrder(input) {
+  const db = assertDb();
+  const suffix = crypto4.randomBytes(3).toString("hex").toUpperCase();
+  const orderReference = `SB-UK-${suffix}`;
+  const [created] = await db.insert(orders).values({
+    orderReference,
+    status: "PENDING_PAYMENT",
+    customerName: input.customerName,
+    customerEmail: input.customerEmail,
+    country: input.country,
+    addressLine1: input.addressLine1,
+    city: input.city,
+    postcode: input.postcode,
+    shippingMethod: input.shippingMethod,
+    shippingLabel: input.shippingLabel,
+    paymentMethod: input.paymentMethod,
+    subtotalGbp: input.subtotalGbp.toFixed(2),
+    shippingGbp: input.shippingGbp.toFixed(2),
+    totalGbp: input.totalGbp.toFixed(2),
+    items: input.items,
+    trackingNumber: "",
+    customerNotes: input.customerNotes,
+    adminNotes: ""
+  }).returning();
+  return toDto(created);
+}
+async function listAdminOrders(params) {
+  const db = assertDb();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [];
+  if (params.status && params.status !== "ALL") {
+    conditions.push(eq7(orders.status, params.status));
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    conditions.push(
+      or4(
+        ilike4(orders.orderReference, pattern),
+        ilike4(orders.customerName, pattern),
+        ilike4(orders.customerEmail, pattern),
+        ilike4(orders.postcode, pattern),
+        ilike4(orders.trackingNumber, pattern)
+      )
+    );
+  }
+  const whereClause = conditions.length > 0 ? and6(...conditions) : void 0;
+  const [rows, countRows, summaryRows] = await Promise.all([
+    db.select().from(orders).where(whereClause).orderBy(desc5(orders.createdAt)).limit(params.limit).offset(offset),
+    db.select({ total: sql6`count(*)::int` }).from(orders).where(whereClause),
+    db.select({
+      totalOrders: sql6`count(*)::int`,
+      pendingPayment: sql6`count(*) filter (where ${orders.status} = 'PENDING_PAYMENT')::int`,
+      processing: sql6`count(*) filter (where ${orders.status} in ('PAID', 'PROCESSING'))::int`,
+      fulfilled: sql6`count(*) filter (where ${orders.status} in ('SHIPPED', 'DELIVERED'))::int`,
+      cancelled: sql6`count(*) filter (where ${orders.status} = 'CANCELLED')::int`,
+      totalRevenueGbp: sql6`coalesce(sum(${orders.totalGbp}) filter (where ${orders.status} <> 'CANCELLED'), 0)::float8`
+    }).from(orders)
+  ]);
+  const summary = summaryRows[0];
+  return {
+    items: rows.map(toDto),
+    total: Number(countRows[0]?.total ?? 0),
+    page: params.page,
+    limit: params.limit,
+    summary: {
+      totalOrders: Number(summary?.totalOrders ?? 0),
+      pendingPayment: Number(summary?.pendingPayment ?? 0),
+      processing: Number(summary?.processing ?? 0),
+      fulfilled: Number(summary?.fulfilled ?? 0),
+      cancelled: Number(summary?.cancelled ?? 0),
+      totalRevenueGbp: Math.round((Number(summary?.totalRevenueGbp ?? 0) + Number.EPSILON) * 100) / 100
+    }
+  };
+}
+async function updateAdminOrder(id, patch, actor) {
+  const db = assertDb();
+  const [existing] = await db.select().from(orders).where(eq7(orders.id, id)).limit(1);
+  if (!existing) return null;
+  const nextShippingMethod = patch.shippingMethod ?? existing.shippingMethod;
+  const nextShippingLabel = nextShippingMethod === "europe" ? "European Shipping" : nextShippingMethod === "international" ? "International Shipping" : "UK Shipping";
+  const subtotal = Number(existing.subtotalGbp);
+  const nextShippingGbp = typeof patch.shippingGbp === "number" && Number.isFinite(patch.shippingGbp) && patch.shippingGbp >= 0 ? patch.shippingGbp : Number(existing.shippingGbp);
+  const nextTotalGbp = Math.round((subtotal + nextShippingGbp) * 100) / 100;
+  const [updated] = await db.update(orders).set({
+    status: patch.status ?? existing.status,
+    customerName: patch.customerName !== void 0 ? patch.customerName : existing.customerName,
+    customerEmail: patch.customerEmail !== void 0 ? patch.customerEmail : existing.customerEmail,
+    country: patch.country !== void 0 ? patch.country : existing.country,
+    addressLine1: patch.addressLine1 !== void 0 ? patch.addressLine1 : existing.addressLine1,
+    city: patch.city !== void 0 ? patch.city : existing.city,
+    postcode: patch.postcode !== void 0 ? patch.postcode : existing.postcode,
+    shippingMethod: nextShippingMethod,
+    shippingLabel: nextShippingLabel,
+    shippingGbp: nextShippingGbp.toFixed(2),
+    totalGbp: nextTotalGbp.toFixed(2),
+    paymentMethod: patch.paymentMethod ?? existing.paymentMethod,
+    trackingNumber: patch.trackingNumber !== void 0 ? patch.trackingNumber : existing.trackingNumber,
+    customerNotes: patch.customerNotes !== void 0 ? patch.customerNotes : existing.customerNotes,
+    adminNotes: patch.adminNotes !== void 0 ? patch.adminNotes : existing.adminNotes,
+    updatedAt: /* @__PURE__ */ new Date()
+  }).where(eq7(orders.id, id)).returning();
+  await db.insert(governanceAuditLog).values({
+    entityType: "ORDER",
+    entityLabel: updated.orderReference,
+    actorUserId: actor.uid,
+    actorEmail: actor.email,
+    actorRole: actor.role,
+    action: "ORDER_UPDATED",
+    reason: `Order ${updated.orderReference} updated (${existing.status} -> ${updated.status})${updated.trackingNumber ? ` \xB7 Tracking: ${updated.trackingNumber}` : ""}`
+  });
+  return toDto(updated);
+}
+async function deleteAdminOrder(id, actor) {
+  const db = assertDb();
+  const [deleted] = await db.delete(orders).where(eq7(orders.id, id)).returning();
+  if (!deleted) return false;
+  await db.insert(governanceAuditLog).values({
+    entityType: "ORDER",
+    entityLabel: deleted.orderReference,
+    actorUserId: actor.uid,
+    actorEmail: actor.email,
+    actorRole: actor.role,
+    action: "ORDER_DELETED",
+    reason: `Order ${deleted.orderReference} (${deleted.customerEmail}) deleted by ${actor.email}.`
+  });
+  return true;
+}
+
 // src/server/repositories/governanceRepository.ts
-import { and as and6, desc as desc5, eq as eq7, ilike as ilike4, inArray as inArray4, or as or4 } from "drizzle-orm";
+import { and as and7, desc as desc6, eq as eq8, ilike as ilike5, inArray as inArray4, or as or5 } from "drizzle-orm";
 function assertDbConfigured2() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -6234,7 +6449,7 @@ function assertDbConfigured2() {
 }
 async function listStagingQueueFromDb() {
   const db = assertDbConfigured2();
-  const rows = await db.select().from(stagingImports).orderBy(desc5(stagingImports.importedAt)).limit(100);
+  const rows = await db.select().from(stagingImports).orderBy(desc6(stagingImports.importedAt)).limit(100);
   return rows.map((row) => ({
     stagingId: row.stagingCode,
     importBatchId: row.importBatchId,
@@ -6262,7 +6477,7 @@ async function listComplianceLedgerFromDb() {
     product: products,
     categoryName: productCategories.name,
     review: governanceReviews
-  }).from(products).innerJoin(productCategories, eq7(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq7(governanceReviews.productId, products.id)).orderBy(desc5(products.updatedAt)).limit(100);
+  }).from(products).innerJoin(productCategories, eq8(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).orderBy(desc6(products.updatedAt)).limit(100);
   return rows.map(({ product, categoryName, review }) => ({
     productName: product.name,
     sku: product.sku,
@@ -6321,8 +6536,8 @@ async function stageImportRecordInDb(payload, actorUid) {
 }
 async function getAuditLogFromDb(productId) {
   const db = assertDbConfigured2();
-  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc5(governanceAuditLog.createdAt)).limit(100);
-  const rows = productId ? await db.select().from(governanceAuditLog).where(eq7(governanceAuditLog.productId, productId)).orderBy(desc5(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
+  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc6(governanceAuditLog.createdAt)).limit(100);
+  const rows = productId ? await db.select().from(governanceAuditLog).where(eq8(governanceAuditLog.productId, productId)).orderBy(desc6(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
   return rows.map((row) => ({
     eventId: row.id,
     actorUid: row.actorUserId ?? "system",
@@ -6342,7 +6557,7 @@ async function transitionProductWorkflowInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq7(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq7(governanceReviews.productId, products.id)).where(eq7(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq8(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).where(eq8(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return {
@@ -6431,7 +6646,7 @@ async function transitionProductWorkflowInDb(params) {
       workflowState: params.targetState,
       seoNoIndex: params.targetState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq7(products.id, row.product.id));
+    }).where(eq8(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: params.targetState,
@@ -6440,7 +6655,7 @@ async function transitionProductWorkflowInDb(params) {
         reviewNotes: outcome.auditEvent.reason,
         reviewedAt: isApprovedDecision || params.targetState === "REJECTED" ? now : row.review.reviewedAt,
         updatedAt: now
-      }).where(eq7(governanceReviews.id, row.review.id));
+      }).where(eq8(governanceReviews.id, row.review.id));
     } else {
       await tx.insert(governanceReviews).values({
         productId: row.product.id,
@@ -6511,7 +6726,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq7(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq7(governanceReviews.productId, products.id)).where(eq7(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq8(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).where(eq8(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return { ok: false, statusCode: 404, error: "Product record not found." };
@@ -6578,7 +6793,7 @@ async function editMaterialComplianceFieldsInDb(params) {
     });
     let nextCategoryId = row.product.categoryId;
     if (params.updates.category && params.updates.category !== row.categoryName) {
-      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq7(productCategories.name, params.updates.category)).limit(1);
+      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq8(productCategories.name, params.updates.category)).limit(1);
       if (!catRows[0]) {
         return { ok: false, statusCode: 400, error: "Invalid product category." };
       }
@@ -6595,7 +6810,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       workflowState: nextState,
       seoNoIndex: nextState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq7(products.id, row.product.id));
+    }).where(eq8(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: nextState,
@@ -6603,7 +6818,7 @@ async function editMaterialComplianceFieldsInDb(params) {
         lastMaterialEditAt: now,
         reviewNotes: updatedRecord.complianceReview.reviewNotes ?? row.review.reviewNotes,
         updatedAt: now
-      }).where(eq7(governanceReviews.id, row.review.id));
+      }).where(eq8(governanceReviews.id, row.review.id));
     }
     let persistedAudit = null;
     if (auditEvent) {
@@ -6677,20 +6892,20 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     };
   }
   return db.transaction(async (tx) => {
-    const conditions = [eq7(products.archived, false)];
+    const conditions = [eq8(products.archived, false)];
     if (params.productIds && params.productIds.length > 0) {
       conditions.push(inArray4(products.id, params.productIds));
     } else if (params.selectAllMatching) {
       const { q, status, categoryId } = params.selectAllMatching;
       if (categoryId && categoryId !== "ALL") {
-        conditions.push(eq7(products.categoryId, categoryId));
+        conditions.push(eq8(products.categoryId, categoryId));
       }
       if (status && status !== "ALL") {
-        conditions.push(eq7(products.workflowState, status));
+        conditions.push(eq8(products.workflowState, status));
       }
       if (q && q.trim().length > 0) {
         const pattern = `%${q.trim()}%`;
-        const expr = or4(ilike4(products.name, pattern), ilike4(products.sku, pattern));
+        const expr = or5(ilike5(products.name, pattern), ilike5(products.sku, pattern));
         if (expr) conditions.push(expr);
       }
     } else {
@@ -6706,7 +6921,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     const candidates = await tx.select({
       product: products,
       review: governanceReviews
-    }).from(products).leftJoin(governanceReviews, eq7(governanceReviews.productId, products.id)).where(and6(...conditions));
+    }).from(products).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).where(and7(...conditions));
     if (candidates.length === 0) {
       return {
         ok: true,
@@ -7652,8 +7867,8 @@ async function discoverLiveUkEuProducts(options) {
 }
 
 // src/server/repositories/acquisitionRepository.ts
-import crypto5 from "crypto";
-import { and as and7, asc as asc4, desc as desc6, eq as eq8, ilike as ilike5, inArray as inArray5, or as or5, sql as sql6 } from "drizzle-orm";
+import crypto6 from "crypto";
+import { and as and8, asc as asc4, desc as desc7, eq as eq9, ilike as ilike6, inArray as inArray5, or as or6, sql as sql7 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
 function evaluateProductCompleteness(input) {
@@ -7902,7 +8117,7 @@ function detectDuplicatesInBatch(incoming, existingRecords) {
 }
 
 // src/acquisition/normalizer.ts
-import crypto4 from "crypto";
+import crypto5 from "crypto";
 
 // src/acquisition/eligibility.ts
 var RESTRICTED_TERMS = [
@@ -8152,7 +8367,7 @@ function normalizeAcquisitionRecord(raw) {
     rawSourceMetadata: isRestrictedExcluded ? {} : raw.rawSourceMetadata ?? {},
     isRestrictedExcluded
   });
-  const contentHash = crypto4.createHash("sha256").update(canonicalHashPayload).digest("hex");
+  const contentHash = crypto5.createHash("sha256").update(canonicalHashPayload).digest("hex");
   return {
     ok: true,
     errors: [],
@@ -8235,12 +8450,12 @@ function assertDbConfigured3() {
 }
 function makeBatchCode() {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
-  const rand = crypto5.randomBytes(2).toString("hex").toUpperCase();
+  const rand = crypto6.randomBytes(2).toString("hex").toUpperCase();
   return `IMP-${stamp}-${rand}`;
 }
 function makeStagingCode(sku) {
   const clean = sku.replace(/[^A-Z0-9-]/g, "").slice(0, 18);
-  const rand = crypto5.randomBytes(3).toString("hex").toUpperCase();
+  const rand = crypto6.randomBytes(3).toString("hex").toUpperCase();
   return `STG4-${clean}-${rand}`;
 }
 async function getAcquisitionOverview() {
@@ -8257,32 +8472,32 @@ async function getAcquisitionOverview() {
     readyCount
   ] = await Promise.all([
     db.select({
-      batchesTotal: sql6`count(*)::int`,
-      discoveredTotal: sql6`coalesce(sum(${catalogueImportBatches.recordsDiscovered}), 0)::int`
+      batchesTotal: sql7`count(*)::int`,
+      discoveredTotal: sql7`coalesce(sum(${catalogueImportBatches.recordsDiscovered}), 0)::int`
     }).from(catalogueImportBatches),
     db.select({
-      total: sql6`count(*)::int`,
-      restricted: sql6`count(*) filter (where ${stagedCatalogueProducts.isRestrictedExcluded} = true)::int`,
-      missingInfo: sql6`count(*) filter (where ${stagedCatalogueProducts.completenessStatus} in ('MISSING', 'PARTIAL', 'REQUIRES_VERIFICATION'))::int`,
-      promotedParents: sql6`count(*) filter (where ${stagedCatalogueProducts.promotedProductId} is not null)::int`
+      total: sql7`count(*)::int`,
+      restricted: sql7`count(*) filter (where ${stagedCatalogueProducts.isRestrictedExcluded} = true)::int`,
+      missingInfo: sql7`count(*) filter (where ${stagedCatalogueProducts.completenessStatus} in ('MISSING', 'PARTIAL', 'REQUIRES_VERIFICATION'))::int`,
+      promotedParents: sql7`count(*) filter (where ${stagedCatalogueProducts.promotedProductId} is not null)::int`
     }).from(stagedCatalogueProducts),
     db.select({
-      totalVariants: sql6`count(*)::int`
+      totalVariants: sql7`count(*)::int`
     }).from(stagedCatalogueVariants),
     db.select().from(productCategories),
-    db.select({ count: sql6`count(*)::int` }).from(stagedDuplicateCandidates).where(eq8(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
-    db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and7(
-        eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
+    db.select({ count: sql7`count(*)::int` }).from(stagedDuplicateCandidates).where(eq9(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
+    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and8(
+        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
         inArray5(stagedCatalogueProducts.complianceStatus, [
           "PENDING_REVIEW",
           "NEEDS_LEGAL_EVIDENCE"
         ])
       )
     ),
-    db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and7(
-        eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
+    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and8(
+        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
         inArray5(stagedCatalogueProducts.rightsReviewStatus, [
           "REQUIRES_VERIFICATION",
           "MISSING_EVIDENCE",
@@ -8290,21 +8505,21 @@ async function getAcquisitionOverview() {
         ])
       )
     ),
-    db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and7(
-        eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
+    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and8(
+        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
         inArray5(stagedCatalogueProducts.pricingReviewStatus, [
           "MISSING_PRICE",
           "PENDING_REVIEW"
         ])
       )
     ),
-    db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and7(
-        eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
-        eq8(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
-        eq8(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
-        eq8(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
+    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and8(
+        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
+        eq9(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
+        eq9(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
+        eq9(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
       )
     )
   ]);
@@ -8522,7 +8737,7 @@ async function runAcquisitionImportBatch(params) {
         if (supplierCache.has(supSlug)) {
           supplierId = supplierCache.get(supSlug);
         } else {
-          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq8(catalogueSuppliers.slug, supSlug)).limit(1);
+          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq9(catalogueSuppliers.slug, supSlug)).limit(1);
           if (existingSup) {
             supplierId = existingSup.id;
           } else {
@@ -8622,9 +8837,9 @@ async function runAcquisitionImportBatch(params) {
           rawSourceMetadata: norm.rawSourceMetadata,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq8(stagedCatalogueProducts.id, existing.id));
-        await tx.delete(stagedCatalogueVariants).where(eq8(stagedCatalogueVariants.stagedProductId, existing.id));
-        await tx.delete(stagedCatalogueImages).where(eq8(stagedCatalogueImages.stagedProductId, existing.id));
+        }).where(eq9(stagedCatalogueProducts.id, existing.id));
+        await tx.delete(stagedCatalogueVariants).where(eq9(stagedCatalogueVariants.stagedProductId, existing.id));
+        await tx.delete(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, existing.id));
         stagedProductId = existing.id;
       } else {
         recordsCreated++;
@@ -8741,14 +8956,14 @@ async function runAcquisitionImportBatch(params) {
         for (const { existing: peer, match } of dupMatches) {
           if (!peer.id || peer.id === stagedProductId) continue;
           const [existingPair] = await tx.select().from(stagedDuplicateCandidates).where(
-            or5(
-              and7(
-                eq8(stagedDuplicateCandidates.primaryStagedId, peer.id),
-                eq8(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
+            or6(
+              and8(
+                eq9(stagedDuplicateCandidates.primaryStagedId, peer.id),
+                eq9(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
               ),
-              and7(
-                eq8(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
-                eq8(stagedDuplicateCandidates.candidateStagedId, peer.id)
+              and8(
+                eq9(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
+                eq9(stagedDuplicateCandidates.candidateStagedId, peer.id)
               )
             )
           ).limit(1);
@@ -8821,7 +9036,7 @@ async function runAcquisitionImportBatch(params) {
       reviewStatus: publishedProductIds.length > 0 ? "CLEARED_MERCH_PUBLISHED" : "PENDING_REVIEW",
       importMetrics: finalMetrics,
       completedAt: /* @__PURE__ */ new Date()
-    }).where(eq8(catalogueImportBatches.id, batchRow.id));
+    }).where(eq9(catalogueImportBatches.id, batchRow.id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_BATCH",
       entityLabel: `${batchCode} (${params.sourceName})`,
@@ -8873,24 +9088,24 @@ async function listStagedCatalogueProducts(params) {
   const offset = (params.page - 1) * params.limit;
   const conditions = [];
   if (params.completeness && params.completeness !== "ALL") {
-    conditions.push(eq8(stagedCatalogueProducts.completenessStatus, params.completeness));
+    conditions.push(eq9(stagedCatalogueProducts.completenessStatus, params.completeness));
   }
   if (params.complianceStatus && params.complianceStatus !== "ALL") {
-    conditions.push(eq8(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
+    conditions.push(eq9(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
   }
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
-    const expr = or5(
-      ilike5(stagedCatalogueProducts.productName, pattern),
-      ilike5(stagedCatalogueProducts.proposedSku, pattern),
-      ilike5(stagedCatalogueProducts.supplierName, pattern),
-      ilike5(stagedCatalogueProducts.originalSourceRef, pattern)
+    const expr = or6(
+      ilike6(stagedCatalogueProducts.productName, pattern),
+      ilike6(stagedCatalogueProducts.proposedSku, pattern),
+      ilike6(stagedCatalogueProducts.supplierName, pattern),
+      ilike6(stagedCatalogueProducts.originalSourceRef, pattern)
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and7(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
-  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc6(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
+  const whereClause = conditions.length > 0 ? and8(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
+  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc7(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
   if (rows.length === 0) {
     return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
   }
@@ -8942,7 +9157,7 @@ async function listStagedCatalogueProducts(params) {
 async function updateStagedCatalogueProduct(id, updates, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq8(stagedCatalogueProducts.id, id)).limit(1);
+    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq9(stagedCatalogueProducts.id, id)).limit(1);
     if (!row) {
       return { ok: false, statusCode: 404, error: "Staged product record not found." };
     }
@@ -8954,22 +9169,22 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       };
     }
     const now = /* @__PURE__ */ new Date();
-    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq8(stagedCatalogueImages.stagedProductId, id));
-    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq8(stagedCatalogueVariants.stagedProductId, id));
+    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, id));
+    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq9(stagedCatalogueVariants.stagedProductId, id));
     if (updates.imageRightsUpdates && updates.imageRightsUpdates.length > 0) {
       for (const imgUpd of updates.imageRightsUpdates) {
         await tx.update(stagedCatalogueImages).set({
           usageRightsStatus: imgUpd.usageRightsStatus,
           rightsEvidence: imgUpd.rightsEvidence
         }).where(
-          and7(
-            eq8(stagedCatalogueImages.id, imgUpd.imageId),
-            eq8(stagedCatalogueImages.stagedProductId, id)
+          and8(
+            eq9(stagedCatalogueImages.id, imgUpd.imageId),
+            eq9(stagedCatalogueImages.stagedProductId, id)
           )
         );
       }
     }
-    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq8(stagedCatalogueImages.stagedProductId, id));
+    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, id));
     const nextStorefrontDesc = updates.storefrontDescription ?? row.storefrontDescription;
     const nextShortDesc = updates.shortDescription ?? row.shortDescription;
     const nextFullDesc = nextStorefrontDesc || row.fullDescription;
@@ -9070,7 +9285,7 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       publicationBlocked: true,
       changeHistory: nextHistory,
       updatedAt: now
-    }).where(eq8(stagedCatalogueProducts.id, id));
+    }).where(eq9(stagedCatalogueProducts.id, id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_STAGED_PRODUCT",
       entityLabel: `${row.productName} (${row.proposedSku})`,
@@ -9101,24 +9316,24 @@ async function listStagedVariantsReview(params) {
   const conditions = [];
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
-    const expr = or5(
-      ilike5(stagedCatalogueVariants.variantName, pattern),
-      ilike5(stagedCatalogueVariants.sku, pattern),
-      ilike5(stagedCatalogueProducts.productName, pattern)
+    const expr = or6(
+      ilike6(stagedCatalogueVariants.variantName, pattern),
+      ilike6(stagedCatalogueVariants.sku, pattern),
+      ilike6(stagedCatalogueProducts.productName, pattern)
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and7(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql6`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
+  const whereClause = conditions.length > 0 ? and8(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq8(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq9(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause);
   const rows = await db.select({
     variant: stagedCatalogueVariants,
     parent: stagedCatalogueProducts
   }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq8(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq9(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause).orderBy(asc4(stagedCatalogueProducts.productName), asc4(stagedCatalogueVariants.sortOrder)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
@@ -9156,8 +9371,8 @@ async function listStagedVariantsReview(params) {
 async function listDuplicateCandidates(statusFilter = "ALL") {
   const db = assertDbConfigured3();
   const rows = await db.select().from(stagedDuplicateCandidates).where(
-    statusFilter !== "ALL" ? eq8(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
-  ).orderBy(desc6(stagedDuplicateCandidates.confidenceScore), desc6(stagedDuplicateCandidates.createdAt));
+    statusFilter !== "ALL" ? eq9(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
+  ).orderBy(desc7(stagedDuplicateCandidates.confidenceScore), desc7(stagedDuplicateCandidates.createdAt));
   if (rows.length === 0) return { items: [] };
   const productIds = Array.from(
     new Set(rows.flatMap((r) => [r.primaryStagedId, r.candidateStagedId]))
@@ -9205,7 +9420,7 @@ async function listDuplicateCandidates(statusFilter = "ALL") {
 async function resolveDuplicateCandidate(id, decision, notes, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq8(stagedDuplicateCandidates.id, id)).limit(1);
+    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq9(stagedDuplicateCandidates.id, id)).limit(1);
     if (!dup) {
       return { ok: false, statusCode: 404, error: "Duplicate candidate record not found." };
     }
@@ -9217,9 +9432,9 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
       resolutionNotes: notes,
       resolvedAt: now,
       updatedAt: now
-    }).where(eq8(stagedDuplicateCandidates.id, id));
+    }).where(eq9(stagedDuplicateCandidates.id, id));
     if (decision === "MERGED") {
-      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq8(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
+      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq9(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
       if (candidate) {
         const nextHistory = [
           ...candidate.changeHistory ?? [],
@@ -9236,7 +9451,7 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
           additionalNotes: `Merged into primary staged record (${dup.primaryStagedId}): ${notes}`,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq8(stagedCatalogueProducts.id, candidate.id));
+        }).where(eq9(stagedCatalogueProducts.id, candidate.id));
       }
     }
     await tx.insert(governanceAuditLog).values({
@@ -9262,11 +9477,11 @@ async function listAcquisitionCategoryHierarchy() {
     db.select({
       primaryCategory: stagedCatalogueProducts.primaryCategory,
       subcategory: stagedCatalogueProducts.subcategory,
-      count: sql6`count(*)::int`
+      count: sql7`count(*)::int`
     }).from(stagedCatalogueProducts).groupBy(stagedCatalogueProducts.primaryCategory, stagedCatalogueProducts.subcategory),
     db.select({
       categoryId: products.categoryId,
-      count: sql6`count(*)::int`
+      count: sql7`count(*)::int`
     }).from(products).groupBy(products.categoryId)
   ]);
   const pubCountMap = new Map(publishedCounts.map((c) => [c.categoryId, Number(c.count)]));
@@ -9308,8 +9523,8 @@ async function listAcquisitionCategoryHierarchy() {
 async function listImportBatches(params) {
   const db = assertDbConfigured3();
   const offset = (params.page - 1) * params.limit;
-  const [{ total }] = await db.select({ total: sql6`count(*)::int` }).from(catalogueImportBatches);
-  const rows = await db.select().from(catalogueImportBatches).orderBy(desc6(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
+  const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(catalogueImportBatches);
+  const rows = await db.select().from(catalogueImportBatches).orderBy(desc7(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
     page: params.page,
@@ -9322,7 +9537,7 @@ async function listImportBatches(params) {
   };
 }
 async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImmediately) {
-  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq8(stagedCatalogueProducts.id, stagedId)).limit(1);
+  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq9(stagedCatalogueProducts.id, stagedId)).limit(1);
   if (!staged) {
     return { ok: false, statusCode: 404, error: "Staged product record not found." };
   }
@@ -9351,11 +9566,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     return { ok: true, statusCode: 200, productId: staged.promotedProductId };
   }
   const openDuplicates = await tx.select({ id: stagedDuplicateCandidates.id }).from(stagedDuplicateCandidates).where(
-    and7(
-      eq8(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
-      or5(
-        eq8(stagedDuplicateCandidates.primaryStagedId, staged.id),
-        eq8(stagedDuplicateCandidates.candidateStagedId, staged.id)
+    and8(
+      eq9(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
+      or6(
+        eq9(stagedDuplicateCandidates.primaryStagedId, staged.id),
+        eq9(stagedDuplicateCandidates.candidateStagedId, staged.id)
       )
     )
   ).limit(1);
@@ -9367,7 +9582,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     };
   }
   const catSlug = slugifyValue(staged.primaryCategory);
-  let [cat] = await tx.select().from(productCategories).where(eq8(productCategories.slug, catSlug)).limit(1);
+  let [cat] = await tx.select().from(productCategories).where(eq9(productCategories.slug, catSlug)).limit(1);
   if (!cat) {
     const [createdCat] = await tx.insert(productCategories).values({
       slug: catSlug,
@@ -9379,13 +9594,13 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   }
   let targetSlug = staged.proposedSlug;
   let targetSku = staged.proposedSku;
-  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq8(products.slug, targetSlug)).limit(1);
+  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq9(products.slug, targetSlug)).limit(1);
   if (slugCollision) {
-    targetSlug = `${targetSlug.slice(0, 95)}-${crypto5.randomBytes(2).toString("hex")}`;
+    targetSlug = `${targetSlug.slice(0, 95)}-${crypto6.randomBytes(2).toString("hex")}`;
   }
-  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq8(products.sku, targetSku)).limit(1);
+  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq9(products.sku, targetSku)).limit(1);
   if (skuCollision) {
-    targetSku = `${targetSku.slice(0, 28)}-${crypto5.randomBytes(2).toString("hex").toUpperCase()}`;
+    targetSku = `${targetSku.slice(0, 28)}-${crypto6.randomBytes(2).toString("hex").toUpperCase()}`;
   }
   const now = /* @__PURE__ */ new Date();
   const hasNumericPrice = staged.proposedGbpPrice !== null;
@@ -9425,14 +9640,14 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     featured: false,
     publicComplianceNotice: publishImmediately ? "Verified non-ingestible UK retail merchandise." : "Pending mandatory human UK retail compliance approval."
   }).returning();
-  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq8(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
+  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq9(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
   if (stagedVars.length > 0) {
     for (const v of stagedVars) {
       const optionEntries = Object.entries(v.optionValues);
       let varSku = v.sku;
-      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq8(productVariants.sku, varSku)).limit(1);
+      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq9(productVariants.sku, varSku)).limit(1);
       if (varSkuCollision) {
-        varSku = `${varSku.slice(0, 28)}-${crypto5.randomBytes(2).toString("hex").toUpperCase()}`;
+        varSku = `${varSku.slice(0, 28)}-${crypto6.randomBytes(2).toString("hex").toUpperCase()}`;
       }
       const varPriceRaw = v.priceGbp ?? staged.proposedGbpPrice;
       const [insertedVar] = await tx.insert(productVariants).values({
@@ -9459,7 +9674,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
       });
     }
   }
-  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq8(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
+  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
   if (stagedImgs.length > 0) {
     const validImgs = stagedImgs.filter((img) => Boolean(img.imageUrl));
     if (validImgs.length > 0) {
@@ -9490,7 +9705,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   await tx.update(stagedCatalogueProducts).set({
     promotedProductId: createdProduct.id,
     updatedAt: now
-  }).where(eq8(stagedCatalogueProducts.id, staged.id));
+  }).where(eq9(stagedCatalogueProducts.id, staged.id));
   await tx.insert(governanceAuditLog).values({
     entityType: "PRODUCT",
     entityLabel: `${createdProduct.name} (${createdProduct.sku})`,
@@ -11200,12 +11415,17 @@ function createApp(options) {
       }
       let subtotalGbp = 0;
       const lines = [];
+      const orderItems = [];
       for (const item of rawItems) {
         const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity ?? 1))));
         const unit = Number(item.unitPriceGbp ?? 0);
         if (!Number.isFinite(unit) || unit <= 0) continue;
         subtotalGbp += unit * qty;
-        lines.push(`${qty}x ${String(item.name ?? "")} (${String(item.variantLabel ?? "Standard")}) @ \xA3${unit.toFixed(2)}`);
+        const name = String(item.name ?? "Product");
+        const variantLabel = String(item.variantLabel ?? "Standard");
+        const sku = String(item.sku ?? "ITEM");
+        orderItems.push({ sku, name, variantLabel, quantity: qty, unitPriceGbp: unit });
+        lines.push(`${qty}x ${name} (${variantLabel}) @ \xA3${unit.toFixed(2)}`);
       }
       if (subtotalGbp < 100) {
         res.status(400).json({ accepted: false, error: "Minimum order value is \xA3100.00 (GBP)." });
@@ -11215,7 +11435,24 @@ function createApp(options) {
       const shippingGbp = shippingMethod === "europe" ? 19.99 : shippingMethod === "international" ? 29.99 : subtotalGbp >= 150 ? 0 : 9.99;
       const resolvedCountry = country || "United Kingdom";
       const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
+      const savedOrder = await createOrder({
+        customerName: fullName,
+        customerEmail: email,
+        country: resolvedCountry,
+        addressLine1,
+        city,
+        postcode,
+        shippingMethod,
+        shippingLabel,
+        paymentMethod,
+        subtotalGbp,
+        shippingGbp,
+        totalGbp,
+        items: orderItems,
+        customerNotes: notes
+      });
       const summaryMessage = [
+        `Order Reference: ${savedOrder.orderReference}`,
         `Payment Method: ${paymentMethod}`,
         `Shipping Method: ${shippingLabel} (\xA3${shippingGbp.toFixed(2)})`,
         `Delivery: ${addressLine1}, ${city}, ${postcode}, ${resolvedCountry}`,
@@ -11223,16 +11460,16 @@ function createApp(options) {
         `Items: ${lines.join("; ")}`,
         notes ? `Notes: ${notes}` : ""
       ].filter(Boolean).join("\n");
-      const submission = await recordContactSubmission({
+      void recordContactSubmission({
         name: fullName,
         email,
         topic: "Order Checkout",
         message: summaryMessage
-      });
-      const orderReference = submission.referenceCode || `SB-UK-${Date.now().toString().slice(-6)}`;
+      }).catch(() => void 0);
       res.status(200).json({
         accepted: true,
-        orderReference,
+        orderId: savedOrder.id,
+        orderReference: savedOrder.orderReference,
         shippingMethod,
         shippingLabel,
         subtotalGbp,
@@ -11243,6 +11480,107 @@ function createApp(options) {
       next(err);
     }
   });
+  app.get(
+    "/api/admin/orders",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER", "COMPLIANCE_REVIEWER"], resolver),
+    async (req, res, next) => {
+      try {
+        const q = typeof req.query.q === "string" ? req.query.q : void 0;
+        const status = typeof req.query.status === "string" ? req.query.status : void 0;
+        const rawPage = Number(req.query.page ?? 1);
+        const rawLimit = Number(req.query.limit ?? 30);
+        const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+        const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(100, Math.floor(rawLimit)) : 30;
+        const result = await listAdminOrders({ q, status, page, limit });
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+  app.patch(
+    "/api/admin/orders/:id",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
+    async (req, res, next) => {
+      try {
+        const id = Array.isArray(req.params.id) ? req.params.id[0] ?? "" : req.params.id ?? "";
+        const body = req.body ?? {};
+        const patch = {};
+        if (typeof body.status === "string" && VALID_ORDER_STATUSES.has(body.status)) {
+          patch.status = body.status;
+        }
+        if (typeof body.customerName === "string" && body.customerName.trim()) {
+          patch.customerName = body.customerName.trim();
+        }
+        if (typeof body.customerEmail === "string" && body.customerEmail.trim()) {
+          patch.customerEmail = body.customerEmail.trim();
+        }
+        if (typeof body.country === "string") {
+          patch.country = body.country.trim();
+        }
+        if (typeof body.addressLine1 === "string" && body.addressLine1.trim()) {
+          patch.addressLine1 = body.addressLine1.trim();
+        }
+        if (typeof body.city === "string" && body.city.trim()) {
+          patch.city = body.city.trim();
+        }
+        if (typeof body.postcode === "string" && body.postcode.trim()) {
+          patch.postcode = body.postcode.trim();
+        }
+        if (body.shippingMethod === "uk" || body.shippingMethod === "europe" || body.shippingMethod === "international") {
+          patch.shippingMethod = body.shippingMethod;
+        }
+        if (typeof body.shippingGbp === "number" && Number.isFinite(body.shippingGbp) && body.shippingGbp >= 0) {
+          patch.shippingGbp = body.shippingGbp;
+        }
+        if (body.paymentMethod === "bank_transfer" || body.paymentMethod === "crypto") {
+          patch.paymentMethod = body.paymentMethod;
+        }
+        if (typeof body.trackingNumber === "string") {
+          patch.trackingNumber = body.trackingNumber.trim();
+        }
+        if (typeof body.customerNotes === "string") {
+          patch.customerNotes = body.customerNotes.trim();
+        }
+        if (typeof body.adminNotes === "string") {
+          patch.adminNotes = body.adminNotes.trim();
+        }
+        const updated = await updateAdminOrder(id, patch, {
+          uid: req.principal.uid,
+          email: req.principal.email,
+          role: req.principal.role
+        });
+        if (!updated) {
+          res.status(404).json({ error: "Order not found." });
+          return;
+        }
+        res.status(200).json({ order: updated });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+  app.delete(
+    "/api/admin/orders/:id",
+    requireServerRoles(["OWNER_ADMIN"], resolver),
+    async (req, res, next) => {
+      try {
+        const id = Array.isArray(req.params.id) ? req.params.id[0] ?? "" : req.params.id ?? "";
+        const deleted = await deleteAdminOrder(id, {
+          uid: req.principal.uid,
+          email: req.principal.email,
+          role: req.principal.role
+        });
+        if (!deleted) {
+          res.status(404).json({ error: "Order not found." });
+          return;
+        }
+        res.status(200).json({ deleted: true });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
   app.post("/api/contact", publicFormRateLimiter, async (req, res, next) => {
     try {
       const outcome = validateContactPayload(req.body);

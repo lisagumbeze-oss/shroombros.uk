@@ -20,6 +20,9 @@ export interface AdminOverviewMetrics {
   totalInventoryItems: number;
   totalUnitsOnHand: number;
   lowStockProducts: number;
+  totalOrders?: number;
+  pendingOrders?: number;
+  totalRevenueGbp?: number;
 }
 
 export interface AdminActivityItem {
@@ -1098,6 +1101,102 @@ export async function importSupplierFileRequest(input: {
   return apiRequest('/api/admin/acquisition/import-file', {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+// --- Orders Management ---
+
+export type AdminOrderStatus =
+  | 'PENDING_PAYMENT'
+  | 'PAID'
+  | 'PROCESSING'
+  | 'SHIPPED'
+  | 'DELIVERED'
+  | 'CANCELLED';
+
+export interface AdminOrderLineItem {
+  sku: string;
+  name: string;
+  variantLabel: string;
+  quantity: number;
+  unitPriceGbp: number;
+}
+
+export interface AdminOrderItem {
+  id: string;
+  orderReference: string;
+  status: AdminOrderStatus;
+  customerName: string;
+  customerEmail: string;
+  country: string;
+  addressLine1: string;
+  city: string;
+  postcode: string;
+  shippingMethod: 'uk' | 'europe' | 'international';
+  shippingLabel: string;
+  paymentMethod: 'bank_transfer' | 'crypto';
+  subtotalGbp: number;
+  shippingGbp: number;
+  totalGbp: number;
+  items: AdminOrderLineItem[];
+  trackingNumber: string;
+  customerNotes: string;
+  adminNotes: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminOrdersResponse {
+  items: AdminOrderItem[];
+  total: number;
+  page: number;
+  limit: number;
+  summary: {
+    totalOrders: number;
+    pendingPayment: number;
+    processing: number;
+    fulfilled: number;
+    cancelled: number;
+    totalRevenueGbp: number;
+  };
+}
+
+export async function fetchAdminOrders(params: {
+  q?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}): Promise<AdminOrdersResponse> {
+  return apiRequest(`/api/admin/orders${buildQuery(params)}`);
+}
+
+export async function updateAdminOrderRequest(
+  id: string,
+  patch: Partial<{
+    status: AdminOrderStatus;
+    customerName: string;
+    customerEmail: string;
+    country: string;
+    addressLine1: string;
+    city: string;
+    postcode: string;
+    shippingMethod: 'uk' | 'europe' | 'international';
+    shippingGbp: number;
+    paymentMethod: 'bank_transfer' | 'crypto';
+    trackingNumber: string;
+    customerNotes: string;
+    adminNotes: string;
+  }>
+): Promise<{ order: AdminOrderItem }> {
+  return apiRequest(`/api/admin/orders/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export async function deleteAdminOrderRequest(id: string): Promise<{ deleted: boolean }> {
+  return apiRequest(`/api/admin/orders/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
   });
 }
 

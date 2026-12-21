@@ -964,3 +964,49 @@ export const shroomdexEntries = pgTable(
     index('idx_shroomdex_potency').on(table.potencyLevel),
   ]
 );
+
+// --- 16: Customer Orders ---
+
+export interface OrderLineItem {
+  sku: string;
+  name: string;
+  variantLabel: string;
+  quantity: number;
+  unitPriceGbp: number;
+}
+
+export const orders = pgTable(
+  'orders',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    orderReference: text('order_reference').notNull().unique(),
+    status: text('status').notNull().default('PENDING_PAYMENT'),
+    customerName: text('customer_name').notNull(),
+    customerEmail: text('customer_email').notNull(),
+    country: text('country').notNull().default('United Kingdom'),
+    addressLine1: text('address_line_1').notNull(),
+    city: text('city').notNull(),
+    postcode: text('postcode').notNull(),
+    shippingMethod: text('shipping_method').notNull().default('uk'),
+    shippingLabel: text('shipping_label').notNull().default('UK Shipping'),
+    paymentMethod: text('payment_method').notNull().default('bank_transfer'),
+    subtotalGbp: numeric('subtotal_gbp', { precision: 10, scale: 2 }).notNull(),
+    shippingGbp: numeric('shipping_gbp', { precision: 10, scale: 2 }).notNull().default('0.00'),
+    totalGbp: numeric('total_gbp', { precision: 10, scale: 2 }).notNull(),
+    items: jsonb('items').$type<OrderLineItem[]>().notNull().default([]),
+    trackingNumber: text('tracking_number').notNull().default(''),
+    customerNotes: text('customer_notes').notNull().default(''),
+    adminNotes: text('admin_notes').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('idx_orders_status').on(table.status),
+    index('idx_orders_created_at').on(table.createdAt),
+    index('idx_orders_customer_email').on(table.customerEmail),
+  ]
+);

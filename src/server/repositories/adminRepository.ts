@@ -7,6 +7,7 @@ import {
   governanceReviews,
   inventory,
   inventoryAdjustments,
+  orders,
   productCategories,
   productImages,
   products,
@@ -42,7 +43,7 @@ function assertDbConfigured() {
 export async function getAdminOverviewMetrics() {
   const db = assertDbConfigured();
 
-  const [stateCounts, invMetrics, recentRows] = await Promise.all([
+  const [stateCounts, invMetrics, recentRows, orderMetrics] = await Promise.all([
     db
       .select({
         workflowState: products.workflowState,
@@ -63,6 +64,14 @@ export async function getAdminOverviewMetrics() {
       .from(governanceAuditLog)
       .orderBy(desc(governanceAuditLog.createdAt))
       .limit(12),
+    db
+      .select({
+        totalOrders: sql<number>`count(*)::int`,
+        pendingOrders: sql<number>`count(*) filter (where ${orders.status} in ('PENDING_PAYMENT', 'PAID', 'PROCESSING'))::int`,
+        totalRevenueGbp: sql<number>`coalesce(sum(${orders.totalGbp}) filter (where ${orders.status} <> 'CANCELLED'), 0)::float8`,
+      })
+      .from(orders)
+      .catch(() => [{ totalOrders: 0, pendingOrders: 0, totalRevenueGbp: 0 }]),
   ]);
 
   let totalPublishedProducts = 0;
@@ -119,6 +128,9 @@ export async function getAdminOverviewMetrics() {
       totalInventoryItems: Number(invMetrics[0]?.totalInventoryItems ?? 0),
       totalUnitsOnHand: Number(invMetrics[0]?.totalUnitsOnHand ?? 0),
       lowStockProducts: Number(invMetrics[0]?.lowStockProducts ?? 0),
+      totalOrders: Number(orderMetrics[0]?.totalOrders ?? 0),
+      pendingOrders: Number(orderMetrics[0]?.pendingOrders ?? 0),
+      totalRevenueGbp: Math.round((Number(orderMetrics[0]?.totalRevenueGbp ?? 0) + Number.EPSILON) * 100) / 100,
     },
     recentActivities: recentRows.map((row) => ({
       id: row.id,
