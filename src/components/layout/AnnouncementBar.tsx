@@ -1,32 +1,39 @@
-import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import React from 'react';
+import { Check, MessagesSquare } from 'lucide-react';
 import { SITE_CONFIG } from '../../services/config';
 
 export function AnnouncementBar() {
-  const [dismissed, setDismissed] = useState(false);
-
-  if (dismissed) {
-    return null;
-  }
-
   return (
-    <div className="bg-forest text-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
-        <div className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-1 font-medium tracking-wide sm:justify-between">
-          <span>Customer support: {SITE_CONFIG.supportEmail}</span>
-          <span className="font-bold text-[#2aded7]">
-            5% OFF All Orders Paid with Crypto (BTC / ETH / LTC / XMR)
-          </span>
-          <span>Minimum Order: £{SITE_CONFIG.minimumOrderGbp} · Free UK Shipping Over £500</span>
-        </div>
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          aria-label="Dismiss announcement"
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-white/80 transition-colors hover:bg-white/15 hover:text-white"
+    <div className="bg-[#c81284] text-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-1.5 px-4 py-2.5 text-xs font-medium tracking-wide sm:px-6 sm:text-[13px] lg:px-8">
+        <a
+          href={`mailto:${SITE_CONFIG.supportEmail}`}
+          className="inline-flex items-center gap-2 text-white transition-opacity hover:opacity-90"
         >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
+          <MessagesSquare className="h-4 w-4 shrink-0 text-[#2aded7]" aria-hidden="true" />
+          <span>Customer support: {SITE_CONFIG.supportEmail}</span>
+        </a>
+
+        <span className="inline-flex items-center gap-2">
+          <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2aded7] text-[#c81284]">
+            <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+          </span>
+          <span>UK #1 magic mushroom shop</span>
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2aded7] text-[#c81284]">
+            <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+          </span>
+          <span>Affordable prices</span>
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2aded7] text-[#c81284]">
+            <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+          </span>
+          <span>5% OFF Crypto payments</span>
+        </span>
       </div>
     </div>
   );
