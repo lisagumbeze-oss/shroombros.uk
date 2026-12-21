@@ -617,8 +617,6 @@ export function HomePage() {
               );
             })}
           </div>
-
-          <QuickAnswerBox currentPath="/" inline />
         </div>
       </section>
 
