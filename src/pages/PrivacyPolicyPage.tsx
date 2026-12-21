@@ -5,19 +5,27 @@ import { SITE_CONFIG } from '../services/config';
 const PRIVACY_SECTIONS = [
   {
     title: '1. Who We Are',
-    body: `Our official website address is ${SITE_CONFIG.domain}. We handle personal data responsibly in accordance with UK GDPR and the Data Protection Act 2018.`,
+    body: `Our official website address is ${SITE_CONFIG.domain} (Shroom Bros UK). We respect customer privacy and process personal data responsibly in accordance with UK GDPR and the Data Protection Act 2018.`,
   },
   {
-    title: '2. Information We Collect & Cookies',
-    body: 'When you place an order, contact support, subscribe to our newsletter, or manage your account session, we collect only the details necessary to process your request, fulfil your order, maintain authentication security, and prevent spam or abuse. Session cookies are HTTP-only and used strictly for secure sign-in and preferences.',
+    title: '2. Information We Collect',
+    body: 'When you place an order at /checkout, submit an inquiry on /contact, track an order on /track-your-order, or subscribe to our newsletter, we collect only the details you provide: your name, email address, delivery address, postcode/ZIP, country, and order or message contents.',
   },
   {
-    title: '3. UK Infrastructure & Data Security',
-    body: 'Our platform operates on UK-hosted Vercel serverless infrastructure (London lhr1), Neon Serverless PostgreSQL (London aws-eu-west-2), Better Auth session security, and Resend transactional email. We never sell or rent personal information to third-party data brokers.',
+    title: '3. How We Use Your Data',
+    body: 'We use your information strictly to process and dispatch your orders, send transactional order confirmations and automatic order status update emails, respond to support enquiries, and protect our platform against spam or unauthorised access.',
   },
   {
-    title: '4. Your Rights & Privacy Enquiries',
-    body: `You may request access, correction, or deletion of your personal data at any time by contacting ${SITE_CONFIG.supportEmail}.`,
+    title: '4. Cookies & Session Security',
+    body: 'We use essential HTTP-only session cookies strictly for secure authentication and shopping bag state. We do not sell your personal information or share your browsing history with third-party advertising networks.',
+  },
+  {
+    title: '5. Infrastructure, Storage & Discretion',
+    body: 'Order records and enquiries are stored securely on UK-hosted Vercel serverless infrastructure (London lhr1) and Neon Serverless PostgreSQL (London eu-west-2). Parcels are always dispatched in plain, unmarked packaging with zero reference to contents.',
+  },
+  {
+    title: '6. Your Rights & Privacy Enquiries',
+    body: `You may request access to, correction of, or deletion of your personal data at any time by emailing ${SITE_CONFIG.supportEmail}.`,
   },
 ];
 

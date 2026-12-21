@@ -24,6 +24,7 @@ import { OfficialWebsitePage } from './pages/OfficialWebsitePage';
 import { PaymentPolicyPage } from './pages/PaymentPolicyPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
+import { ReturnsRefundPage } from './pages/ReturnsRefundPage';
 import { ShopPage } from './pages/ShopPage';
 import { TermsPage } from './pages/TermsPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
@@ -83,13 +84,11 @@ function StorefrontRoutes() {
   if (currentPath === '/terms' || currentPath === '/terms-and-conditions') {
     return <TermsPage />;
   }
-  if (
-    currentPath === '/delivery-returns' ||
-    currentPath === '/payment-refund-policy' ||
-    currentPath === '/shipping-policy' ||
-    currentPath === '/returns-and-refund'
-  ) {
+  if (currentPath === '/delivery-returns' || currentPath === '/shipping-policy') {
     return <DeliveryReturnsPage />;
+  }
+  if (currentPath === '/returns-and-refund' || currentPath === '/payment-refund-policy') {
+    return <ReturnsRefundPage />;
   }
 
   return (

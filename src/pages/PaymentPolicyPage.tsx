@@ -1,8 +1,26 @@
 import React from 'react';
-import { Gift, Landmark, ShieldCheck, Sparkles } from 'lucide-react';
+import { CheckCircle2, Landmark, ShieldCheck, Sparkles } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
+
+const ORDER_STEPS = [
+  {
+    step: '01',
+    title: 'Place Your Order at Checkout',
+    desc: `Build a bag of at least £${SITE_CONFIG.minimumOrderGbp}.00 (GBP), select your country & shipping zone, and choose UK Bank Transfer or Cryptocurrency.`,
+  },
+  {
+    step: '02',
+    title: 'Receive Confirmation & Payment Details',
+    desc: `You immediately receive a unique order reference (SB-UK-...) on screen and by email from ${SITE_CONFIG.supportEmail}. Tap WhatsApp anytime for instant settlement details.`,
+  },
+  {
+    step: '03',
+    title: 'Automatic Status Updates & Dispatch',
+    desc: 'As soon as your payment is confirmed, your order status updates to Paid → Processing → Shipped, with automatic email updates and live tracking.',
+  },
+];
 
 export function PaymentPolicyPage() {
   const { navigate } = useRouter();
@@ -18,9 +36,10 @@ export function PaymentPolicyPage() {
           Payment Policy — Shroom Bros UK
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
-          At Shroom Bros UK ({SITE_CONFIG.domain}), we offer fast, secure, and discreet payment
-          methods. Minimum order value is{' '}
-          <strong className="text-[#191919]">£{SITE_CONFIG.minimumOrderGbp}.00 (GBP)</strong>.
+          At Shroom Bros UK ({SITE_CONFIG.domain}), we keep checkout fast, private, and reliable
+          with two supported payment methods: <strong>Cryptocurrency (5% OFF)</strong> and{' '}
+          <strong>UK Bank Transfer</strong>. All prices are in GBP (£) with a minimum order of{' '}
+          <strong className="text-[#191919]">£{SITE_CONFIG.minimumOrderGbp}.00</strong>.
         </p>
       </section>
 
@@ -38,11 +57,20 @@ export function PaymentPolicyPage() {
             Cryptocurrency (BTC / ETH / LTC / Monero)
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-charcoal-muted">
-            Enjoy an automatic <strong className="text-emerald-800">5% discount</strong> on your
-            order subtotal whenever you select Cryptocurrency at checkout. Wallet settlement
-            instructions are provided immediately after order confirmation for fast, private
-            processing.
+            Select <strong>Cryptocurrency</strong> at checkout to receive an instant{' '}
+            <strong className="text-emerald-800">5% discount</strong> off your order subtotal —
+            applied automatically with no coupon code required.
           </p>
+          <ul className="mt-4 space-y-2 text-xs text-charcoal-muted">
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>Supported coins: Bitcoin (BTC), Ethereum (ETH), Litecoin (LTC), and Monero (XMR).</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <span>Fast, private settlement with wallet details sent upon order confirmation.</span>
+            </li>
+          </ul>
         </section>
 
         <section className="rounded-2xl border border-[#eaeaec] bg-[#f8f7fa] p-6 sm:p-7">
@@ -53,52 +81,66 @@ export function PaymentPolicyPage() {
             UK Bank Transfer (Faster Payments)
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-charcoal-muted">
-            Complete your order via direct UK Faster Payments bank transfer. Simply include your
-            unique order reference (<code className="font-mono text-xs">SB-UK-...</code>) in the
-            transfer reference so our dispatch team can confirm and ship your parcel without delay.
+            Complete your purchase directly via UK Faster Payments bank transfer. Once your order is
+            placed, we provide our UK banking details by email or WhatsApp.
           </p>
+          <ul className="mt-4 space-y-2 text-xs text-charcoal-muted">
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+              <span>
+                Always quote your unique order reference (<code className="font-mono">SB-UK-...</code>)
+                in the transfer reference for fastest matching.
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+              <span>Discreet reference name with no product descriptions on your bank statement.</span>
+            </li>
+          </ul>
         </section>
+      </div>
 
-        <section className="rounded-2xl border border-[#eaeaec] bg-white p-6 sm:col-span-2 sm:p-7">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <div className="flex items-center gap-2.5 text-[#191919]">
-                <Gift className="h-5 w-5 text-forest" aria-hidden="true" />
-                <h2 className="font-display text-xl font-normal">
-                  Need Payment Assistance?
-                </h2>
-              </div>
-              <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-                For instant payment instructions or order enquiries, email{' '}
-                <a
-                  href={`mailto:${SITE_CONFIG.supportEmail}`}
-                  className="font-bold text-forest underline"
-                >
-                  {SITE_CONFIG.supportEmail}
-                </a>{' '}
-                or chat directly on WhatsApp.
-              </p>
+      {/* How Payment Works */}
+      <section className="mt-8 rounded-3xl border border-[#eaeaec] bg-white p-6 sm:p-8">
+        <h2 className="font-display text-2xl font-normal text-[#191919]">
+          How Payment &amp; Confirmation Works
+        </h2>
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {ORDER_STEPS.map((item) => (
+            <div key={item.step} className="rounded-2xl border border-[#eaeaec] bg-[#f8f7fa] p-5">
+              <span className="font-mono text-xs font-extrabold text-forest">{item.step}</span>
+              <h3 className="mt-2 font-display text-base text-[#191919]">{item.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-charcoal-muted">{item.desc}</p>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-3">
-              <a
-                href={SITE_CONFIG.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-bold text-white hover:bg-[#1ebe5d]"
-              >
-                <WhatsAppIcon className="h-4 w-4 text-white" />
-                <span>WhatsApp Support</span>
-              </a>
-              <button
-                type="button"
-                onClick={() => navigate('/shop')}
-                className="min-h-[42px] rounded-xl bg-forest px-5 text-xs font-bold text-white hover:bg-forest-deep"
-              >
-                Browse Shop
-              </button>
-            </div>
-          </div>
-        </section>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#eaeaec] bg-[#fdf3f9] p-6 text-sm text-charcoal-muted">
+        <span>
+          Need payment instructions? Email{' '}
+          <a href={`mailto:${SITE_CONFIG.supportEmail}`} className="font-bold text-forest underline">
+            {SITE_CONFIG.supportEmail}
+          </a>
+        </span>
+        <div className="flex flex-wrap gap-2.5">
+          <a
+            href={SITE_CONFIG.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs font-bold text-white hover:bg-[#1ebe5d]"
+          >
+            <WhatsAppIcon className="h-4 w-4 text-white" />
+            <span>WhatsApp Support</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="min-h-[40px] rounded-xl bg-forest px-4 text-xs font-bold text-white hover:bg-forest-deep"
+          >
+            Browse Shop
+          </button>
+        </div>
       </div>
     </div>
   );

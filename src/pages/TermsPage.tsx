@@ -5,19 +5,27 @@ import { SITE_CONFIG } from '../services/config';
 const TERMS_SECTIONS = [
   {
     title: '1. Website Terms of Use',
-    body: `Welcome to ${SITE_CONFIG.brandName} (${SITE_CONFIG.domain}). By continuing to browse and use this website, you agree to comply with and be bound by these Terms and Conditions of use, which together with our Privacy Policy govern our relationship with you.`,
+    body: `Welcome to ${SITE_CONFIG.brandName} (${SITE_CONFIG.domain}). By browsing and using this website, you confirm you are 19+ and agree to comply with and be bound by these Terms and Conditions, which together with our Privacy Policy govern our relationship with you.`,
   },
   {
-    title: '2. Ordering, Pricing & Minimum Order',
-    body: `All prices are displayed in Great British Pounds (GBP £). A minimum order value of £${SITE_CONFIG.minimumOrderGbp}.00 (GBP) applies to all orders. Orders paid with Cryptocurrency receive an automatic 5% discount on the order subtotal at checkout.`,
+    title: '2. Pricing, GBP Currency & Minimum Order',
+    body: `All prices on ${SITE_CONFIG.domain} are listed in Great British Pounds (GBP £) and may be updated without notice. A minimum order value of £${SITE_CONFIG.minimumOrderGbp}.00 (GBP) applies to all orders.`,
   },
   {
-    title: '3. Shipping & Delivery',
-    body: 'We offer discreet tracked UK Shipping (£9.99, or Free on UK orders over £500), European Shipping (£19.99), and International Shipping (£29.99). Orders confirmed before 11am are dispatched the same working day.',
+    title: '3. Payment Methods & 5% Crypto Discount',
+    body: 'We accept UK Bank Transfer (Faster Payments) and Cryptocurrency (BTC, ETH, LTC, and Monero). Orders paid via Cryptocurrency automatically receive a 5% discount on the order subtotal at checkout. Orders are prepared for dispatch once payment has been confirmed.',
   },
   {
-    title: '4. Contact & Support',
-    body: `For any queries regarding these terms or an existing order, contact our support team at ${SITE_CONFIG.supportEmail}.`,
+    title: '4. Shipping & Delivery Zones',
+    body: 'We ship discreetly with tracking across the UK (£9.99, or Free on UK orders over £500), Europe (£19.99), and International destinations (£29.99). Customers are responsible for providing accurate delivery details at checkout.',
+  },
+  {
+    title: '5. Intellectual Property & Accuracy',
+    body: `All original design, layout, graphics, and content on ${SITE_CONFIG.domain} are owned by or licensed to Shroom Bros UK and may not be reproduced without permission. While we strive for complete accuracy across all product descriptions and guides, content is provided for general information and may be updated at any time.`,
+  },
+  {
+    title: '6. Contact & Support',
+    body: `For any questions regarding these Terms and Conditions or an active order, contact our UK support team at ${SITE_CONFIG.supportEmail}.`,
   },
 ];
 
