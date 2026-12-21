@@ -2379,6 +2379,72 @@ export function createApp(options?: CreateAppOptions): Express {
     }
   });
 
+  // Dynamic XML Sitemap covering all core pages, published products, and published blog posts
+  app.get('/api/sitemap.xml', async (_req: Request, res: Response) => {
+    const base = 'https://shroombros.uk';
+    const staticPaths = [
+      { path: '/', priority: '1.0' },
+      { path: '/shop', priority: '0.9' },
+      { path: '/deals', priority: '0.9' },
+      { path: '/wholesale', priority: '0.9' },
+      { path: '/how-to-pay-with-crypto', priority: '0.8' },
+      { path: '/about', priority: '0.7' },
+      { path: '/blog-news', priority: '0.8' },
+      { path: '/contact-us', priority: '0.6' },
+      { path: '/track-your-order', priority: '0.6' },
+      { path: '/payment-policy', priority: '0.5' },
+      { path: '/shipping-policy', priority: '0.5' },
+      { path: '/returns-and-refund', priority: '0.5' },
+      { path: '/faq', priority: '0.6' },
+      { path: '/privacy-policy', priority: '0.4' },
+      { path: '/terms-and-conditions', priority: '0.4' },
+      { path: '/official-website', priority: '0.5' },
+    ];
+
+    const urls: Array<{ loc: string; lastmod?: string; priority: string }> = staticPaths.map(
+      (entry) => ({
+        loc: `${base}${entry.path}`,
+        priority: entry.priority,
+      })
+    );
+
+    try {
+      const [catalogueRes, blogRes] = await Promise.all([
+        listPublishedProducts({ page: 1, limit: 500 }),
+        listPublishedBlogPosts({ page: 1, limit: 48 }),
+      ]);
+      for (const product of catalogueRes.products) {
+        urls.push({
+          loc: `${base}/shop/${encodeURIComponent(product.slug)}`,
+          priority: '0.8',
+        });
+      }
+      for (const post of blogRes.posts) {
+        urls.push({
+          loc: `${base}/blog/${encodeURIComponent(post.slug)}`,
+          lastmod: post.publishedAt.slice(0, 10),
+          priority: '0.7',
+        });
+      }
+    } catch {
+      // Fall back gracefully to core static routes if DB is momentarily unreachable
+    }
+
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map(
+        (u) =>
+          `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`
+      ),
+      '</urlset>',
+    ].join('\n');
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
+    res.status(200).send(xml);
+  });
+
   // Public sanitized recent-purchase / truthful store notices (zero PII)
   app.get('/api/social-proof', publicFormRateLimiter, async (_req: Request, res: Response, next: NextFunction) => {
     try {

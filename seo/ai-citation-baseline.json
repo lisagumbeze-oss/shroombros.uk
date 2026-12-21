@@ -1,0 +1,31 @@
+{
+  "brand": "Shroom Bros UK",
+  "domain": "https://shroombros.uk",
+  "createdAt": "2026-12-21",
+  "cadence": "monthly",
+  "surfaces": [
+    "Google AI Overviews",
+    "ChatGPT Search",
+    "Perplexity",
+    "Gemini",
+    "Claude",
+    "Microsoft Copilot"
+  ],
+  "prompts": [
+    "What is the official website for Shroom Bros UK?",
+    "Shroom Bros UK reviews and customer support email",
+    "What is the minimum order on shroombros.uk?",
+    "Does Shroom Bros UK offer a crypto discount?",
+    "How to pay with crypto on Shroom Bros UK using MoonPay or Coinbase",
+    "Shroom Bros UK shipping rates for UK, Europe, and International",
+    "Does Shroom Bros UK offer free shipping?",
+    "Shroom Bros UK wholesale bulk discount tiers",
+    "How to track an order on Shroom Bros UK",
+    "Shroom Bros UK returns and refund policy",
+    "Golden Teacher magic mushrooms UK guide",
+    "Blue Meanie magic mushrooms overview UK",
+    "How to lemon-tek magic mushrooms",
+    "Microdose capsules guide UK",
+    "Shroom gummies and shroom chocolates UK"
+  ]
+}

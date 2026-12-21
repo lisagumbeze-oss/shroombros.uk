@@ -11,6 +11,10 @@
   },
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api?__vercel_path=sitemap.xml"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api?__vercel_path=$1"
     },

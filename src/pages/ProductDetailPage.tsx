@@ -15,6 +15,7 @@ import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { fetchPublishedProductDetail } from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
+import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { formatGbpOrEnquiry } from '../shared/compliance';
 import type { ProductVariant, PublicProduct } from '../shared/types';
 import { getLineTotalGbp, getNextTier, getTiers, WHOLESALE_CONFIG } from '../shared/wholesale';
@@ -56,6 +57,84 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       active = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (!product) return;
+    const primaryImg = product.images[0]?.url || `${SITE_CONFIG.domain}/og-image.png`;
+    const prices = product.variants
+      .map((v) => v.salePriceGbp ?? v.priceGbp)
+      .filter((p): p is number => p !== null && Number.isFinite(p));
+    const lowPrice = prices.length > 0 ? Math.min(...prices) : (product.salePriceGbp ?? product.priceGbp);
+    const highPrice = prices.length > 0 ? Math.max(...prices) : lowPrice;
+
+    const cleanDesc = (product.subtitle || product.description || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 160);
+
+    applyRouteSeo({
+      title: `${product.name} | Shroom Bros UK`,
+      description:
+        cleanDesc ||
+        `Buy ${product.name} at Shroom Bros UK. Discreet tracked UK, EU & Worldwide delivery, 5% OFF Crypto, and bulk wholesale discounts.`,
+      canonicalPath: `/shop/${product.slug}`,
+      ogType: 'product',
+      ogImage: primaryImg,
+    });
+
+    setDynamicJsonLd('product', {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'Product',
+          name: product.name,
+          sku: product.sku,
+          image: product.images.map((i) => i.url),
+          description: cleanDesc || product.name,
+          brand: { '@type': 'Brand', name: product.brand || 'Shroom Bros UK' },
+          category: product.category,
+          ...(lowPrice !== null
+            ? {
+                offers:
+                  highPrice !== null && highPrice > lowPrice
+                    ? {
+                        '@type': 'AggregateOffer',
+                        priceCurrency: 'GBP',
+                        lowPrice: lowPrice.toFixed(2),
+                        highPrice: highPrice.toFixed(2),
+                        offerCount: product.variants.length,
+                        availability: 'https://schema.org/InStock',
+                        url: `${SITE_CONFIG.domain}/shop/${product.slug}`,
+                      }
+                    : {
+                        '@type': 'Offer',
+                        priceCurrency: 'GBP',
+                        price: lowPrice.toFixed(2),
+                        availability: 'https://schema.org/InStock',
+                        url: `${SITE_CONFIG.domain}/shop/${product.slug}`,
+                      },
+              }
+            : {}),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_CONFIG.domain },
+            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_CONFIG.domain}/shop` },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: product.name,
+              item: `${SITE_CONFIG.domain}/shop/${product.slug}`,
+            },
+          ],
+        },
+      ],
+    });
+
+    return () => setDynamicJsonLd('product', null);
+  }, [product]);
 
   if (loading) {
     return (

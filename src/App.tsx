@@ -12,6 +12,7 @@ import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { initRevealObserver, prefersReducedMotionOrSaveData } from './lib/motion';
+import { applyDefaultSeoForPath, setDynamicJsonLd } from './lib/seo';
 import { SITE_CONFIG } from './services/config';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
@@ -161,14 +162,10 @@ function AppShell() {
   }, [currentPath]);
 
   useEffect(() => {
-    const cleanup = initRevealObserver();
-    const timer = window.setTimeout(() => {
-      initRevealObserver();
-    }, 180);
-    return () => {
-      window.clearTimeout(timer);
-      cleanup();
-    };
+    applyDefaultSeoForPath(currentPath);
+    if (!currentPath.startsWith('/shop/')) setDynamicJsonLd('product', null);
+    if (!currentPath.startsWith('/blog/')) setDynamicJsonLd('article', null);
+    return initRevealObserver();
   }, [currentPath]);
 
   if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {

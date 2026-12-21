@@ -1,6 +1,49 @@
+# Shroom Bros UK — Search & AI Retrieval Crawler Policy
+# Allow major search engines and live AI search/retrieval bots while keeping private routes out of index.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /api/
+Allow: /api/sitemap.xml
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /api/
+Allow: /api/sitemap.xml
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /checkout
+Disallow: /api/
+
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /checkout
 Disallow: /api/
+Allow: /api/sitemap.xml
 
 Sitemap: https://shroombros.uk/sitemap.xml

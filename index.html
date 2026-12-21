@@ -3,23 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shroom Bros UK — Official Online Storefront &amp; Mycology Hub</title>
+    <meta name="theme-color" content="#c81284" />
+    <meta name="robots" content="index, follow" />
+    <title>Shroom Bros UK — Official UK Online Magic Mushroom Shop</title>
     <meta
       name="description"
-      content="Shroom Bros UK — Official UK online storefront, botanical goods, and mycology journal."
+      content="Shop dried magic mushrooms, shroom gummies, chocolates, and microdose capsules in the UK. Discreet tracked UK, EU & Worldwide shipping, 5% OFF Crypto, and bulk wholesale tiers."
     />
-    <meta property="og:title" content="Shroom Bros UK — Official Online Storefront &amp; Mycology Hub" />
+    <meta property="og:site_name" content="Shroom Bros UK" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="Shroom Bros UK — Official UK Online Magic Mushroom Shop" />
     <meta
       property="og:description"
-      content="Shroom Bros UK — Official UK online storefront, botanical goods, and mycology journal."
+      content="Shop dried magic mushrooms, shroom gummies, chocolates, and microdose capsules in the UK. Discreet tracked UK, EU & Worldwide shipping, 5% OFF Crypto, and bulk wholesale tiers."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://shroombros.uk/" />
     <meta property="og:image" content="https://shroombros.uk/og-image.png" />
     <link rel="canonical" href="https://shroombros.uk/" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="preload" as="image" href="/hero-banner.jpg" fetchpriority="high" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Shroom Bros UK — Official UK Online Magic Mushroom Shop" />
+    <meta
+      name="twitter:description"
+      content="Discreet tracked UK, EU & Worldwide shipping, automatic 5% OFF Crypto payments, and tiered bulk wholesale pricing."
+    />
     <meta name="twitter:image" content="https://shroombros.uk/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,6 +38,45 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Lato:wght@400;700;900&family=Marcellus&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://shroombros.uk/#organization",
+            "name": "Shroom Bros UK",
+            "url": "https://shroombros.uk",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://shroombros.uk/logo.png"
+            },
+            "email": "support@shroombros.uk",
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "customer support",
+              "email": "support@shroombros.uk",
+              "areaServed": ["GB", "EU"],
+              "availableLanguage": "English"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://shroombros.uk/#website",
+            "url": "https://shroombros.uk",
+            "name": "Shroom Bros UK",
+            "publisher": {
+              "@id": "https://shroombros.uk/#organization"
+            },
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://shroombros.uk/shop?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
+      }
+    </script>
     <!-- Smartsupp Live Chat script -->
     <script type="text/javascript">
       var _smartsupp = _smartsupp || {};
@@ -46,4 +96,3 @@
     <noscript>Powered by <a href="https://www.smartsupp.com" target="_blank">Smartsupp</a></noscript>
   </body>
 </html>
-

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useRouter } from '../context/RouterContext';
+import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { SITE_CONFIG } from '../services/config';
 
 interface BlogDetail {
@@ -52,6 +53,54 @@ export function BlogPostPage({ slug }: { slug: string }) {
       active = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (!post) return;
+    applyRouteSeo({
+      title: `${post.title} | Shroom Bros UK Blog`,
+      description: post.excerpt || `${post.title} — Shroom Bros UK editorial guide.`,
+      canonicalPath: `/blog/${post.slug}`,
+      ogType: 'article',
+      ogImage: post.featuredImageUrl || `${SITE_CONFIG.domain}/og-image.png`,
+    });
+
+    setDynamicJsonLd('article', {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'BlogPosting',
+          headline: post.title,
+          description: post.excerpt,
+          image: post.featuredImageUrl || `${SITE_CONFIG.domain}/og-image.png`,
+          datePublished: post.publishedAt,
+          dateModified: post.publishedAt,
+          author: { '@type': 'Person', name: post.authorName },
+          publisher: { '@id': `${SITE_CONFIG.domain}/#organization` },
+          mainEntityOfPage: `${SITE_CONFIG.domain}/blog/${post.slug}`,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_CONFIG.domain },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Blog & News',
+              item: `${SITE_CONFIG.domain}/blog-news`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: post.title,
+              item: `${SITE_CONFIG.domain}/blog/${post.slug}`,
+            },
+          ],
+        },
+      ],
+    });
+
+    return () => setDynamicJsonLd('article', null);
+  }, [post]);
 
   if (loading) {
     return (
