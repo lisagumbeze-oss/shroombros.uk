@@ -24,7 +24,11 @@ const PRIVACY_SECTIONS = [
     body: 'Order records and enquiries are stored securely on UK-hosted Vercel serverless infrastructure (London lhr1) and Neon Serverless PostgreSQL (London eu-west-2). Parcels are always dispatched in plain, unmarked packaging with zero reference to contents.',
   },
   {
-    title: '6. Your Rights & Privacy Enquiries',
+    title: '6. Anonymized Recent Purchase Notices',
+    body: 'We may display anonymized notices of recent verified purchases (product name and general city or country only — never names, emails, addresses, or order numbers). You can opt out at checkout using the privacy checkbox so your order is never included.',
+  },
+  {
+    title: '7. Your Rights & Privacy Enquiries',
     body: `You may request access to, correction of, or deletion of your personal data at any time by emailing ${SITE_CONFIG.supportEmail}.`,
   },
 ];

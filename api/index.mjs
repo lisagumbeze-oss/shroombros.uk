@@ -812,6 +812,7 @@ var orders = pgTable(
     trackingNumber: text("tracking_number").notNull().default(""),
     customerNotes: text("customer_notes").notNull().default(""),
     adminNotes: text("admin_notes").notNull().default(""),
+    excludeFromSocialProof: boolean("exclude_from_social_proof").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
   },
@@ -7323,7 +7324,8 @@ async function createOrder(input) {
     items: input.items,
     trackingNumber: "",
     customerNotes: input.customerNotes,
-    adminNotes: ""
+    adminNotes: "",
+    excludeFromSocialProof: Boolean(input.excludeFromSocialProof)
   }).returning();
   return toDto(created);
 }
@@ -7462,8 +7464,269 @@ async function findOrderForTracking(orderReference, email) {
   return row ? toDto(row) : null;
 }
 
+// src/server/repositories/socialProofRepository.ts
+import { and as and7, desc as desc6, eq as eq8, gte as gte3, inArray as inArray4, lte as lte3 } from "drizzle-orm";
+var CONFIG = {
+  displaySeconds: 4,
+  startDelaySeconds: 9,
+  intervalSeconds: 30,
+  maxPerSession: 4,
+  dataWindowDays: 14,
+  minimumDelayMinutes: 15,
+  minOrdersToEnablePurchases: 5,
+  kThreshold: 3,
+  cacheTtlMs: 2 * 60 * 1e3
+};
+var cachedFeed = null;
+function formatRelativeBucket(date, nowMs) {
+  const diffMin = Math.max(15, Math.floor((nowMs - date.getTime()) / 6e4));
+  if (diffMin < 60) {
+    const rounded = Math.floor(diffMin / 5) * 5;
+    return `${Math.max(15, rounded)} minutes ago`;
+  }
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours === 1) return "1 hour ago";
+  if (diffHours < 24) return `${diffHours} hours ago`;
+  const diffDays = Math.floor(diffHours / 24);
+  if (diffDays === 1) return "1 day ago";
+  return `${diffDays} days ago`;
+}
+async function getSocialProofFeed() {
+  if (process.env.SOCIAL_PROOF_ENABLED === "false") {
+    return {
+      enabled: false,
+      mode: "disabled",
+      qualifyingOrderCount: 0,
+      items: [],
+      config: {
+        displaySeconds: CONFIG.displaySeconds,
+        startDelaySeconds: CONFIG.startDelaySeconds,
+        intervalSeconds: CONFIG.intervalSeconds,
+        maxPerSession: CONFIG.maxPerSession
+      }
+    };
+  }
+  const nowMs = Date.now();
+  if (cachedFeed && cachedFeed.expiresAt > nowMs) {
+    return cachedFeed.payload;
+  }
+  const db = getDb();
+  if (!db || !isDatabaseConfigured()) {
+    return {
+      enabled: false,
+      mode: "disabled",
+      qualifyingOrderCount: 0,
+      items: [],
+      config: {
+        displaySeconds: CONFIG.displaySeconds,
+        startDelaySeconds: CONFIG.startDelaySeconds,
+        intervalSeconds: CONFIG.intervalSeconds,
+        maxPerSession: CONFIG.maxPerSession
+      }
+    };
+  }
+  const windowStart = new Date(nowMs - CONFIG.dataWindowDays * 24 * 60 * 60 * 1e3);
+  const minDelayCutoff = new Date(nowMs - CONFIG.minimumDelayMinutes * 60 * 1e3);
+  const qualifyingOrders = await db.select({
+    country: orders.country,
+    city: orders.city,
+    shippingMethod: orders.shippingMethod,
+    items: orders.items,
+    createdAt: orders.createdAt
+  }).from(orders).where(
+    and7(
+      inArray4(orders.status, ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"]),
+      eq8(orders.excludeFromSocialProof, false),
+      gte3(orders.createdAt, windowStart),
+      lte3(orders.createdAt, minDelayCutoff)
+    )
+  ).orderBy(desc6(orders.createdAt)).limit(50).catch(() => []);
+  const [publishedProducts, primaryImages] = await Promise.all([
+    db.select({
+      id: products.id,
+      slug: products.slug,
+      sku: products.sku,
+      name: products.name,
+      salePriceGbp: products.salePriceGbp,
+      createdAt: products.createdAt
+    }).from(products).where(and7(eq8(products.workflowState, "PUBLISHED"), eq8(products.archived, false))).orderBy(desc6(products.createdAt)).limit(250),
+    db.select({
+      productId: productImages.productId,
+      url: productImages.url,
+      isPrimary: productImages.isPrimary
+    }).from(productImages)
+  ]);
+  const imageByProductId = /* @__PURE__ */ new Map();
+  for (const img of primaryImages) {
+    if (!imageByProductId.has(img.productId) || img.isPrimary) {
+      imageByProductId.set(img.productId, img.url);
+    }
+  }
+  const productByName = new Map(
+    publishedProducts.map((p) => [p.name.trim().toLowerCase(), p])
+  );
+  const productBySku = new Map(
+    publishedProducts.map((p) => [p.sku.trim().toUpperCase(), p])
+  );
+  if (qualifyingOrders.length >= CONFIG.minOrdersToEnablePurchases) {
+    const cityCounts = /* @__PURE__ */ new Map();
+    const countryCounts = /* @__PURE__ */ new Map();
+    for (const o of qualifyingOrders) {
+      const cKey = `${o.country.trim().toLowerCase()}|${o.city.trim().toLowerCase()}`;
+      cityCounts.set(cKey, (cityCounts.get(cKey) ?? 0) + 1);
+      const ctrKey = o.country.trim().toLowerCase();
+      countryCounts.set(ctrKey, (countryCounts.get(ctrKey) ?? 0) + 1);
+    }
+    const notices = [];
+    const seenSlugs = /* @__PURE__ */ new Set();
+    for (let idx = 0; idx < qualifyingOrders.length; idx++) {
+      const order = qualifyingOrders[idx];
+      const lineItems = Array.isArray(order.items) ? order.items : [];
+      const firstLine = lineItems[0];
+      if (!firstLine) continue;
+      const matchedProduct = productBySku.get(String(firstLine.sku || "").split("-V")[0].toUpperCase()) ?? productByName.get(String(firstLine.name || "").trim().toLowerCase());
+      if (!matchedProduct || seenSlugs.has(matchedProduct.slug)) continue;
+      seenSlugs.add(matchedProduct.slug);
+      const cleanCountry = order.country.trim() || "United Kingdom";
+      const cleanCity = order.city.trim();
+      const cityKey = `${cleanCountry.toLowerCase()}|${cleanCity.toLowerCase()}`;
+      const countryKey = cleanCountry.toLowerCase();
+      let locationLabel = "the United Kingdom";
+      if (order.shippingMethod === "uk" || cleanCountry.toLowerCase() === "united kingdom") {
+        locationLabel = (cityCounts.get(cityKey) ?? 0) >= CONFIG.kThreshold && cleanCity.length > 1 ? cleanCity : "the United Kingdom";
+      } else if ((countryCounts.get(countryKey) ?? 0) >= CONFIG.kThreshold) {
+        locationLabel = cleanCountry;
+      } else {
+        locationLabel = order.shippingMethod === "europe" ? "Europe" : "International";
+      }
+      const timeBucket = formatRelativeBucket(order.createdAt, nowMs);
+      notices.push({
+        id: `purchase-${matchedProduct.id}-${idx}`,
+        type: "purchase",
+        productId: matchedProduct.id,
+        productSlug: matchedProduct.slug,
+        productName: matchedProduct.name,
+        productImage: imageByProductId.get(matchedProduct.id) ?? "/logo.png",
+        productUrl: `/shop/${matchedProduct.slug}`,
+        productKind: matchedProduct.salePriceGbp ? "promo" : "retail",
+        locationLabel,
+        timeBucket,
+        headline: `Someone in ${locationLabel} bought ${matchedProduct.name}`,
+        subline: `${timeBucket} \xB7 Verified purchase`
+      });
+      if (notices.length >= 20) break;
+    }
+    if (notices.length > 0) {
+      const payload2 = {
+        enabled: true,
+        mode: "purchases",
+        qualifyingOrderCount: qualifyingOrders.length,
+        items: notices,
+        config: {
+          displaySeconds: CONFIG.displaySeconds,
+          startDelaySeconds: CONFIG.startDelaySeconds,
+          intervalSeconds: CONFIG.intervalSeconds,
+          maxPerSession: CONFIG.maxPerSession
+        }
+      };
+      cachedFeed = { expiresAt: nowMs + CONFIG.cacheTtlMs, payload: payload2 };
+      return payload2;
+    }
+  }
+  const fallbacks = [];
+  fallbacks.push({
+    id: "fallback-crypto-5-off",
+    type: "crypto_promo",
+    productId: null,
+    productSlug: null,
+    productName: "Pay with Crypto & Save 5%",
+    productImage: "/logo.png",
+    productUrl: "/how-to-pay-with-crypto",
+    productKind: "promo",
+    locationLabel: null,
+    timeBucket: null,
+    headline: "Save 5% automatically on Crypto orders",
+    subline: "BTC \xB7 ETH \xB7 LTC \xB7 Monero \xB7 View payment guide"
+  });
+  fallbacks.push({
+    id: "fallback-free-uk-shipping",
+    type: "delivery_info",
+    productId: null,
+    productSlug: null,
+    productName: "Free Tracked UK Shipping Over \xA3500",
+    productImage: "/logo.png",
+    productUrl: "/shipping-policy",
+    productKind: "retail",
+    locationLabel: null,
+    timeBucket: null,
+    headline: "Free tracked UK delivery on orders over \xA3500",
+    subline: "Same-day dispatch before 11am \xB7 Discreet packaging"
+  });
+  const lowStockRows = await db.select({
+    productId: inventory.productId,
+    quantity: inventory.quantity,
+    lowStockThreshold: inventory.lowStockThreshold
+  }).from(inventory).where(and7(eq8(inventory.trackInventory, true))).limit(50).catch(() => []);
+  const publishedById = new Map(publishedProducts.map((p) => [p.id, p]));
+  const addedSlugs = /* @__PURE__ */ new Set();
+  for (const row of lowStockRows) {
+    if (row.quantity <= 0 || row.quantity > row.lowStockThreshold) continue;
+    const prod = publishedById.get(row.productId);
+    if (!prod || addedSlugs.has(prod.slug)) continue;
+    addedSlugs.add(prod.slug);
+    fallbacks.push({
+      id: `fallback-low-stock-${prod.id}`,
+      type: "low_stock",
+      productId: prod.id,
+      productSlug: prod.slug,
+      productName: prod.name,
+      productImage: imageByProductId.get(prod.id) ?? "/logo.png",
+      productUrl: `/shop/${prod.slug}`,
+      productKind: "retail",
+      locationLabel: null,
+      timeBucket: null,
+      headline: `Low stock: ${prod.name}`,
+      subline: `Only ${row.quantity} left in UK stock \xB7 View product`
+    });
+    if (fallbacks.length >= 6) break;
+  }
+  for (const prod of publishedProducts.slice(0, 6)) {
+    if (addedSlugs.has(prod.slug)) continue;
+    addedSlugs.add(prod.slug);
+    fallbacks.push({
+      id: `fallback-arrival-${prod.id}`,
+      type: "new_arrival",
+      productId: prod.id,
+      productSlug: prod.slug,
+      productName: prod.name,
+      productImage: imageByProductId.get(prod.id) ?? "/logo.png",
+      productUrl: `/shop/${prod.slug}`,
+      productKind: prod.salePriceGbp ? "promo" : "retail",
+      locationLabel: null,
+      timeBucket: null,
+      headline: `Featured in UK Shop: ${prod.name}`,
+      subline: "In stock \xB7 Discreet UK, EU & Worldwide shipping"
+    });
+    if (fallbacks.length >= 8) break;
+  }
+  const payload = {
+    enabled: true,
+    mode: "truthful_fallback",
+    qualifyingOrderCount: qualifyingOrders.length,
+    items: fallbacks,
+    config: {
+      displaySeconds: CONFIG.displaySeconds,
+      startDelaySeconds: CONFIG.startDelaySeconds,
+      intervalSeconds: CONFIG.intervalSeconds,
+      maxPerSession: CONFIG.maxPerSession
+    }
+  };
+  cachedFeed = { expiresAt: nowMs + CONFIG.cacheTtlMs, payload };
+  return payload;
+}
+
 // src/server/repositories/governanceRepository.ts
-import { and as and7, desc as desc6, eq as eq8, ilike as ilike5, inArray as inArray4, or as or5 } from "drizzle-orm";
+import { and as and8, desc as desc7, eq as eq9, ilike as ilike5, inArray as inArray5, or as or5 } from "drizzle-orm";
 function assertDbConfigured2() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -7473,7 +7736,7 @@ function assertDbConfigured2() {
 }
 async function listStagingQueueFromDb() {
   const db = assertDbConfigured2();
-  const rows = await db.select().from(stagingImports).orderBy(desc6(stagingImports.importedAt)).limit(100);
+  const rows = await db.select().from(stagingImports).orderBy(desc7(stagingImports.importedAt)).limit(100);
   return rows.map((row) => ({
     stagingId: row.stagingCode,
     importBatchId: row.importBatchId,
@@ -7501,7 +7764,7 @@ async function listComplianceLedgerFromDb() {
     product: products,
     categoryName: productCategories.name,
     review: governanceReviews
-  }).from(products).innerJoin(productCategories, eq8(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).orderBy(desc6(products.updatedAt)).limit(100);
+  }).from(products).innerJoin(productCategories, eq9(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).orderBy(desc7(products.updatedAt)).limit(100);
   return rows.map(({ product, categoryName, review }) => ({
     productName: product.name,
     sku: product.sku,
@@ -7560,8 +7823,8 @@ async function stageImportRecordInDb(payload, actorUid) {
 }
 async function getAuditLogFromDb(productId) {
   const db = assertDbConfigured2();
-  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc6(governanceAuditLog.createdAt)).limit(100);
-  const rows = productId ? await db.select().from(governanceAuditLog).where(eq8(governanceAuditLog.productId, productId)).orderBy(desc6(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
+  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc7(governanceAuditLog.createdAt)).limit(100);
+  const rows = productId ? await db.select().from(governanceAuditLog).where(eq9(governanceAuditLog.productId, productId)).orderBy(desc7(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
   return rows.map((row) => ({
     eventId: row.id,
     actorUid: row.actorUserId ?? "system",
@@ -7581,7 +7844,7 @@ async function transitionProductWorkflowInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq8(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).where(eq8(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq9(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).where(eq9(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return {
@@ -7670,7 +7933,7 @@ async function transitionProductWorkflowInDb(params) {
       workflowState: params.targetState,
       seoNoIndex: params.targetState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq8(products.id, row.product.id));
+    }).where(eq9(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: params.targetState,
@@ -7679,7 +7942,7 @@ async function transitionProductWorkflowInDb(params) {
         reviewNotes: outcome.auditEvent.reason,
         reviewedAt: isApprovedDecision || params.targetState === "REJECTED" ? now : row.review.reviewedAt,
         updatedAt: now
-      }).where(eq8(governanceReviews.id, row.review.id));
+      }).where(eq9(governanceReviews.id, row.review.id));
     } else {
       await tx.insert(governanceReviews).values({
         productId: row.product.id,
@@ -7750,7 +8013,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq8(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).where(eq8(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq9(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).where(eq9(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return { ok: false, statusCode: 404, error: "Product record not found." };
@@ -7817,7 +8080,7 @@ async function editMaterialComplianceFieldsInDb(params) {
     });
     let nextCategoryId = row.product.categoryId;
     if (params.updates.category && params.updates.category !== row.categoryName) {
-      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq8(productCategories.name, params.updates.category)).limit(1);
+      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq9(productCategories.name, params.updates.category)).limit(1);
       if (!catRows[0]) {
         return { ok: false, statusCode: 400, error: "Invalid product category." };
       }
@@ -7834,7 +8097,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       workflowState: nextState,
       seoNoIndex: nextState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq8(products.id, row.product.id));
+    }).where(eq9(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: nextState,
@@ -7842,7 +8105,7 @@ async function editMaterialComplianceFieldsInDb(params) {
         lastMaterialEditAt: now,
         reviewNotes: updatedRecord.complianceReview.reviewNotes ?? row.review.reviewNotes,
         updatedAt: now
-      }).where(eq8(governanceReviews.id, row.review.id));
+      }).where(eq9(governanceReviews.id, row.review.id));
     }
     let persistedAudit = null;
     if (auditEvent) {
@@ -7916,16 +8179,16 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     };
   }
   return db.transaction(async (tx) => {
-    const conditions = [eq8(products.archived, false)];
+    const conditions = [eq9(products.archived, false)];
     if (params.productIds && params.productIds.length > 0) {
-      conditions.push(inArray4(products.id, params.productIds));
+      conditions.push(inArray5(products.id, params.productIds));
     } else if (params.selectAllMatching) {
       const { q, status, categoryId } = params.selectAllMatching;
       if (categoryId && categoryId !== "ALL") {
-        conditions.push(eq8(products.categoryId, categoryId));
+        conditions.push(eq9(products.categoryId, categoryId));
       }
       if (status && status !== "ALL") {
-        conditions.push(eq8(products.workflowState, status));
+        conditions.push(eq9(products.workflowState, status));
       }
       if (q && q.trim().length > 0) {
         const pattern = `%${q.trim()}%`;
@@ -7945,7 +8208,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     const candidates = await tx.select({
       product: products,
       review: governanceReviews
-    }).from(products).leftJoin(governanceReviews, eq8(governanceReviews.productId, products.id)).where(and7(...conditions));
+    }).from(products).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).where(and8(...conditions));
     if (candidates.length === 0) {
       return {
         ok: true,
@@ -7999,7 +8262,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
       workflowState: params.targetState,
       seoNoIndex: params.targetState !== "PUBLISHED",
       updatedAt: now
-    }).where(inArray4(products.id, eligibleIds));
+    }).where(inArray5(products.id, eligibleIds));
     const existingReviewProductIds = eligible.filter((r) => Boolean(r.review)).map((r) => r.product.id);
     const missingReviewRows = eligible.filter((r) => !r.review);
     if (existingReviewProductIds.length > 0) {
@@ -8017,7 +8280,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
         } : {},
         reviewNotes: cleanReason,
         updatedAt: now
-      }).where(inArray4(governanceReviews.productId, existingReviewProductIds));
+      }).where(inArray5(governanceReviews.productId, existingReviewProductIds));
     }
     if (missingReviewRows.length > 0) {
       await tx.insert(governanceReviews).values(
@@ -8892,7 +9155,7 @@ async function discoverLiveUkEuProducts(options) {
 
 // src/server/repositories/acquisitionRepository.ts
 import crypto6 from "crypto";
-import { and as and8, asc as asc4, desc as desc7, eq as eq9, ilike as ilike6, inArray as inArray5, or as or6, sql as sql7 } from "drizzle-orm";
+import { and as and9, asc as asc4, desc as desc8, eq as eq10, ilike as ilike6, inArray as inArray6, or as or6, sql as sql7 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
 function evaluateProductCompleteness(input) {
@@ -9509,20 +9772,20 @@ async function getAcquisitionOverview() {
       totalVariants: sql7`count(*)::int`
     }).from(stagedCatalogueVariants),
     db.select().from(productCategories),
-    db.select({ count: sql7`count(*)::int` }).from(stagedDuplicateCandidates).where(eq9(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
+    db.select({ count: sql7`count(*)::int` }).from(stagedDuplicateCandidates).where(eq10(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and8(
-        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray5(stagedCatalogueProducts.complianceStatus, [
+      and9(
+        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
+        inArray6(stagedCatalogueProducts.complianceStatus, [
           "PENDING_REVIEW",
           "NEEDS_LEGAL_EVIDENCE"
         ])
       )
     ),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and8(
-        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray5(stagedCatalogueProducts.rightsReviewStatus, [
+      and9(
+        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
+        inArray6(stagedCatalogueProducts.rightsReviewStatus, [
           "REQUIRES_VERIFICATION",
           "MISSING_EVIDENCE",
           "RESTRICTED"
@@ -9530,20 +9793,20 @@ async function getAcquisitionOverview() {
       )
     ),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and8(
-        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray5(stagedCatalogueProducts.pricingReviewStatus, [
+      and9(
+        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
+        inArray6(stagedCatalogueProducts.pricingReviewStatus, [
           "MISSING_PRICE",
           "PENDING_REVIEW"
         ])
       )
     ),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and8(
-        eq9(stagedCatalogueProducts.isRestrictedExcluded, false),
-        eq9(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
-        eq9(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
-        eq9(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
+      and9(
+        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
+        eq10(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
+        eq10(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
+        eq10(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
       )
     )
   ]);
@@ -9761,7 +10024,7 @@ async function runAcquisitionImportBatch(params) {
         if (supplierCache.has(supSlug)) {
           supplierId = supplierCache.get(supSlug);
         } else {
-          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq9(catalogueSuppliers.slug, supSlug)).limit(1);
+          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq10(catalogueSuppliers.slug, supSlug)).limit(1);
           if (existingSup) {
             supplierId = existingSup.id;
           } else {
@@ -9861,9 +10124,9 @@ async function runAcquisitionImportBatch(params) {
           rawSourceMetadata: norm.rawSourceMetadata,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq9(stagedCatalogueProducts.id, existing.id));
-        await tx.delete(stagedCatalogueVariants).where(eq9(stagedCatalogueVariants.stagedProductId, existing.id));
-        await tx.delete(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, existing.id));
+        }).where(eq10(stagedCatalogueProducts.id, existing.id));
+        await tx.delete(stagedCatalogueVariants).where(eq10(stagedCatalogueVariants.stagedProductId, existing.id));
+        await tx.delete(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, existing.id));
         stagedProductId = existing.id;
       } else {
         recordsCreated++;
@@ -9981,13 +10244,13 @@ async function runAcquisitionImportBatch(params) {
           if (!peer.id || peer.id === stagedProductId) continue;
           const [existingPair] = await tx.select().from(stagedDuplicateCandidates).where(
             or6(
-              and8(
-                eq9(stagedDuplicateCandidates.primaryStagedId, peer.id),
-                eq9(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
+              and9(
+                eq10(stagedDuplicateCandidates.primaryStagedId, peer.id),
+                eq10(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
               ),
-              and8(
-                eq9(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
-                eq9(stagedDuplicateCandidates.candidateStagedId, peer.id)
+              and9(
+                eq10(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
+                eq10(stagedDuplicateCandidates.candidateStagedId, peer.id)
               )
             )
           ).limit(1);
@@ -10060,7 +10323,7 @@ async function runAcquisitionImportBatch(params) {
       reviewStatus: publishedProductIds.length > 0 ? "CLEARED_MERCH_PUBLISHED" : "PENDING_REVIEW",
       importMetrics: finalMetrics,
       completedAt: /* @__PURE__ */ new Date()
-    }).where(eq9(catalogueImportBatches.id, batchRow.id));
+    }).where(eq10(catalogueImportBatches.id, batchRow.id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_BATCH",
       entityLabel: `${batchCode} (${params.sourceName})`,
@@ -10112,10 +10375,10 @@ async function listStagedCatalogueProducts(params) {
   const offset = (params.page - 1) * params.limit;
   const conditions = [];
   if (params.completeness && params.completeness !== "ALL") {
-    conditions.push(eq9(stagedCatalogueProducts.completenessStatus, params.completeness));
+    conditions.push(eq10(stagedCatalogueProducts.completenessStatus, params.completeness));
   }
   if (params.complianceStatus && params.complianceStatus !== "ALL") {
-    conditions.push(eq9(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
+    conditions.push(eq10(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
   }
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
@@ -10127,16 +10390,16 @@ async function listStagedCatalogueProducts(params) {
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and8(...conditions) : void 0;
+  const whereClause = conditions.length > 0 ? and9(...conditions) : void 0;
   const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
-  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc7(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
+  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc8(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
   if (rows.length === 0) {
     return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
   }
   const ids = rows.map((r) => r.id);
   const [variants, images] = await Promise.all([
-    db.select().from(stagedCatalogueVariants).where(inArray5(stagedCatalogueVariants.stagedProductId, ids)).orderBy(asc4(stagedCatalogueVariants.sortOrder)),
-    db.select().from(stagedCatalogueImages).where(inArray5(stagedCatalogueImages.stagedProductId, ids)).orderBy(asc4(stagedCatalogueImages.displayOrder))
+    db.select().from(stagedCatalogueVariants).where(inArray6(stagedCatalogueVariants.stagedProductId, ids)).orderBy(asc4(stagedCatalogueVariants.sortOrder)),
+    db.select().from(stagedCatalogueImages).where(inArray6(stagedCatalogueImages.stagedProductId, ids)).orderBy(asc4(stagedCatalogueImages.displayOrder))
   ]);
   const variantsMap = /* @__PURE__ */ new Map();
   for (const v of variants) {
@@ -10181,7 +10444,7 @@ async function listStagedCatalogueProducts(params) {
 async function updateStagedCatalogueProduct(id, updates, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq9(stagedCatalogueProducts.id, id)).limit(1);
+    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq10(stagedCatalogueProducts.id, id)).limit(1);
     if (!row) {
       return { ok: false, statusCode: 404, error: "Staged product record not found." };
     }
@@ -10193,22 +10456,22 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       };
     }
     const now = /* @__PURE__ */ new Date();
-    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, id));
-    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq9(stagedCatalogueVariants.stagedProductId, id));
+    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, id));
+    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq10(stagedCatalogueVariants.stagedProductId, id));
     if (updates.imageRightsUpdates && updates.imageRightsUpdates.length > 0) {
       for (const imgUpd of updates.imageRightsUpdates) {
         await tx.update(stagedCatalogueImages).set({
           usageRightsStatus: imgUpd.usageRightsStatus,
           rightsEvidence: imgUpd.rightsEvidence
         }).where(
-          and8(
-            eq9(stagedCatalogueImages.id, imgUpd.imageId),
-            eq9(stagedCatalogueImages.stagedProductId, id)
+          and9(
+            eq10(stagedCatalogueImages.id, imgUpd.imageId),
+            eq10(stagedCatalogueImages.stagedProductId, id)
           )
         );
       }
     }
-    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, id));
+    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, id));
     const nextStorefrontDesc = updates.storefrontDescription ?? row.storefrontDescription;
     const nextShortDesc = updates.shortDescription ?? row.shortDescription;
     const nextFullDesc = nextStorefrontDesc || row.fullDescription;
@@ -10309,7 +10572,7 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       publicationBlocked: true,
       changeHistory: nextHistory,
       updatedAt: now
-    }).where(eq9(stagedCatalogueProducts.id, id));
+    }).where(eq10(stagedCatalogueProducts.id, id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_STAGED_PRODUCT",
       entityLabel: `${row.productName} (${row.proposedSku})`,
@@ -10347,17 +10610,17 @@ async function listStagedVariantsReview(params) {
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and8(...conditions) : void 0;
+  const whereClause = conditions.length > 0 ? and9(...conditions) : void 0;
   const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq9(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq10(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause);
   const rows = await db.select({
     variant: stagedCatalogueVariants,
     parent: stagedCatalogueProducts
   }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq9(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq10(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause).orderBy(asc4(stagedCatalogueProducts.productName), asc4(stagedCatalogueVariants.sortOrder)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
@@ -10395,13 +10658,13 @@ async function listStagedVariantsReview(params) {
 async function listDuplicateCandidates(statusFilter = "ALL") {
   const db = assertDbConfigured3();
   const rows = await db.select().from(stagedDuplicateCandidates).where(
-    statusFilter !== "ALL" ? eq9(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
-  ).orderBy(desc7(stagedDuplicateCandidates.confidenceScore), desc7(stagedDuplicateCandidates.createdAt));
+    statusFilter !== "ALL" ? eq10(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
+  ).orderBy(desc8(stagedDuplicateCandidates.confidenceScore), desc8(stagedDuplicateCandidates.createdAt));
   if (rows.length === 0) return { items: [] };
   const productIds = Array.from(
     new Set(rows.flatMap((r) => [r.primaryStagedId, r.candidateStagedId]))
   );
-  const productsRows = await db.select().from(stagedCatalogueProducts).where(inArray5(stagedCatalogueProducts.id, productIds));
+  const productsRows = await db.select().from(stagedCatalogueProducts).where(inArray6(stagedCatalogueProducts.id, productIds));
   const productMap = new Map(productsRows.map((p) => [p.id, p]));
   return {
     items: rows.map((r) => {
@@ -10444,7 +10707,7 @@ async function listDuplicateCandidates(statusFilter = "ALL") {
 async function resolveDuplicateCandidate(id, decision, notes, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq9(stagedDuplicateCandidates.id, id)).limit(1);
+    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq10(stagedDuplicateCandidates.id, id)).limit(1);
     if (!dup) {
       return { ok: false, statusCode: 404, error: "Duplicate candidate record not found." };
     }
@@ -10456,9 +10719,9 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
       resolutionNotes: notes,
       resolvedAt: now,
       updatedAt: now
-    }).where(eq9(stagedDuplicateCandidates.id, id));
+    }).where(eq10(stagedDuplicateCandidates.id, id));
     if (decision === "MERGED") {
-      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq9(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
+      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq10(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
       if (candidate) {
         const nextHistory = [
           ...candidate.changeHistory ?? [],
@@ -10475,7 +10738,7 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
           additionalNotes: `Merged into primary staged record (${dup.primaryStagedId}): ${notes}`,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq9(stagedCatalogueProducts.id, candidate.id));
+        }).where(eq10(stagedCatalogueProducts.id, candidate.id));
       }
     }
     await tx.insert(governanceAuditLog).values({
@@ -10548,7 +10811,7 @@ async function listImportBatches(params) {
   const db = assertDbConfigured3();
   const offset = (params.page - 1) * params.limit;
   const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(catalogueImportBatches);
-  const rows = await db.select().from(catalogueImportBatches).orderBy(desc7(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
+  const rows = await db.select().from(catalogueImportBatches).orderBy(desc8(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
     page: params.page,
@@ -10561,7 +10824,7 @@ async function listImportBatches(params) {
   };
 }
 async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImmediately) {
-  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq9(stagedCatalogueProducts.id, stagedId)).limit(1);
+  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq10(stagedCatalogueProducts.id, stagedId)).limit(1);
   if (!staged) {
     return { ok: false, statusCode: 404, error: "Staged product record not found." };
   }
@@ -10590,11 +10853,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     return { ok: true, statusCode: 200, productId: staged.promotedProductId };
   }
   const openDuplicates = await tx.select({ id: stagedDuplicateCandidates.id }).from(stagedDuplicateCandidates).where(
-    and8(
-      eq9(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
+    and9(
+      eq10(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
       or6(
-        eq9(stagedDuplicateCandidates.primaryStagedId, staged.id),
-        eq9(stagedDuplicateCandidates.candidateStagedId, staged.id)
+        eq10(stagedDuplicateCandidates.primaryStagedId, staged.id),
+        eq10(stagedDuplicateCandidates.candidateStagedId, staged.id)
       )
     )
   ).limit(1);
@@ -10606,7 +10869,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     };
   }
   const catSlug = slugifyValue(staged.primaryCategory);
-  let [cat] = await tx.select().from(productCategories).where(eq9(productCategories.slug, catSlug)).limit(1);
+  let [cat] = await tx.select().from(productCategories).where(eq10(productCategories.slug, catSlug)).limit(1);
   if (!cat) {
     const [createdCat] = await tx.insert(productCategories).values({
       slug: catSlug,
@@ -10618,11 +10881,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   }
   let targetSlug = staged.proposedSlug;
   let targetSku = staged.proposedSku;
-  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq9(products.slug, targetSlug)).limit(1);
+  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq10(products.slug, targetSlug)).limit(1);
   if (slugCollision) {
     targetSlug = `${targetSlug.slice(0, 95)}-${crypto6.randomBytes(2).toString("hex")}`;
   }
-  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq9(products.sku, targetSku)).limit(1);
+  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq10(products.sku, targetSku)).limit(1);
   if (skuCollision) {
     targetSku = `${targetSku.slice(0, 28)}-${crypto6.randomBytes(2).toString("hex").toUpperCase()}`;
   }
@@ -10664,12 +10927,12 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     featured: false,
     publicComplianceNotice: publishImmediately ? "Verified non-ingestible UK retail merchandise." : "Pending mandatory human UK retail compliance approval."
   }).returning();
-  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq9(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
+  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq10(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
   if (stagedVars.length > 0) {
     for (const v of stagedVars) {
       const optionEntries = Object.entries(v.optionValues);
       let varSku = v.sku;
-      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq9(productVariants.sku, varSku)).limit(1);
+      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq10(productVariants.sku, varSku)).limit(1);
       if (varSkuCollision) {
         varSku = `${varSku.slice(0, 28)}-${crypto6.randomBytes(2).toString("hex").toUpperCase()}`;
       }
@@ -10698,7 +10961,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
       });
     }
   }
-  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq9(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
+  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
   if (stagedImgs.length > 0) {
     const validImgs = stagedImgs.filter((img) => Boolean(img.imageUrl));
     if (validImgs.length > 0) {
@@ -10729,7 +10992,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   await tx.update(stagedCatalogueProducts).set({
     promotedProductId: createdProduct.id,
     updatedAt: now
-  }).where(eq9(stagedCatalogueProducts.id, staged.id));
+  }).where(eq10(stagedCatalogueProducts.id, staged.id));
   await tx.insert(governanceAuditLog).values({
     entityType: "PRODUCT",
     entityLabel: `${createdProduct.name} (${createdProduct.sku})`,
@@ -12474,7 +12737,8 @@ function createApp(options) {
         shippingGbp,
         totalGbp,
         items: orderItems,
-        customerNotes: cryptoDiscountGbp > 0 ? [notes, `5% Crypto Discount applied (-\xA3${cryptoDiscountGbp.toFixed(2)})`].filter(Boolean).join(" | ") : notes
+        customerNotes: cryptoDiscountGbp > 0 ? [notes, `5% Crypto Discount applied (-\xA3${cryptoDiscountGbp.toFixed(2)})`].filter(Boolean).join(" | ") : notes,
+        excludeFromSocialProof: Boolean(body.excludeFromSocialProof)
       });
       const emailDispatch = await sendOrderEmails({
         orderReference: savedOrder.orderReference,
@@ -12679,6 +12943,15 @@ function createApp(options) {
         emailDispatch: result.emailDispatch,
         message: result.message
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+  app.get("/api/social-proof", publicFormRateLimiter, async (_req, res, next) => {
+    try {
+      const feed = await getSocialProofFeed();
+      res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120");
+      res.status(200).json(feed);
     } catch (err) {
       next(err);
     }

@@ -104,6 +104,7 @@ export async function createOrder(input: {
   totalGbp: number;
   items: OrderLineItem[];
   customerNotes: string;
+  excludeFromSocialProof?: boolean;
 }): Promise<OrderRecordDto> {
   const db = assertDb();
   const suffix = crypto.randomBytes(3).toString('hex').toUpperCase();
@@ -130,6 +131,7 @@ export async function createOrder(input: {
       trackingNumber: '',
       customerNotes: input.customerNotes,
       adminNotes: '',
+      excludeFromSocialProof: Boolean(input.excludeFromSocialProof),
     })
     .returning();
 

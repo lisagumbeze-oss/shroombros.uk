@@ -997,6 +997,7 @@ export const orders = pgTable(
     trackingNumber: text('tracking_number').notNull().default(''),
     customerNotes: text('customer_notes').notNull().default(''),
     adminNotes: text('admin_notes').notNull().default(''),
+    excludeFromSocialProof: boolean('exclude_from_social_proof').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
       .notNull()
       .defaultNow(),

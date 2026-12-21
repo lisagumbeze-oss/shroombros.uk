@@ -152,6 +152,7 @@ export function CheckoutPage() {
   const [city, setCity] = useState('');
   const [postcode, setPostcode] = useState('');
   const [notes, setNotes] = useState('');
+  const [excludeFromSocialProof, setExcludeFromSocialProof] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -199,6 +200,7 @@ export function CheckoutPage() {
           city: city.trim(),
           postcode: postcode.trim(),
           notes: notes.trim(),
+          excludeFromSocialProof,
           shippingMethod,
           paymentMethod,
           items: items.map((item) => ({
@@ -596,6 +598,19 @@ export function CheckoutPage() {
               {error}
             </div>
           )}
+
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-3.5 text-xs text-charcoal-muted">
+            <input
+              type="checkbox"
+              checked={excludeFromSocialProof}
+              onChange={(e) => setExcludeFromSocialProof(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-forest"
+            />
+            <span>
+              Do not include my purchase in anonymized recent-order notices (only product name and
+              general city/country are ever shown; no personal details).
+            </span>
+          </label>
 
           <button
             type="submit"

@@ -69,6 +69,7 @@ import {
   VALID_ORDER_STATUSES,
   type OrderStatus,
 } from './repositories/ordersRepository.ts';
+import { getSocialProofFeed } from './repositories/socialProofRepository.ts';
 import {
   bulkTransitionProductWorkflowsInDb,
   editMaterialComplianceFieldsInDb,
@@ -2071,6 +2072,7 @@ export function createApp(options?: CreateAppOptions): Express {
               .filter(Boolean)
               .join(' | ')
             : notes,
+        excludeFromSocialProof: Boolean(body.excludeFromSocialProof),
       });
 
       // Dispatch branded Admin Copy (support@shroombros.uk) and Customer Copy (customer email)
@@ -2291,6 +2293,17 @@ export function createApp(options?: CreateAppOptions): Express {
         emailDispatch: result.emailDispatch,
         message: result.message,
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Public sanitized recent-purchase / truthful store notices (zero PII)
+  app.get('/api/social-proof', publicFormRateLimiter, async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const feed = await getSocialProofFeed();
+      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120');
+      res.status(200).json(feed);
     } catch (err) {
       next(err);
     }

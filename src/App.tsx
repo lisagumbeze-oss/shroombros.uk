@@ -7,6 +7,7 @@ import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
+import { SocialProofToast } from './components/ui/SocialProofToast';
 import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
@@ -195,6 +196,7 @@ function AppShell() {
       <AccountPlaceholderModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} />
 
       <MobileBottomNav onOpenSearch={() => setSearchOpen(true)} />
+      <SocialProofToast />
 
       <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2.5 md:bottom-5 md:left-5">
         <a
