@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "NODE_ENV=production node dist/server.mjs",
-    "build": "vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.mjs",
+    "build": "npm run links:build && vite build && esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.mjs",
     "build:api": "esbuild src/server/vercelEntry.ts --bundle --platform=node --target=node20 --format=esm --packages=external --outfile=api/index.mjs",
-    "build:vercel": "vite build && npm run build:api",
+    "build:vercel": "npm run links:build && vite build && npm run build:api",
+    "links:build": "tsx scripts/links-build.ts",
+    "links:check": "tsx scripts/links-check.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "typecheck": "tsc --noEmit",

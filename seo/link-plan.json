@@ -1,0 +1,4114 @@
+{
+  "hash": "41dc65c297fdaffe",
+  "mode": "provided",
+  "generatedAt": "2026-12-21T10:45:00Z",
+  "excludedPaths": [
+    "/checkout",
+    "/admin",
+    "/admin/*"
+  ],
+  "pages": {
+    "/": {
+      "path": "/",
+      "template": "home",
+      "topics": [
+        "home",
+        "mycology",
+        "research",
+        "shipping"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "magic mushroom gummies",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdosing mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/dmt-vape",
+          "anchor": "dmt vape buy",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "magic mushroom deals",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "dried penis envy",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue meanie shrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "shrooms with alcohol",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue mushroom psychedelic",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/about",
+          "anchor": "about shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "royal-mail-international",
+          "url": "https://www.royalmail.com/sending/international",
+          "anchor": "Royal Mail international postal guidance",
+          "domain": "royalmail.com",
+          "description": "Official UK-to-Europe and worldwide parcel delivery information."
+        }
+      ]
+    },
+    "/shop": {
+      "path": "/shop",
+      "template": "shop",
+      "topics": [
+        "products",
+        "mycology",
+        "research"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolate",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "shroom gummies",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms uk",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "shroom capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/dmt-vape",
+          "anchor": "dmt vape pens",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/merch",
+          "anchor": "shroom bros merch",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 3
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk magic mushrooms",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "seasonal shroom offers",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "pay with bitcoin for 5% off",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/makilla-gorilla-magic-mushrooms",
+          "anchor": "makilla gorilla magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/albino-mvp-mushrooms",
+          "anchor": "albino mvp mushroom",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/product-category/shroom-chocolates": {
+      "path": "/product-category/shroom-chocolates",
+      "template": "category",
+      "topics": [
+        "edibles",
+        "products",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "magic mushrooms uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "shroom shop",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "shroom edibles",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "psilocybin mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdose shroom capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale shroom orders",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "shroom bros discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "crypto payment guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek magic mushrooms",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "payment policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "track your order",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        }
+      ]
+    },
+    "/product-category/shroom-gummies": {
+      "path": "/product-category/shroom-gummies",
+      "template": "category",
+      "topics": [
+        "edibles",
+        "products",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "shroom bros",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy psilocybin mushrooms online",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolates",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried psilocybin strains",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "wavy capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk order discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "seasonal shroom offers",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "5% off crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "microdosing magic mushrooms guide",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "shroom bros uk faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "uk bank transfer and crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "returns and refund policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        }
+      ]
+    },
+    "/product-category/magic-mushrooms": {
+      "path": "/product-category/magic-mushrooms",
+      "template": "category",
+      "topics": [
+        "strains",
+        "products",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "shroombros",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "online mushroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue meanie magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/makilla-gorilla-magic-mushrooms",
+          "anchor": "gorilla wizard mushroom",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/albino-mvp-mushrooms",
+          "anchor": "albino mvp mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "dark chocolate magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdosing mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue meanie strain guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher magic mushrooms guide",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "how to lemon tek",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "discreet tracked shipping",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        }
+      ]
+    },
+    "/product-category/shroom-capsules": {
+      "path": "/product-category/shroom-capsules",
+      "template": "category",
+      "topics": [
+        "research",
+        "products",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "infused mushroom gummies",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk magic mushrooms",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "magic mushroom deals",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "pay with bitcoin for 5% off",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "how to microdose mushrooms",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "alcohol and psilocybin",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "ordering and shipping faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/about",
+          "anchor": "who is shroom bros uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/product-category/dmt-vape": {
+      "path": "/product-category/dmt-vape",
+      "template": "category",
+      "topics": [
+        "research",
+        "products",
+        "shipping"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms online",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "uk shroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms uk",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom bar",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "shroom bros discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "accepted payment methods",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/track-your-order",
+          "anchor": "live uk parcel tracking",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "shroom bros uk faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "contact shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "official shroom bros uk website",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/product-category/merch": {
+      "path": "/product-category/merch",
+      "template": "category",
+      "topics": [
+        "about",
+        "shipping",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale shroom orders",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "magic mushroom deals",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/about",
+          "anchor": "our packaging and quality standards",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "discreet tracked shipping",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/returns-and-refund",
+          "anchor": "7-day replacement coverage",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "customer support",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "verify official domain",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/wholesale": {
+      "path": "/wholesale",
+      "template": "wholesale",
+      "topics": [
+        "wholesale",
+        "shipping",
+        "crypto"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "order magic mushrooms",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "shroom shop",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolate",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "psilocybin mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "magic mushroom gummies",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "shroom capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/dmt-vape",
+          "anchor": "dmt vape cartridges",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/deals",
+          "anchor": "seasonal shroom offers",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "crypto payment guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/payment-policy",
+          "anchor": "uk bank transfer and crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "reach our uk support team",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "ordering and shipping faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/about",
+          "anchor": "who is shroom bros uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "bitcoin-org",
+          "url": "https://bitcoin.org/en/how-it-works",
+          "anchor": "Bitcoin.org protocol overview",
+          "domain": "bitcoin.org",
+          "description": "Official technical introduction to Bitcoin transactions and wallets."
+        },
+        {
+          "id": "royal-mail-international",
+          "url": "https://www.royalmail.com/sending/international",
+          "anchor": "Royal Mail international postal guidance",
+          "domain": "royalmail.com",
+          "description": "Official UK-to-Europe and worldwide parcel delivery information."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/deals": {
+      "path": "/deals",
+      "template": "deals",
+      "topics": [
+        "deals",
+        "crypto",
+        "shipping"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "shroom gummies",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdosing mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/merch",
+          "anchor": "official shroom shop apparel",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 3
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "dried penis envy",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "payment policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "bitcoin-org",
+          "url": "https://bitcoin.org/en/how-it-works",
+          "anchor": "Bitcoin.org protocol overview",
+          "domain": "bitcoin.org",
+          "description": "Official technical introduction to Bitcoin transactions and wallets."
+        },
+        {
+          "id": "royal-mail-international",
+          "url": "https://www.royalmail.com/sending/international",
+          "anchor": "Royal Mail international postal guidance",
+          "domain": "royalmail.com",
+          "description": "Official UK-to-Europe and worldwide parcel delivery information."
+        },
+        {
+          "id": "ethereum-org",
+          "url": "https://ethereum.org/what-is-ethereum/",
+          "anchor": "Ethereum.org network documentation",
+          "domain": "ethereum.org",
+          "description": "Official Ethereum foundation guide to ETH wallets and transfers."
+        }
+      ]
+    },
+    "/how-to-pay-with-crypto": {
+      "path": "/how-to-pay-with-crypto",
+      "template": "guide",
+      "topics": [
+        "crypto",
+        "payment"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "psychedelic mushrooms online",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy psilocybin mushrooms online",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "magic mushroom deals",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk order discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "accepted payment methods",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolates",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried psilocybin strains",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/track-your-order",
+          "anchor": "check order dispatch status",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "shroom bros uk faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "customer support",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "authentic shroom bros channels",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "bitcoin-org",
+          "url": "https://bitcoin.org/en/how-it-works",
+          "anchor": "Bitcoin.org protocol overview",
+          "domain": "bitcoin.org",
+          "description": "Official technical introduction to Bitcoin transactions and wallets."
+        },
+        {
+          "id": "ethereum-org",
+          "url": "https://ethereum.org/what-is-ethereum/",
+          "anchor": "Ethereum.org network documentation",
+          "domain": "ethereum.org",
+          "description": "Official Ethereum foundation guide to ETH wallets and transfers."
+        },
+        {
+          "id": "getmonero-org",
+          "url": "https://www.getmonero.org/get-started/what-is-monero/",
+          "anchor": "GetMonero.org privacy-currency guide",
+          "domain": "getmonero.org",
+          "description": "Official Monero documentation on private digital settlement."
+        }
+      ]
+    },
+    "/about": {
+      "path": "/about",
+      "template": "info",
+      "topics": [
+        "about",
+        "mycology",
+        "research"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "magic mushrooms uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "online mushroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk magic mushrooms",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "dark chocolate magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms uk",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/merch",
+          "anchor": "shroom bros hoodies and tees",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "verify official domain",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "discreet tracked shipping",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "payment policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/blog-news",
+          "anchor": "magic mushroom blog",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "contact shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/privacy-policy",
+          "anchor": "privacy policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/blog-news": {
+      "path": "/blog-news",
+      "template": "blog",
+      "topics": [
+        "blog",
+        "research",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "mixing alcohol with psilocybin guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue psilocybin mushrooms guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "microdosing guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher strain overview",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek preparation guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdose shroom capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "5% off crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/about",
+          "anchor": "about shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/contact-us": {
+      "path": "/contact-us",
+      "template": "info",
+      "topics": [
+        "contact",
+        "shipping",
+        "privacy"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "shroom bros",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "uk shroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale shroom orders",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "live uk parcel tracking",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "ordering and shipping faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "uk bank transfer and crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "returns and refunds",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "pay with bitcoin for 5% off",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/about",
+          "anchor": "our packaging and quality standards",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "official shroom bros uk website",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/privacy-policy",
+          "anchor": "uk gdpr data protection",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "terms and conditions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-data-protection",
+          "url": "https://www.gov.uk/data-protection",
+          "anchor": "GOV.UK data protection guidance",
+          "domain": "gov.uk",
+          "description": "Official UK government overview of personal data rights under UK GDPR."
+        },
+        {
+          "id": "royal-mail-track",
+          "url": "https://www.royalmail.com/track-your-item",
+          "anchor": "Royal Mail official parcel tracking portal",
+          "domain": "royalmail.com",
+          "description": "Official UK courier tracking lookup for dispatched parcels."
+        },
+        {
+          "id": "legislation-dpa-2018",
+          "url": "https://www.legislation.gov.uk/ukpga/2018/12/contents",
+          "anchor": "UK Data Protection Act 2018 (legislation.gov.uk)",
+          "domain": "legislation.gov.uk",
+          "description": "Primary UK statute governing privacy and data handling."
+        }
+      ]
+    },
+    "/track-your-order": {
+      "path": "/track-your-order",
+      "template": "info",
+      "topics": [
+        "tracking",
+        "shipping"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "7-day replacement coverage",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "payment policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/faq",
+          "anchor": "shroom bros uk faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "reach our uk support team",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "shroom bros discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/official-website",
+          "anchor": "authentic shroom bros channels",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "storefront terms of use",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "royal-mail-international",
+          "url": "https://www.royalmail.com/sending/international",
+          "anchor": "Royal Mail international postal guidance",
+          "domain": "royalmail.com",
+          "description": "Official UK-to-Europe and worldwide parcel delivery information."
+        },
+        {
+          "id": "gov-uk-returns",
+          "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+          "anchor": "GOV.UK consumer returns and refunds guidance",
+          "domain": "gov.uk",
+          "description": "Official UK statutory standards on returns and defective goods."
+        },
+        {
+          "id": "bitcoin-org",
+          "url": "https://bitcoin.org/en/how-it-works",
+          "anchor": "Bitcoin.org protocol overview",
+          "domain": "bitcoin.org",
+          "description": "Official technical introduction to Bitcoin transactions and wallets."
+        }
+      ]
+    },
+    "/payment-policy": {
+      "path": "/payment-policy",
+      "template": "policy",
+      "topics": [
+        "payment",
+        "crypto"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "shroombros",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "shroom shop",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "crypto payment guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/deals",
+          "anchor": "seasonal shroom offers",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk order discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "discreet tracked shipping",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "returns and refund policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "track your order",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "contact shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/privacy-policy",
+          "anchor": "customer privacy policy",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "ordering terms and conditions",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "bitcoin-org",
+          "url": "https://bitcoin.org/en/how-it-works",
+          "anchor": "Bitcoin.org protocol overview",
+          "domain": "bitcoin.org",
+          "description": "Official technical introduction to Bitcoin transactions and wallets."
+        },
+        {
+          "id": "ethereum-org",
+          "url": "https://ethereum.org/what-is-ethereum/",
+          "anchor": "Ethereum.org network documentation",
+          "domain": "ethereum.org",
+          "description": "Official Ethereum foundation guide to ETH wallets and transfers."
+        },
+        {
+          "id": "getmonero-org",
+          "url": "https://www.getmonero.org/get-started/what-is-monero/",
+          "anchor": "GetMonero.org privacy-currency guide",
+          "domain": "getmonero.org",
+          "description": "Official Monero documentation on private digital settlement."
+        }
+      ]
+    },
+    "/shipping-policy": {
+      "path": "/shipping-policy",
+      "template": "policy",
+      "topics": [
+        "shipping",
+        "returns"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "check order dispatch status",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "returns and refunds",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "accepted payment methods",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "magic mushroom deals",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/faq",
+          "anchor": "ordering and shipping faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "customer support",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/about",
+          "anchor": "about shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "storefront terms of use",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-returns",
+          "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+          "anchor": "GOV.UK consumer returns and refunds guidance",
+          "domain": "gov.uk",
+          "description": "Official UK statutory standards on returns and defective goods."
+        },
+        {
+          "id": "royal-mail-international",
+          "url": "https://www.royalmail.com/sending/international",
+          "anchor": "Royal Mail international postal guidance",
+          "domain": "royalmail.com",
+          "description": "Official UK-to-Europe and worldwide parcel delivery information."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/returns-and-refund": {
+      "path": "/returns-and-refund",
+      "template": "policy",
+      "topics": [
+        "returns",
+        "terms"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms online",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy psilocybin mushrooms online",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "uk bank transfer and crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "track your order",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "contact shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "terms and conditions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/privacy-policy",
+          "anchor": "uk gdpr data protection",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk magic mushrooms",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/about",
+          "anchor": "who is shroom bros uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "official shroom bros uk website",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-returns",
+          "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+          "anchor": "GOV.UK consumer returns and refunds guidance",
+          "domain": "gov.uk",
+          "description": "Official UK statutory standards on returns and defective goods."
+        },
+        {
+          "id": "legislation-dpa-2018",
+          "url": "https://www.legislation.gov.uk/ukpga/2018/12/contents",
+          "anchor": "UK Data Protection Act 2018 (legislation.gov.uk)",
+          "domain": "legislation.gov.uk",
+          "description": "Primary UK statute governing privacy and data handling."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/faq": {
+      "path": "/faq",
+      "template": "info",
+      "topics": [
+        "faq",
+        "shipping",
+        "safety"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom bar",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "psilocybin mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "5% off crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "alcohol and psilocybin",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue meanie strain guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/payment-policy",
+          "anchor": "payment policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "returns and refund policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "live uk parcel tracking",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "reach our uk support team",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-returns",
+          "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+          "anchor": "GOV.UK consumer returns and refunds guidance",
+          "domain": "gov.uk",
+          "description": "Official UK statutory standards on returns and defective goods."
+        },
+        {
+          "id": "nhs-alcohol-advice",
+          "url": "https://www.nhs.uk/live-well/alcohol-advice/",
+          "anchor": "NHS alcohol health and safety guidance",
+          "domain": "nhs.uk",
+          "description": "Official UK National Health Service alcohol harm-reduction resource."
+        },
+        {
+          "id": "royal-mail-international",
+          "url": "https://www.royalmail.com/sending/international",
+          "anchor": "Royal Mail international postal guidance",
+          "domain": "royalmail.com",
+          "description": "Official UK-to-Europe and worldwide parcel delivery information."
+        }
+      ]
+    },
+    "/privacy-policy": {
+      "path": "/privacy-policy",
+      "template": "policy",
+      "topics": [
+        "privacy",
+        "terms"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "order magic mushrooms",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "online mushroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "ordering terms and conditions",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "accepted payment methods",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "7-day replacement coverage",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "verify official domain",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/about",
+          "anchor": "about shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/contact-us",
+          "anchor": "customer support",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "shroom bros uk faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "track your order",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale shroom orders",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-data-protection",
+          "url": "https://www.gov.uk/data-protection",
+          "anchor": "GOV.UK data protection guidance",
+          "domain": "gov.uk",
+          "description": "Official UK government overview of personal data rights under UK GDPR."
+        },
+        {
+          "id": "legislation-dpa-2018",
+          "url": "https://www.legislation.gov.uk/ukpga/2018/12/contents",
+          "anchor": "UK Data Protection Act 2018 (legislation.gov.uk)",
+          "domain": "legislation.gov.uk",
+          "description": "Primary UK statute governing privacy and data handling."
+        },
+        {
+          "id": "bitcoin-org",
+          "url": "https://bitcoin.org/en/how-it-works",
+          "anchor": "Bitcoin.org protocol overview",
+          "domain": "bitcoin.org",
+          "description": "Official technical introduction to Bitcoin transactions and wallets."
+        }
+      ]
+    },
+    "/terms-and-conditions": {
+      "path": "/terms-and-conditions",
+      "template": "policy",
+      "topics": [
+        "terms",
+        "privacy",
+        "returns"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/privacy-policy",
+          "anchor": "privacy policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 4
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "payment policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "discreet tracked shipping",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/returns-and-refund",
+          "anchor": "returns and refund policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/official-website",
+          "anchor": "official shroom bros uk website",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/about",
+          "anchor": "our packaging and quality standards",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/contact-us",
+          "anchor": "contact shroom bros uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "shroom bros discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-data-protection",
+          "url": "https://www.gov.uk/data-protection",
+          "anchor": "GOV.UK data protection guidance",
+          "domain": "gov.uk",
+          "description": "Official UK government overview of personal data rights under UK GDPR."
+        },
+        {
+          "id": "legislation-dpa-2018",
+          "url": "https://www.legislation.gov.uk/ukpga/2018/12/contents",
+          "anchor": "UK Data Protection Act 2018 (legislation.gov.uk)",
+          "domain": "legislation.gov.uk",
+          "description": "Primary UK statute governing privacy and data handling."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/official-website": {
+      "path": "/official-website",
+      "template": "info",
+      "topics": [
+        "official",
+        "privacy",
+        "shipping"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "psychedelic mushrooms online",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "uk shroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/about",
+          "anchor": "who is shroom bros uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/contact-us",
+          "anchor": "reach our uk support team",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/payment-policy",
+          "anchor": "uk bank transfer and crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/track-your-order",
+          "anchor": "check order dispatch status",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 3
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk order discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/deals",
+          "anchor": "magic mushroom deals",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/merch",
+          "anchor": "official shroom shop apparel",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 3
+        },
+        {
+          "target": "/faq",
+          "anchor": "ordering and shipping faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/privacy-policy",
+          "anchor": "customer privacy policy",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 4
+        },
+        {
+          "target": "/terms-and-conditions",
+          "anchor": "terms and conditions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 4
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "gov-uk-data-protection",
+          "url": "https://www.gov.uk/data-protection",
+          "anchor": "GOV.UK data protection guidance",
+          "domain": "gov.uk",
+          "description": "Official UK government overview of personal data rights under UK GDPR."
+        },
+        {
+          "id": "legislation-dpa-2018",
+          "url": "https://www.legislation.gov.uk/ukpga/2018/12/contents",
+          "anchor": "UK Data Protection Act 2018 (legislation.gov.uk)",
+          "domain": "legislation.gov.uk",
+          "description": "Primary UK statute governing privacy and data handling."
+        },
+        {
+          "id": "royal-mail-track",
+          "url": "https://www.royalmail.com/track-your-item",
+          "anchor": "Royal Mail official parcel tracking portal",
+          "domain": "royalmail.com",
+          "description": "Official UK courier tracking lookup for dispatched parcels."
+        }
+      ]
+    },
+    "/shop/penis-envy-mushrooms": {
+      "path": "/shop/penis-envy-mushrooms",
+      "template": "product",
+      "topics": [
+        "products",
+        "strains",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "magic mushrooms uk",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "shroom shop",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue meanie shrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/makilla-gorilla-magic-mushrooms",
+          "anchor": "makilla gorilla strain",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/albino-mvp-mushrooms",
+          "anchor": "freeze-dried albino mvp",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk magic mushrooms",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "pay with bitcoin for 5% off",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "how to lemon tek",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "shrooms with alcohol",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        }
+      ]
+    },
+    "/shop/blue-meanie-magic-mushrooms": {
+      "path": "/shop/blue-meanie-magic-mushrooms",
+      "template": "product",
+      "topics": [
+        "products",
+        "strains",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried psilocybin strains",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue mushroom psychedelic",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/makilla-gorilla-magic-mushrooms",
+          "anchor": "gorilla wizard mushroom",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/albino-mvp-mushrooms",
+          "anchor": "albino mvp mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolate",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek magic mushrooms",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        }
+      ]
+    },
+    "/shop/makilla-gorilla-magic-mushrooms": {
+      "path": "/shop/makilla-gorilla-magic-mushrooms",
+      "template": "product",
+      "topics": [
+        "products",
+        "strains",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "shroom bros",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy psilocybin mushrooms online",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "dried penis envy",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue meanie magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/albino-mvp-mushrooms",
+          "anchor": "albino mvp mushroom",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale shroom orders",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "crypto payment guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher mushrooms guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "how to microdose mushrooms",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "discreet tracked shipping",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        }
+      ]
+    },
+    "/shop/albino-mvp-mushrooms": {
+      "path": "/shop/albino-mvp-mushrooms",
+      "template": "product",
+      "topics": [
+        "products",
+        "strains",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms uk",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue meanie shrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/shop/makilla-gorilla-magic-mushrooms",
+          "anchor": "makilla gorilla magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdosing mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "microdosing magic mushrooms guide",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek preparation guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "uk and international delivery rates",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        }
+      ]
+    },
+    "/blog/is-it-safe-to-mix-alcohol-with-psilocybin": {
+      "path": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+      "template": "blog",
+      "topics": [
+        "alcohol",
+        "safety",
+        "research"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "shroombros",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "online mushroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog-news",
+          "anchor": "shroom bros blog and news",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "microdosing guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue psilocybin mushrooms guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher strain overview",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek magic mushrooms",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolates",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "wavy capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk order discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "nhs-alcohol-advice",
+          "url": "https://www.nhs.uk/live-well/alcohol-advice/",
+          "anchor": "NHS alcohol health and safety guidance",
+          "domain": "nhs.uk",
+          "description": "Official UK National Health Service alcohol harm-reduction resource."
+        },
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        }
+      ]
+    },
+    "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know": {
+      "path": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+      "template": "blog",
+      "topics": [
+        "strains",
+        "mycology",
+        "research"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop/blue-meanie-magic-mushrooms",
+          "anchor": "blue magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "psilocybin mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog-news",
+          "anchor": "psilocybin guides and articles",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher magic mushrooms guide",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "mixing alcohol with psilocybin guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "how to lemon tek",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "dried penis envy",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "5% off crypto payments",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/blog/microdosing-magic-mushrooms": {
+      "path": "/blog/microdosing-magic-mushrooms",
+      "template": "blog",
+      "topics": [
+        "research",
+        "mycology",
+        "blog"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms online",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "shroom capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "uk shroom catalogue",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog-news",
+          "anchor": "shroom bros blog and news",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "shrooms with alcohol",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher mushrooms guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek magic mushrooms",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "magic mushroom gummies",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "dark chocolate magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk magic mushrooms",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "pay with bitcoin for 5% off",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/faq",
+          "anchor": "shroom bros uk faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know": {
+      "path": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+      "template": "blog",
+      "topics": [
+        "strains",
+        "mycology",
+        "research"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog-news",
+          "anchor": "magic mushroom blog",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue mushroom psychedelic",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "microdosing magic mushrooms guide",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+          "anchor": "lemon tek preparation guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/shop/makilla-gorilla-magic-mushrooms",
+          "anchor": "makilla gorilla strain",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/blog/how-to-lemon-tek-your-magic-mushrooms": {
+      "path": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+      "template": "blog",
+      "topics": [
+        "mycology",
+        "research",
+        "blog"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "order magic mushrooms",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried psilocybin strains",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "shroom shop",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog-news",
+          "anchor": "psilocybin guides and articles",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "alcohol and psilocybin",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue meanie strain guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "golden teacher magic mushrooms guide",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shop/penis-envy-mushrooms",
+          "anchor": "penis envy magic mushrooms",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/shop/albino-mvp-mushrooms",
+          "anchor": "freeze-dried albino mvp",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom bar",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale shroom orders",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/faq",
+          "anchor": "frequently asked questions",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    },
+    "/shop/:slug": {
+      "path": "/shop/:slug",
+      "template": "product",
+      "topics": [
+        "products",
+        "mycology",
+        "research"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "psychedelic mushrooms online",
+          "isExact": false,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "buy psilocybin mushrooms online",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms uk",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "magic mushroom chocolate",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "shroom edibles",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdosing mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "bulk order discounts",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 1
+        },
+        {
+          "target": "/deals",
+          "anchor": "seasonal shroom offers",
+          "isExact": false,
+          "intent": "commercial",
+          "priority": 2
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "crypto payment guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "shrooms with alcohol",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/microdosing-magic-mushrooms",
+          "anchor": "how to microdose mushrooms",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/shipping-policy",
+          "anchor": "shipping policy",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "british-mycological-society",
+          "url": "https://www.britmycolsoc.org.uk/",
+          "anchor": "British Mycological Society",
+          "domain": "britmycolsoc.org.uk",
+          "description": "UK scientific society dedicated to fungal biology and mycology."
+        }
+      ]
+    },
+    "/blog/:slug": {
+      "path": "/blog/:slug",
+      "template": "blog",
+      "topics": [
+        "blog",
+        "research",
+        "mycology"
+      ],
+      "contextualLinks": [
+        {
+          "target": "/",
+          "anchor": "buy magic mushrooms uk",
+          "isExact": true,
+          "intent": "navigational",
+          "priority": 1
+        },
+        {
+          "target": "/shop",
+          "anchor": "magic mushroom shop",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/blog-news",
+          "anchor": "magic mushroom blog",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/product-category/magic-mushrooms",
+          "anchor": "dried magic mushrooms",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-chocolates",
+          "anchor": "shroom chocolate bars",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-gummies",
+          "anchor": "magic mushroom gummies",
+          "isExact": true,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/product-category/shroom-capsules",
+          "anchor": "microdose shroom capsules",
+          "isExact": false,
+          "intent": "transactional",
+          "priority": 1
+        },
+        {
+          "target": "/wholesale",
+          "anchor": "wholesale magic mushrooms",
+          "isExact": true,
+          "intent": "commercial",
+          "priority": 1
+        }
+      ],
+      "relatedLinks": [
+        {
+          "target": "/how-to-pay-with-crypto",
+          "anchor": "how to pay with crypto",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+          "anchor": "mixing alcohol with psilocybin guide",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+          "anchor": "blue mushroom psychedelic",
+          "isExact": true,
+          "intent": "informational",
+          "priority": 2
+        },
+        {
+          "target": "/faq",
+          "anchor": "ordering and shipping faq",
+          "isExact": false,
+          "intent": "informational",
+          "priority": 3
+        }
+      ],
+      "outboundLinks": [
+        {
+          "id": "imperial-psychedelic",
+          "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+          "anchor": "Imperial College London Centre for Psychedelic Research",
+          "domain": "imperial.ac.uk",
+          "description": "Peer-reviewed UK academic research on psilocybin and neuroscience."
+        },
+        {
+          "id": "johns-hopkins-psychedelic",
+          "url": "https://www.hopkinspsychedelic.org/",
+          "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+          "domain": "hopkinspsychedelic.org",
+          "description": "Clinical and scientific publications on psilocybin and consciousness."
+        },
+        {
+          "id": "ukri-research",
+          "url": "https://www.ukri.org/",
+          "anchor": "UK Research and Innovation (UKRI)",
+          "domain": "ukri.org",
+          "description": "National UK public body supporting scientific and botanical research."
+        }
+      ]
+    }
+  }
+}

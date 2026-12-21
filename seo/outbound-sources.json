@@ -1,0 +1,136 @@
+{
+  "updatedAt": "2026-12-21T10:45:00Z",
+  "policy": "Every indexable content page links to 2 to 3 vetted, reputable, non-competitor HTTPS sources using descriptive non-keyword anchors.",
+  "sources": [
+    {
+      "id": "imperial-psychedelic",
+      "domain": "imperial.ac.uk",
+      "url": "https://www.imperial.ac.uk/psychedelic-research-centre/",
+      "anchor": "Imperial College London Centre for Psychedelic Research",
+      "description": "Peer-reviewed UK academic research on psilocybin and neuroscience.",
+      "topics": ["mycology", "research", "strains", "blog", "home", "about", "products"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "johns-hopkins-psychedelic",
+      "domain": "hopkinspsychedelic.org",
+      "url": "https://www.hopkinspsychedelic.org/",
+      "anchor": "Johns Hopkins Center for Psychedelic & Consciousness Research",
+      "description": "Clinical and scientific publications on psilocybin and consciousness.",
+      "topics": ["mycology", "research", "strains", "blog", "home", "products", "edibles"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "british-mycological-society",
+      "domain": "britmycolsoc.org.uk",
+      "url": "https://www.britmycolsoc.org.uk/",
+      "anchor": "British Mycological Society",
+      "description": "UK scientific society dedicated to fungal biology and mycology.",
+      "topics": ["mycology", "strains", "about", "products", "edibles", "wholesale"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "royal-mail-track",
+      "domain": "royalmail.com",
+      "url": "https://www.royalmail.com/track-your-item",
+      "anchor": "Royal Mail official parcel tracking portal",
+      "description": "Official UK courier tracking lookup for dispatched parcels.",
+      "topics": ["shipping", "tracking", "wholesale", "faq", "contact", "deals", "official"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "royal-mail-international",
+      "domain": "royalmail.com",
+      "url": "https://www.royalmail.com/sending/international",
+      "anchor": "Royal Mail international postal guidance",
+      "description": "Official UK-to-Europe and worldwide parcel delivery information.",
+      "topics": ["shipping", "tracking", "wholesale", "faq", "home", "deals"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "gov-uk-data-protection",
+      "domain": "gov.uk",
+      "url": "https://www.gov.uk/data-protection",
+      "anchor": "GOV.UK data protection guidance",
+      "description": "Official UK government overview of personal data rights under UK GDPR.",
+      "topics": ["privacy", "terms", "official", "contact"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "legislation-dpa-2018",
+      "domain": "legislation.gov.uk",
+      "url": "https://www.legislation.gov.uk/ukpga/2018/12/contents",
+      "anchor": "UK Data Protection Act 2018 (legislation.gov.uk)",
+      "description": "Primary UK statute governing privacy and data handling.",
+      "topics": ["privacy", "terms", "official"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "gov-uk-returns",
+      "domain": "gov.uk",
+      "url": "https://www.gov.uk/accepting-returns-and-giving-refunds",
+      "anchor": "GOV.UK consumer returns and refunds guidance",
+      "description": "Official UK statutory standards on returns and defective goods.",
+      "topics": ["returns", "terms", "shipping", "faq"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "bitcoin-org",
+      "domain": "bitcoin.org",
+      "url": "https://bitcoin.org/en/how-it-works",
+      "anchor": "Bitcoin.org protocol overview",
+      "description": "Official technical introduction to Bitcoin transactions and wallets.",
+      "topics": ["crypto", "payment", "deals", "wholesale"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "ethereum-org",
+      "domain": "ethereum.org",
+      "url": "https://ethereum.org/what-is-ethereum/",
+      "anchor": "Ethereum.org network documentation",
+      "description": "Official Ethereum foundation guide to ETH wallets and transfers.",
+      "topics": ["crypto", "payment"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "getmonero-org",
+      "domain": "getmonero.org",
+      "url": "https://www.getmonero.org/get-started/what-is-monero/",
+      "anchor": "GetMonero.org privacy-currency guide",
+      "description": "Official Monero documentation on private digital settlement.",
+      "topics": ["crypto", "payment"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "nhs-alcohol-advice",
+      "domain": "nhs.uk",
+      "url": "https://www.nhs.uk/live-well/alcohol-advice/",
+      "anchor": "NHS alcohol health and safety guidance",
+      "description": "Official UK National Health Service alcohol harm-reduction resource.",
+      "topics": ["alcohol", "safety", "blog", "faq"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    },
+    {
+      "id": "ukri-research",
+      "domain": "ukri.org",
+      "url": "https://www.ukri.org/",
+      "anchor": "UK Research and Innovation (UKRI)",
+      "description": "National UK public body supporting scientific and botanical research.",
+      "topics": ["about", "research", "mycology", "contact", "returns"],
+      "lastVerified": "2026-12-21",
+      "status": 200
+    }
+  ]
+}

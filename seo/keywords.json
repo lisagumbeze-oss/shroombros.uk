@@ -1,0 +1,424 @@
+{
+  "mode": "provided",
+  "updatedAt": "2026-12-21T10:45:00Z",
+  "description": "Single source of truth for Shroom Bros UK internal linking anchor text, derived from owner-supplied SEMrush UK, US, CA, DE, NL, ES, and AU keyword exports.",
+  "keywords": [
+    {
+      "keyword": "buy magic mushrooms uk",
+      "variants": [
+        "magic mushrooms uk",
+        "shroom bros",
+        "shroombros",
+        "buy magic mushrooms online",
+        "order magic mushrooms",
+        "psychedelic mushrooms online"
+      ],
+      "priority": 1,
+      "intent": "navigational",
+      "target": "/",
+      "pages": [],
+      "source": "provided",
+      "notes": "Primary brand and head terms from UK, CA, US, AU, DE, NL, and ES SEMrush exports."
+    },
+    {
+      "keyword": "magic mushroom shop",
+      "variants": [
+        "shroom shop",
+        "buy psilocybin mushrooms online",
+        "online mushroom catalogue",
+        "uk shroom catalogue"
+      ],
+      "priority": 1,
+      "intent": "transactional",
+      "target": "/shop",
+      "pages": [],
+      "source": "provided",
+      "notes": "Core full-catalogue storefront."
+    },
+    {
+      "keyword": "shroom chocolate bars",
+      "variants": [
+        "magic mushroom chocolate",
+        "magic mushroom chocolates",
+        "dark chocolate magic mushrooms",
+        "magic mushroom bar"
+      ],
+      "priority": 1,
+      "intent": "transactional",
+      "target": "/product-category/shroom-chocolates",
+      "pages": [],
+      "source": "provided",
+      "notes": "#1 international commercial category across UK, US, CA, DE, NL, ES, and AU."
+    },
+    {
+      "keyword": "magic mushroom gummies",
+      "variants": [
+        "shroom gummies",
+        "shroom edibles",
+        "infused mushroom gummies"
+      ],
+      "priority": 1,
+      "intent": "transactional",
+      "target": "/product-category/shroom-gummies",
+      "pages": [],
+      "source": "provided",
+      "notes": "Primary gummies category landing page."
+    },
+    {
+      "keyword": "dried magic mushrooms",
+      "variants": [
+        "dried magic mushrooms uk",
+        "psilocybin mushrooms",
+        "dried psilocybin strains"
+      ],
+      "priority": 1,
+      "intent": "transactional",
+      "target": "/product-category/magic-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "Primary dried strains category landing page."
+    },
+    {
+      "keyword": "microdosing mushrooms",
+      "variants": [
+        "shroom capsules",
+        "microdose shroom capsules",
+        "wavy capsules"
+      ],
+      "priority": 1,
+      "intent": "transactional",
+      "target": "/product-category/shroom-capsules",
+      "pages": [],
+      "source": "provided",
+      "notes": "Microdosing and capsule category landing page."
+    },
+    {
+      "keyword": "dmt vape buy",
+      "variants": [
+        "dmt vape pens",
+        "dmt vape cartridges",
+        "dmt vapes uk"
+      ],
+      "priority": 2,
+      "intent": "transactional",
+      "target": "/product-category/dmt-vape",
+      "pages": [],
+      "source": "provided",
+      "notes": "DMT vape category from UK & US SEMrush exports."
+    },
+    {
+      "keyword": "shroom bros merch",
+      "variants": [
+        "official shroom shop apparel",
+        "shroom bros hoodies and tees"
+      ],
+      "priority": 3,
+      "intent": "transactional",
+      "target": "/product-category/merch",
+      "pages": [],
+      "source": "provided",
+      "notes": "Official merchandise category."
+    },
+    {
+      "keyword": "wholesale magic mushrooms",
+      "variants": [
+        "bulk magic mushrooms",
+        "wholesale shroom orders",
+        "bulk order discounts"
+      ],
+      "priority": 1,
+      "intent": "commercial",
+      "target": "/wholesale",
+      "pages": [],
+      "source": "provided",
+      "notes": "6-tier mix-and-match wholesale hub (up to 30% OFF + PDF proforma invoice)."
+    },
+    {
+      "keyword": "magic mushroom deals",
+      "variants": [
+        "seasonal shroom offers",
+        "shroom bros discounts"
+      ],
+      "priority": 2,
+      "intent": "commercial",
+      "target": "/deals",
+      "pages": [],
+      "source": "provided",
+      "notes": "Seasonal offers and spend-and-save promotions."
+    },
+    {
+      "keyword": "how to pay with crypto",
+      "variants": [
+        "pay with bitcoin for 5% off",
+        "crypto payment guide",
+        "5% off crypto payments"
+      ],
+      "priority": 2,
+      "intent": "informational",
+      "target": "/how-to-pay-with-crypto",
+      "pages": [],
+      "source": "provided",
+      "notes": "Step-by-step MoonPay, Bitcoin.com, and Coinbase crypto guide."
+    },
+    {
+      "keyword": "dried penis envy",
+      "variants": [
+        "penis envy magic mushrooms",
+        "penis envy mushrooms"
+      ],
+      "priority": 2,
+      "intent": "transactional",
+      "target": "/shop/penis-envy-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "High-ranking US/UK product term."
+    },
+    {
+      "keyword": "blue meanie shrooms",
+      "variants": [
+        "blue magic mushrooms",
+        "blue meanie magic mushrooms"
+      ],
+      "priority": 2,
+      "intent": "transactional",
+      "target": "/shop/blue-meanie-magic-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "High-ranking US/AU/UK product term."
+    },
+    {
+      "keyword": "makilla gorilla magic mushrooms",
+      "variants": [
+        "gorilla wizard mushroom",
+        "makilla gorilla strain"
+      ],
+      "priority": 2,
+      "intent": "transactional",
+      "target": "/shop/makilla-gorilla-magic-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "High-ranking US SEMrush product term."
+    },
+    {
+      "keyword": "albino mvp mushroom",
+      "variants": [
+        "albino mvp mushrooms",
+        "freeze-dried albino mvp"
+      ],
+      "priority": 2,
+      "intent": "transactional",
+      "target": "/shop/albino-mvp-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "High-ranking US SEMrush product term."
+    },
+    {
+      "keyword": "shrooms with alcohol",
+      "variants": [
+        "alcohol and psilocybin",
+        "mixing alcohol with psilocybin guide"
+      ],
+      "priority": 2,
+      "intent": "informational",
+      "target": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+      "pages": [],
+      "source": "provided",
+      "notes": "Top US/AU informational guide (480+/mo)."
+    },
+    {
+      "keyword": "blue mushroom psychedelic",
+      "variants": [
+        "blue meanie strain guide",
+        "blue psilocybin mushrooms guide"
+      ],
+      "priority": 2,
+      "intent": "informational",
+      "target": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+      "pages": [],
+      "source": "provided",
+      "notes": "Top US/AU informational guide."
+    },
+    {
+      "keyword": "microdosing magic mushrooms guide",
+      "variants": [
+        "how to microdose mushrooms",
+        "microdosing guide"
+      ],
+      "priority": 2,
+      "intent": "informational",
+      "target": "/blog/microdosing-magic-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "Core microdosing educational guide."
+    },
+    {
+      "keyword": "golden teacher magic mushrooms guide",
+      "variants": [
+        "golden teacher strain overview",
+        "golden teacher mushrooms guide"
+      ],
+      "priority": 2,
+      "intent": "informational",
+      "target": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+      "pages": [],
+      "source": "provided",
+      "notes": "Core Golden Teacher educational guide."
+    },
+    {
+      "keyword": "lemon tek magic mushrooms",
+      "variants": [
+        "how to lemon tek",
+        "lemon tek preparation guide"
+      ],
+      "priority": 3,
+      "intent": "informational",
+      "target": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+      "pages": [],
+      "source": "provided",
+      "notes": "Popular preparation guide."
+    },
+    {
+      "keyword": "magic mushroom blog",
+      "variants": [
+        "shroom bros blog and news",
+        "psilocybin guides and articles"
+      ],
+      "priority": 2,
+      "intent": "informational",
+      "target": "/blog-news",
+      "pages": [],
+      "source": "provided",
+      "notes": "Editorial hub."
+    },
+    {
+      "keyword": "about shroom bros uk",
+      "variants": [
+        "who is shroom bros uk",
+        "our packaging and quality standards"
+      ],
+      "priority": 3,
+      "intent": "navigational",
+      "target": "/about",
+      "pages": [],
+      "source": "provided",
+      "notes": "Brand story & trust page."
+    },
+    {
+      "keyword": "contact shroom bros uk",
+      "variants": [
+        "customer support",
+        "reach our uk support team"
+      ],
+      "priority": 3,
+      "intent": "navigational",
+      "target": "/contact-us",
+      "pages": [],
+      "source": "provided",
+      "notes": "Support contact page."
+    },
+    {
+      "keyword": "track your order",
+      "variants": [
+        "live uk parcel tracking",
+        "check order dispatch status"
+      ],
+      "priority": 3,
+      "intent": "navigational",
+      "target": "/track-your-order",
+      "pages": [],
+      "source": "provided",
+      "notes": "Order status & courier tracking."
+    },
+    {
+      "keyword": "payment policy",
+      "variants": [
+        "uk bank transfer and crypto payments",
+        "accepted payment methods"
+      ],
+      "priority": 3,
+      "intent": "informational",
+      "target": "/payment-policy",
+      "pages": [],
+      "source": "provided",
+      "notes": "Payment methods policy."
+    },
+    {
+      "keyword": "shipping policy",
+      "variants": [
+        "uk and international delivery rates",
+        "discreet tracked shipping"
+      ],
+      "priority": 3,
+      "intent": "informational",
+      "target": "/shipping-policy",
+      "pages": [],
+      "source": "provided",
+      "notes": "UK, EU, and worldwide shipping policy."
+    },
+    {
+      "keyword": "returns and refund policy",
+      "variants": [
+        "7-day replacement coverage",
+        "returns and refunds"
+      ],
+      "priority": 3,
+      "intent": "informational",
+      "target": "/returns-and-refund",
+      "pages": [],
+      "source": "provided",
+      "notes": "Returns and refunds policy."
+    },
+    {
+      "keyword": "frequently asked questions",
+      "variants": [
+        "shroom bros uk faq",
+        "ordering and shipping faq"
+      ],
+      "priority": 3,
+      "intent": "informational",
+      "target": "/faq",
+      "pages": [],
+      "source": "provided",
+      "notes": "Storefront FAQ page."
+    },
+    {
+      "keyword": "privacy policy",
+      "variants": [
+        "uk gdpr data protection",
+        "customer privacy policy"
+      ],
+      "priority": 4,
+      "intent": "informational",
+      "target": "/privacy-policy",
+      "pages": [],
+      "source": "provided",
+      "notes": "UK GDPR privacy notice."
+    },
+    {
+      "keyword": "terms and conditions",
+      "variants": [
+        "storefront terms of use",
+        "ordering terms and conditions"
+      ],
+      "priority": 4,
+      "intent": "informational",
+      "target": "/terms-and-conditions",
+      "pages": [],
+      "source": "provided",
+      "notes": "Terms of service."
+    },
+    {
+      "keyword": "official shroom bros uk website",
+      "variants": [
+        "verify official domain",
+        "authentic shroom bros channels"
+      ],
+      "priority": 3,
+      "intent": "navigational",
+      "target": "/official-website",
+      "pages": [],
+      "source": "provided",
+      "notes": "Official domain verification page."
+    }
+  ]
+}

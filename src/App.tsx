@@ -7,6 +7,7 @@ import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
 import { MobileBottomNav } from './components/layout/MobileBottomNav';
+import { InternalLinkMesh } from './components/seo/InternalLinkMesh';
 import { SocialProofToast } from './components/ui/SocialProofToast';
 import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
@@ -208,6 +209,7 @@ function AppShell() {
         <div key={currentPath} className="sb-page-enter">
           <StorefrontRoutes />
         </div>
+        <InternalLinkMesh currentPath={currentPath} />
       </main>
 
       <Footer />
