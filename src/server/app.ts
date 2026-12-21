@@ -2567,67 +2567,109 @@ export function createApp(options?: CreateAppOptions): Express {
     }
   });
 
-  // Dynamic XML Sitemap covering all core pages, published products, and published blog posts
-  app.get('/api/sitemap.xml', async (_req: Request, res: Response) => {
+  // Dynamic XML Sitemap covering all core pages, SEO category pages, published products, and published blog posts
+  const handleSitemapRequest = async (_req: Request, res: Response) => {
     const base = 'https://shroombros.uk';
-    const staticPaths = [
-      { path: '/', priority: '1.0' },
-      { path: '/shop', priority: '0.9' },
-      { path: '/deals', priority: '0.9' },
-      { path: '/wholesale', priority: '0.9' },
-      { path: '/how-to-pay-with-crypto', priority: '0.8' },
-      { path: '/about', priority: '0.7' },
-      { path: '/blog-news', priority: '0.8' },
-      { path: '/contact-us', priority: '0.6' },
-      { path: '/track-your-order', priority: '0.6' },
-      { path: '/payment-policy', priority: '0.5' },
-      { path: '/shipping-policy', priority: '0.5' },
-      { path: '/returns-and-refund', priority: '0.5' },
-      { path: '/faq', priority: '0.6' },
-      { path: '/privacy-policy', priority: '0.4' },
-      { path: '/terms-and-conditions', priority: '0.4' },
-      { path: '/official-website', priority: '0.5' },
+    const today = new Date().toISOString().slice(0, 10);
+    const escapeXml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+
+    const staticPaths: Array<{ path: string; priority: string; changefreq: string }> = [
+      { path: '/', priority: '1.0', changefreq: 'daily' },
+      { path: '/shop', priority: '0.95', changefreq: 'daily' },
+      { path: '/deals', priority: '0.9', changefreq: 'weekly' },
+      { path: '/wholesale', priority: '0.9', changefreq: 'weekly' },
+      { path: '/how-to-pay-with-crypto', priority: '0.8', changefreq: 'monthly' },
+      { path: '/about', priority: '0.7', changefreq: 'monthly' },
+      { path: '/blog-news', priority: '0.85', changefreq: 'weekly' },
+      { path: '/contact-us', priority: '0.6', changefreq: 'monthly' },
+      { path: '/track-your-order', priority: '0.6', changefreq: 'monthly' },
+      { path: '/payment-policy', priority: '0.5', changefreq: 'monthly' },
+      { path: '/shipping-policy', priority: '0.5', changefreq: 'monthly' },
+      { path: '/returns-and-refund', priority: '0.5', changefreq: 'monthly' },
+      { path: '/faq', priority: '0.6', changefreq: 'monthly' },
+      { path: '/privacy-policy', priority: '0.4', changefreq: 'yearly' },
+      { path: '/terms-and-conditions', priority: '0.4', changefreq: 'yearly' },
+      { path: '/official-website', priority: '0.5', changefreq: 'monthly' },
     ];
 
-    const urls: Array<{ loc: string; lastmod?: string; priority: string }> = staticPaths.map(
-      (entry) => ({
+    const seenLocs = new Set<string>();
+    const urls: Array<{ loc: string; lastmod?: string; changefreq?: string; priority: string }> = [];
+    const pushUrl = (entry: { loc: string; lastmod?: string; changefreq?: string; priority: string }) => {
+      if (seenLocs.has(entry.loc)) return;
+      seenLocs.add(entry.loc);
+      urls.push(entry);
+    };
+
+    for (const entry of staticPaths) {
+      pushUrl({
         loc: `${base}${entry.path}`,
+        lastmod: today,
+        changefreq: entry.changefreq,
         priority: entry.priority,
-      })
-    );
+      });
+    }
+
+    // Core SEO category landing pages
+    const coreCategorySlugs = [
+      'magic-mushrooms',
+      'shroom-chocolates',
+      'shroom-gummies',
+      'shroom-capsules',
+      'dmt-vape',
+      'merch',
+    ];
+    for (const catSlug of coreCategorySlugs) {
+      pushUrl({
+        loc: `${base}/product-category/${encodeURIComponent(catSlug)}`,
+        lastmod: today,
+        changefreq: 'daily',
+        priority: '0.85',
+      });
+    }
 
     try {
       const [catalogueRes, blogRes] = await Promise.all([
         listPublishedProducts({ page: 1, limit: 500 }),
         listPublishedBlogPosts({ page: 1, limit: 48 }),
       ]);
-      const seenCategories = new Set<string>();
+
       for (const product of catalogueRes.products) {
-        urls.push({
-          loc: `${base}/shop/${encodeURIComponent(product.slug)}`,
-          priority: '0.8',
-        });
         const catSlug = product.category
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/^-|-$/g, '');
-        if (catSlug && !seenCategories.has(catSlug)) {
-          seenCategories.add(catSlug);
-          urls.push({
+        if (catSlug) {
+          pushUrl({
             loc: `${base}/product-category/${encodeURIComponent(catSlug)}`,
+            lastmod: today,
+            changefreq: 'daily',
             priority: '0.85',
           });
         }
-      }
-      for (const post of blogRes.posts) {
-        urls.push({
-          loc: `${base}/blog/${encodeURIComponent(post.slug)}`,
-          lastmod: post.publishedAt.slice(0, 10),
-          priority: '0.7',
+        pushUrl({
+          loc: `${base}/shop/${encodeURIComponent(product.slug)}`,
+          lastmod: today,
+          changefreq: 'weekly',
+          priority: '0.8',
         });
       }
-    } catch {
-      // Fall back gracefully to core static routes if DB is momentarily unreachable
+
+      for (const post of blogRes.posts) {
+        pushUrl({
+          loc: `${base}/blog/${encodeURIComponent(post.slug)}`,
+          lastmod: post.publishedAt.slice(0, 10),
+          changefreq: 'monthly',
+          priority: '0.75',
+        });
+      }
+    } catch (err) {
+      console.error('[Shroom Bros UK] Sitemap DB query fallback:', err);
     }
 
     const xml = [
@@ -2635,7 +2677,7 @@ export function createApp(options?: CreateAppOptions): Express {
       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
       ...urls.map(
         (u) =>
-          `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.priority}</priority></url>`
+          `  <url><loc>${escapeXml(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}${u.changefreq ? `<changefreq>${u.changefreq}</changefreq>` : ''}<priority>${u.priority}</priority></url>`
       ),
       '</urlset>',
     ].join('\n');
@@ -2643,7 +2685,10 @@ export function createApp(options?: CreateAppOptions): Express {
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
     res.status(200).send(xml);
-  });
+  };
+
+  app.get('/sitemap.xml', handleSitemapRequest);
+  app.get('/api/sitemap.xml', handleSitemapRequest);
 
   // Public sanitized recent-purchase / truthful store notices (zero PII)
   app.get('/api/social-proof', publicFormRateLimiter, async (_req: Request, res: Response, next: NextFunction) => {

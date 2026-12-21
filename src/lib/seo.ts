@@ -23,12 +23,12 @@ const ROUTE_SEO_MAP: Record<string, Omit<RouteSeoConfig, 'canonicalPath'>> = {
   '/product-category/shroom-chocolates': {
     title: 'Magic Mushroom Chocolate Bars UK | Shroom Chocolate — Shroom Bros UK',
     description:
-      'Shop artisan magic mushroom chocolate bars and shroom chocolates online in the UK. Discreet tracked UK delivery (Free over £500), bulk discounts up to 15% & 5% OFF Crypto.',
+      'Shop artisan magic mushroom chocolate bars and shroom chocolates online in the UK. Discreet tracked UK delivery (Free over £500), bulk discounts up to 30% & 5% OFF Crypto.',
   },
   '/product-category/shroom-gummies': {
     title: 'Magic Mushroom Gummies & Shroom Edibles UK | Shroom Bros UK',
     description:
-      'Buy fruit-infused magic mushroom gummies and shroom edibles online in the UK. Air-tight sealed, discreet tracked delivery, bulk discounts up to 15% & 5% OFF Crypto.',
+      'Buy fruit-infused magic mushroom gummies and shroom edibles online in the UK. Air-tight sealed, discreet tracked delivery, bulk discounts up to 30% & 5% OFF Crypto.',
   },
   '/product-category/magic-mushrooms': {
     title: 'Buy Dried Magic Mushrooms UK | Golden Teachers & Strains — Shroom Bros UK',
@@ -38,7 +38,7 @@ const ROUTE_SEO_MAP: Record<string, Omit<RouteSeoConfig, 'canonicalPath'>> = {
   '/product-category/shroom-capsules': {
     title: 'Microdose Shroom Capsules & Wavy Capsules UK | Shroom Bros UK',
     description:
-      'Shop precision-dosed microdose shroom capsules and wavy capsules online in the UK. Fast discreet delivery, bulk discounts up to 15% & 5% OFF Crypto.',
+      'Shop precision-dosed microdose shroom capsules and wavy capsules online in the UK. Fast discreet delivery, bulk discounts up to 30% & 5% OFF Crypto.',
   },
   '/product-category/dmt-vape': {
     title: 'DMT Vape Pens & Cartridges UK | Shroom Bros UK',
@@ -51,9 +51,9 @@ const ROUTE_SEO_MAP: Record<string, Omit<RouteSeoConfig, 'canonicalPath'>> = {
       "Shop official Shroom Bros UK hoodies, tees, and apparel from the UK's #1 shroom shop.",
   },
   '/wholesale': {
-    title: 'Wholesale & Bulk Magic Mushroom Orders UK (Save 15%) | Shroom Bros UK',
+    title: 'Wholesale & Bulk Magic Mushroom Orders UK (Save Up to 30%) | Shroom Bros UK',
     description:
-      'Public wholesale & bulk ordering at Shroom Bros UK. Automatic tier discounts: 5% OFF 10+, 10% OFF 50+, 15% OFF 100+ units plus 5% OFF Crypto and Free UK delivery over £500.',
+      'Public wholesale & bulk ordering at Shroom Bros UK. Mix & match 6+ units to save 10%–30% automatically, download or email a PDF proforma invoice, plus 5% OFF Crypto and Free UK delivery over £500.',
   },
   '/deals': {
     title: 'Winter & Seasonal Deals: Save Up to £35 | Shroom Bros UK',
