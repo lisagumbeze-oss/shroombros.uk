@@ -15,6 +15,10 @@
       "destination": "/api?__vercel_path=sitemap.xml"
     },
     {
+      "source": "/rss.xml",
+      "destination": "/api?__vercel_path=rss.xml"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api?__vercel_path=$1"
     },

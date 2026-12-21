@@ -1,0 +1,59 @@
+name: Auto Blog Engine (3x/Week Publisher)
+
+on:
+  schedule:
+    # Monday, Wednesday, Friday at 09:00 UTC (Europe/London morning slot)
+    - cron: '0 9 * * 1,3,5'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run end-to-end dry run without publishing to Neon'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  auto-blog:
+    runs-on: ubuntu-latest
+    if: ${{ vars.BLOG_AUTOMATION_ENABLED != 'false' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Refresh 12-week topic queue & calendar
+        run: npm run blog:plan
+
+      - name: Run quality gate self-tests
+        run: npm run blog:check
+
+      - name: Generate, gate-check & publish next scheduled post
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BLOG_AUTOMATION_ENABLED: ${{ vars.BLOG_AUTOMATION_ENABLED || 'true' }}
+          BLOG_LLM_MODEL: ${{ vars.BLOG_LLM_MODEL || 'gemini-2.5-flash' }}
+        run: |
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            npx tsx scripts/blog-publish.ts --dry-run --count=1
+          else
+            npm run blog:publish
+          fi
+
+      - name: Commit updated content calendar & image provenance
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add seo/topic-queue.json seo/content-calendar.json seo/image-manifest.json CONTENT_CALENDAR.md
+          git diff --cached --quiet || (git commit -m "chore(auto-blog): publish scheduled post and update content calendar" && git push)

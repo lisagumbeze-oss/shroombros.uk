@@ -1,0 +1,31 @@
+{
+  "enabled": true,
+  "killSwitchEnv": "BLOG_AUTOMATION_ENABLED",
+  "postsPerWeek": 3,
+  "publishDays": ["Monday", "Wednesday", "Friday"],
+  "publishTime": "09:00",
+  "timezone": "Europe/London",
+  "generateLeadDays": 2,
+  "requireApproval": false,
+  "minWords": 1100,
+  "maxWords": 2000,
+  "languages": ["en-GB"],
+  "author": {
+    "name": "Shroom Bros UK Editorial Team",
+    "role": "Botanical & Mycology Desk",
+    "bio": "Research and editorial desk for Shroom Bros UK covering strain profiles, discreet UK & international ordering, and harm-reduction literature."
+  },
+  "aiDisclosure": "Drafted with AI editorial assistance and verified against Shroom Bros UK's fact inventory and automated quality gates.",
+  "llmProvider": "gemini",
+  "llmModelEnv": "BLOG_LLM_MODEL",
+  "imageProvider": "gemini",
+  "imageModelEnv": "BLOG_IMAGE_MODEL",
+  "maxPostsPerRun": 1,
+  "weeklyCaps": {
+    "maxTokens": 120000,
+    "maxImages": 9,
+    "maxApiCalls": 30
+  },
+  "refreshAfterDays": 270,
+  "weeklyMix": ["commercial", "informational", "comparison"]
+}

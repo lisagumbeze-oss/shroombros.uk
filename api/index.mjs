@@ -14213,6 +14213,49 @@ function createApp(options) {
   };
   app.get("/sitemap.xml", handleSitemapRequest);
   app.get("/api/sitemap.xml", handleSitemapRequest);
+  const handleRssRequest = async (_req, res) => {
+    const base = "https://shroombros.uk";
+    const escapeXml = (str) => str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    let itemsXml = "";
+    try {
+      const blogRes = await listPublishedBlogPosts({ page: 1, limit: 48 });
+      itemsXml = blogRes.posts.map((post) => {
+        const link = `${base}/blog/${encodeURIComponent(post.slug)}`;
+        const pubDate = new Date(post.publishedAt).toUTCString();
+        return [
+          "    <item>",
+          `      <title>${escapeXml(post.title)}</title>`,
+          `      <link>${escapeXml(link)}</link>`,
+          `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
+          `      <pubDate>${pubDate}</pubDate>`,
+          `      <category>${escapeXml(post.category)}</category>`,
+          `      <description>${escapeXml(post.excerpt)}</description>`,
+          "    </item>"
+        ].join("\n");
+      }).join("\n");
+    } catch (err) {
+      console.error("[Shroom Bros UK] RSS feed DB query fallback:", err);
+    }
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+      "  <channel>",
+      "    <title>Shroom Bros UK \u2014 Blog &amp; News</title>",
+      `    <link>${base}/blog-news</link>`,
+      `    <atom:link href="${base}/rss.xml" rel="self" type="application/rss+xml" />`,
+      "    <description>Magic mushroom strain guides, discreet UK &amp; international ordering info, crypto payment guides, and mycology articles from Shroom Bros UK.</description>",
+      "    <language>en-gb</language>",
+      `    <lastBuildDate>${(/* @__PURE__ */ new Date()).toUTCString()}</lastBuildDate>`,
+      itemsXml,
+      "  </channel>",
+      "</rss>"
+    ].join("\n");
+    res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.status(200).send(xml);
+  };
+  app.get("/rss.xml", handleRssRequest);
+  app.get("/api/rss.xml", handleRssRequest);
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   app.get("/api/media/:id", async (req, res, next) => {
     try {

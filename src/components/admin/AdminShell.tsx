@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Boxes,
+  Calendar,
   ChevronRight,
   ClipboardCheck,
   FileSpreadsheet,
@@ -24,6 +25,7 @@ export type AdminSectionKey =
   | 'overview'
   | 'orders'
   | 'wholesale'
+  | 'auto-blog'
   | 'products'
   | 'categories'
   | 'inventory'
@@ -63,6 +65,13 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     path: '/admin/wholesale',
     allowedRoles: ['OWNER_ADMIN', 'CATALOGUE_MANAGER'],
     Icon: Boxes,
+  },
+  {
+    key: 'auto-blog',
+    label: 'Auto-Blog',
+    path: '/admin/auto-blog',
+    allowedRoles: ['OWNER_ADMIN', 'CATALOGUE_MANAGER'],
+    Icon: Calendar,
   },
   {
     key: 'products',

@@ -16,6 +16,7 @@ import {
 } from '../../services/authClient';
 import { AdminAcquisitionView } from './views/AdminAcquisitionView';
 import { AdminAuditView } from './views/AdminAuditView';
+import { AdminAutoBlogView } from './views/AdminAutoBlogView';
 import { AdminCategoriesView } from './views/AdminCategoriesView';
 import { AdminEmailOutboxView } from './views/AdminEmailOutboxView';
 import { AdminInventoryView } from './views/AdminInventoryView';
@@ -47,6 +48,10 @@ const SECTION_META: Record<AdminSectionKey, { title: string; subtitle: string }>
   wholesale: {
     title: 'Wholesale Tiers & Inquiries',
     subtitle: 'Review active public bulk discount tiers and manage 500+ unit wholesale quote requests.',
+  },
+  'auto-blog': {
+    title: 'Auto-Blog Engine & 12-Week Content Calendar',
+    subtitle: 'Monitor the 3x/week publishing schedule, automated quality gates, quarantine log, and kill switch.',
   },
   products: {
     title: 'Product Catalogue Management',
@@ -399,6 +404,8 @@ function AdminWorkspaceContent() {
         return <AdminOrdersView principal={principal} />;
       case 'wholesale':
         return <AdminWholesaleView />;
+      case 'auto-blog':
+        return <AdminAutoBlogView />;
       case 'products':
         return <AdminProductsView principal={principal} onNavigate={navigate} />;
       case 'categories':

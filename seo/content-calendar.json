@@ -1,0 +1,1064 @@
+{
+  "updatedAt": "2026-12-21T10:01:35.315Z",
+  "mode": "provided",
+  "weeksPlanned": 12,
+  "postsPerWeek": 3,
+  "entries": [
+    {
+      "id": "topic-001",
+      "week": 1,
+      "publishDate": "2026-12-23",
+      "publishDay": "Wednesday",
+      "keyword": "shroom chocolate bars",
+      "secondaryKeywords": [
+        "magic mushroom chocolate",
+        "magic mushroom chocolates",
+        "dark chocolate magic mushrooms"
+      ],
+      "intent": "commercial",
+      "contentType": "Buying Guide",
+      "workingTitle": "How to Choose Shroom Chocolate Bars in the UK: Cocoa Styles & Sizing",
+      "slug": "how-to-choose-shroom-chocolate-bars-in-the-uk-cocoa-styles-sizing",
+      "angle": "Dark vs milk vs flavoured bars, air-tight packaging, and 10%–30% wholesale tiers.",
+      "questionsToAnswer": [
+        "Which shroom chocolate bar should I choose?",
+        "How are shroom chocolate bars packaged for freshness?"
+      ],
+      "targetPage": "/product-category/shroom-chocolates",
+      "priority": 1,
+      "status": "scheduled",
+      "url": "/blog/how-to-choose-shroom-chocolate-bars-in-the-uk-cocoa-styles-sizing",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-chocolates"
+      ]
+    },
+    {
+      "id": "topic-002",
+      "week": 1,
+      "publishDate": "2026-12-25",
+      "publishDay": "Friday",
+      "keyword": "how to pay with crypto",
+      "secondaryKeywords": [
+        "pay with bitcoin for 5% off",
+        "crypto payment guide",
+        "5% off crypto payments"
+      ],
+      "intent": "informational",
+      "contentType": "How-To Guide",
+      "workingTitle": "How to Pay With Crypto on Shroom Bros UK and Save 5% Automatically",
+      "slug": "how-to-pay-with-crypto-on-shroom-bros-uk-and-save-5-automatically",
+      "angle": "Step-by-step BTC, ETH, LTC, and Monero checkout walkthrough with MoonPay & Coinbase.",
+      "questionsToAnswer": [
+        "How do I get 5% off with crypto?",
+        "Which cryptocurrencies are accepted?"
+      ],
+      "targetPage": "/how-to-pay-with-crypto",
+      "priority": 2,
+      "status": "scheduled",
+      "url": "/blog/how-to-pay-with-crypto-on-shroom-bros-uk-and-save-5-automatically",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /how-to-pay-with-crypto"
+      ]
+    },
+    {
+      "id": "topic-003",
+      "week": 1,
+      "publishDate": "2026-12-28",
+      "publishDay": "Monday",
+      "keyword": "dried penis envy",
+      "secondaryKeywords": [
+        "penis envy magic mushrooms",
+        "penis envy mushrooms"
+      ],
+      "intent": "comparison",
+      "contentType": "Strain Comparison",
+      "workingTitle": "Penis Envy vs Golden Teachers: Key Differences in Appearance & Profile",
+      "slug": "penis-envy-vs-golden-teachers-key-differences-in-appearance-profile",
+      "angle": "Objective botanical comparison of two flagship dried strains in our UK catalogue.",
+      "questionsToAnswer": [
+        "What makes Penis Envy different from Golden Teachers?",
+        "Which weight options are available?"
+      ],
+      "targetPage": "/shop/penis-envy-mushrooms",
+      "priority": 2,
+      "status": "scheduled",
+      "url": "/blog/penis-envy-vs-golden-teachers-key-differences-in-appearance-profile",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/penis-envy-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-004",
+      "week": 2,
+      "publishDate": "2026-12-30",
+      "publishDay": "Wednesday",
+      "keyword": "wholesale magic mushrooms",
+      "secondaryKeywords": [
+        "bulk magic mushrooms",
+        "wholesale shroom orders",
+        "bulk order discounts"
+      ],
+      "intent": "commercial",
+      "contentType": "Commercial Guide",
+      "workingTitle": "Wholesale & Bulk Magic Mushroom Orders UK: 6-Tier Mix-and-Match Explained",
+      "slug": "wholesale-bulk-magic-mushroom-orders-uk-6-tier-mix-and-match-explained",
+      "angle": "How to save 10% to 30% from 6+ units and generate a PDF Proforma Invoice before checkout.",
+      "questionsToAnswer": [
+        "What is the wholesale MOQ?",
+        "Can I get a PDF invoice before paying?"
+      ],
+      "targetPage": "/wholesale",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/wholesale-bulk-magic-mushroom-orders-uk-6-tier-mix-and-match-explained",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /wholesale"
+      ]
+    },
+    {
+      "id": "topic-005",
+      "week": 2,
+      "publishDate": "2027-01-01",
+      "publishDay": "Friday",
+      "keyword": "dried magic mushrooms",
+      "secondaryKeywords": [
+        "dried magic mushrooms uk",
+        "psilocybin mushrooms",
+        "dried psilocybin strains"
+      ],
+      "intent": "informational",
+      "contentType": "Storage & Care Guide",
+      "workingTitle": "How to Store Dried Magic Mushrooms & Edibles for Long-Term Freshness",
+      "slug": "how-to-store-dried-magic-mushrooms-edibles-for-long-term-freshness",
+      "angle": "Protecting air-tight pouches from light, humidity, and temperature fluctuations.",
+      "questionsToAnswer": [
+        "How should I store dried mushrooms at home?",
+        "Why does air-tight sealing matter?"
+      ],
+      "targetPage": "/product-category/magic-mushrooms",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/how-to-store-dried-magic-mushrooms-edibles-for-long-term-freshness",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/magic-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-006",
+      "week": 2,
+      "publishDate": "2027-01-04",
+      "publishDay": "Monday",
+      "keyword": "magic mushroom gummies",
+      "secondaryKeywords": [
+        "shroom gummies",
+        "shroom edibles",
+        "infused mushroom gummies"
+      ],
+      "intent": "comparison",
+      "contentType": "Format Comparison",
+      "workingTitle": "Shroom Gummies vs Shroom Chocolate Bars: Which Edible Format Fits You?",
+      "slug": "shroom-gummies-vs-shroom-chocolate-bars-which-edible-format-fits-you",
+      "angle": "Comparing flavour, portability, storage, and pack sizes across edibles.",
+      "questionsToAnswer": [
+        "Why choose gummies over chocolate bars?",
+        "Can I mix gummies and chocolates for bulk discounts?"
+      ],
+      "targetPage": "/product-category/shroom-gummies",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/shroom-gummies-vs-shroom-chocolate-bars-which-edible-format-fits-you",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-gummies"
+      ]
+    },
+    {
+      "id": "topic-007",
+      "week": 3,
+      "publishDate": "2027-01-06",
+      "publishDay": "Wednesday",
+      "keyword": "microdosing mushrooms",
+      "secondaryKeywords": [
+        "shroom capsules",
+        "microdose shroom capsules",
+        "wavy capsules"
+      ],
+      "intent": "commercial",
+      "contentType": "Category Spotlight",
+      "workingTitle": "Microdose Shroom Capsules UK: Choosing Pack Sizes & Discreet Delivery",
+      "slug": "microdose-shroom-capsules-uk-choosing-pack-sizes-discreet-delivery",
+      "angle": "Overview of wavy and microdose capsules with UK, EU, and international tracked dispatch.",
+      "questionsToAnswer": [
+        "Where can I order microdose capsules online?",
+        "How long does UK and EU delivery take?"
+      ],
+      "targetPage": "/product-category/shroom-capsules",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/microdose-shroom-capsules-uk-choosing-pack-sizes-discreet-delivery",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-capsules"
+      ]
+    },
+    {
+      "id": "topic-008",
+      "week": 3,
+      "publishDate": "2027-01-08",
+      "publishDay": "Friday",
+      "keyword": "shipping policy",
+      "secondaryKeywords": [
+        "uk and international delivery rates",
+        "discreet tracked shipping"
+      ],
+      "intent": "informational",
+      "contentType": "Shipping Explainer",
+      "workingTitle": "Discreet Tracked Shipping Explained: UK, Europe (DE/NL/ES) & Worldwide",
+      "slug": "discreet-tracked-shipping-explained-uk-europe-de-nl-es-worldwide",
+      "angle": "Same-day 11am dispatch cutoff, Free UK shipping over £500, and live parcel tracking.",
+      "questionsToAnswer": [
+        "How much is UK, EU, and international shipping?",
+        "When do orders qualify for free UK delivery?"
+      ],
+      "targetPage": "/shipping-policy",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/discreet-tracked-shipping-explained-uk-europe-de-nl-es-worldwide",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shipping-policy"
+      ]
+    },
+    {
+      "id": "topic-009",
+      "week": 3,
+      "publishDate": "2027-01-11",
+      "publishDay": "Monday",
+      "keyword": "blue meanie shrooms",
+      "secondaryKeywords": [
+        "blue magic mushrooms",
+        "blue meanie magic mushrooms"
+      ],
+      "intent": "comparison",
+      "contentType": "Strain Comparison",
+      "workingTitle": "Blue Meanies vs Makilla Gorilla: Comparing Two Sought-After Strains",
+      "slug": "blue-meanies-vs-makilla-gorilla-comparing-two-sought-after-strains",
+      "angle": "Blue-bruising heritage vs modern hybrid genetics in freeze-dried form.",
+      "questionsToAnswer": [
+        "Why do Blue Meanie mushrooms bruise blue?",
+        "Where can I order Blue Meanies online?"
+      ],
+      "targetPage": "/shop/blue-meanie-magic-mushrooms",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/blue-meanies-vs-makilla-gorilla-comparing-two-sought-after-strains",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/blue-meanie-magic-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-010",
+      "week": 4,
+      "publishDate": "2027-01-13",
+      "publishDay": "Wednesday",
+      "keyword": "dmt vape buy",
+      "secondaryKeywords": [
+        "dmt vape pens",
+        "dmt vape cartridges",
+        "dmt vapes uk"
+      ],
+      "intent": "commercial",
+      "contentType": "Buying Guide",
+      "workingTitle": "DMT Vape Pens, Cartridges & Batteries: Complete UK & Worldwide Buyer Guide",
+      "slug": "dmt-vape-pens-cartridges-batteries-complete-uk-worldwide-buyer-guide",
+      "angle": "Hardware overview, discreet unmarked packaging, and 5% off cryptocurrency settlement.",
+      "questionsToAnswer": [
+        "What DMT vape formats are stocked?",
+        "How fast are DMT vape orders dispatched?"
+      ],
+      "targetPage": "/product-category/dmt-vape",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/dmt-vape-pens-cartridges-batteries-complete-uk-worldwide-buyer-guide",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/dmt-vape"
+      ]
+    },
+    {
+      "id": "topic-011",
+      "week": 4,
+      "publishDate": "2027-01-15",
+      "publishDay": "Friday",
+      "keyword": "track your order",
+      "secondaryKeywords": [
+        "live uk parcel tracking",
+        "check order dispatch status"
+      ],
+      "intent": "informational",
+      "contentType": "How-To Guide",
+      "workingTitle": "How to Track Your Shroom Bros UK Parcel From Confirmation to Delivery",
+      "slug": "how-to-track-your-shroom-bros-uk-parcel-from-confirmation-to-delivery",
+      "angle": "Using SB-UK order references, automatic status emails, and Royal Mail tracking.",
+      "questionsToAnswer": [
+        "Where do I enter my SB-UK tracking reference?",
+        "Will I get email updates when my order ships?"
+      ],
+      "targetPage": "/track-your-order",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/how-to-track-your-shroom-bros-uk-parcel-from-confirmation-to-delivery",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /track-your-order"
+      ]
+    },
+    {
+      "id": "topic-012",
+      "week": 4,
+      "publishDate": "2027-01-18",
+      "publishDay": "Monday",
+      "keyword": "albino mvp mushroom",
+      "secondaryKeywords": [
+        "albino mvp mushrooms",
+        "freeze-dried albino mvp"
+      ],
+      "intent": "comparison",
+      "contentType": "Strain Spotlight",
+      "workingTitle": "Freeze-Dried vs Air-Dried Mushrooms: Inside the Albino MVP Strain",
+      "slug": "freeze-dried-vs-air-dried-mushrooms-inside-the-albino-mvp-strain",
+      "angle": "How freeze-drying preserves texture and appearance across premium strains.",
+      "questionsToAnswer": [
+        "What is Albino MVP?",
+        "How does freeze-drying affect storage?"
+      ],
+      "targetPage": "/shop/albino-mvp-mushrooms",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/freeze-dried-vs-air-dried-mushrooms-inside-the-albino-mvp-strain",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/albino-mvp-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-013",
+      "week": 5,
+      "publishDate": "2027-01-20",
+      "publishDay": "Wednesday",
+      "keyword": "magic mushroom deals",
+      "secondaryKeywords": [
+        "seasonal shroom offers",
+        "shroom bros discounts"
+      ],
+      "intent": "commercial",
+      "contentType": "Savings Guide",
+      "workingTitle": "How to Stack Savings on Shroom Bros UK: Crypto 5% OFF, Bulk Tiers & Free UK Shipping",
+      "slug": "how-to-stack-savings-on-shroom-bros-uk-crypto-5-off-bulk-tiers-free-uk-s",
+      "angle": "Clear breakdown of our best-of discount rules and £500 free UK shipping threshold.",
+      "questionsToAnswer": [
+        "Can I combine the 5% crypto discount with free UK shipping?",
+        "How do best-of wholesale rules work?"
+      ],
+      "targetPage": "/deals",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/how-to-stack-savings-on-shroom-bros-uk-crypto-5-off-bulk-tiers-free-uk-s",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /deals"
+      ]
+    },
+    {
+      "id": "topic-014",
+      "week": 5,
+      "publishDate": "2027-01-22",
+      "publishDay": "Friday",
+      "keyword": "official shroom bros uk website",
+      "secondaryKeywords": [
+        "verify official domain",
+        "authentic shroom bros channels"
+      ],
+      "intent": "informational",
+      "contentType": "Trust & Safety Guide",
+      "workingTitle": "How to Verify Official Shroom Bros UK Channels and Avoid Impersonators",
+      "slug": "how-to-verify-official-shroom-bros-uk-channels-and-avoid-impersonators",
+      "angle": "Checking https://shroombros.uk, support@shroombros.uk, and official WhatsApp support.",
+      "questionsToAnswer": [
+        "What is the official Shroom Bros UK domain?",
+        "How do I verify support emails?"
+      ],
+      "targetPage": "/official-website",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/how-to-verify-official-shroom-bros-uk-channels-and-avoid-impersonators",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /official-website"
+      ]
+    },
+    {
+      "id": "topic-015",
+      "week": 5,
+      "publishDate": "2027-01-25",
+      "publishDay": "Monday",
+      "keyword": "makilla gorilla magic mushrooms",
+      "secondaryKeywords": [
+        "gorilla wizard mushroom",
+        "makilla gorilla strain"
+      ],
+      "intent": "comparison",
+      "contentType": "Strain Comparison",
+      "workingTitle": "Makilla Gorilla vs Albino Penis Envy: Guide to High-Demand Dried Strains",
+      "slug": "makilla-gorilla-vs-albino-penis-envy-guide-to-high-demand-dried-strains",
+      "angle": "Comparing morphology, weight options, and collector interest.",
+      "questionsToAnswer": [
+        "What is the Gorilla Wizard / Makilla Gorilla strain?",
+        "Which pack weights are available?"
+      ],
+      "targetPage": "/shop/makilla-gorilla-magic-mushrooms",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/makilla-gorilla-vs-albino-penis-envy-guide-to-high-demand-dried-strains",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/makilla-gorilla-magic-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-016",
+      "week": 6,
+      "publishDate": "2027-01-27",
+      "publishDay": "Wednesday",
+      "keyword": "buy magic mushrooms uk",
+      "secondaryKeywords": [
+        "magic mushrooms uk",
+        "shroom bros",
+        "shroombros"
+      ],
+      "intent": "commercial",
+      "contentType": "Buyer Checklist",
+      "workingTitle": "First-Time UK Buyer Checklist: Minimum Order, Packaging & Payment Options",
+      "slug": "first-time-uk-buyer-checklist-minimum-order-packaging-payment-options",
+      "angle": "Everything first-time customers need to know before placing a £100+ GBP order.",
+      "questionsToAnswer": [
+        "What is the minimum order on Shroom Bros UK?",
+        "Which payment methods are supported?"
+      ],
+      "targetPage": "/",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/first-time-uk-buyer-checklist-minimum-order-packaging-payment-options",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /"
+      ]
+    },
+    {
+      "id": "topic-017",
+      "week": 6,
+      "publishDate": "2027-01-29",
+      "publishDay": "Friday",
+      "keyword": "shrooms with alcohol",
+      "secondaryKeywords": [
+        "alcohol and psilocybin",
+        "mixing alcohol with psilocybin guide"
+      ],
+      "intent": "informational",
+      "contentType": "Harm-Reduction Explainer",
+      "workingTitle": "Alcohol and Psilocybin: Key Harm-Reduction Facts Every Reader Should Know",
+      "slug": "alcohol-and-psilocybin-key-harm-reduction-facts-every-reader-should-know",
+      "angle": "Neutral, NHS-cited overview explaining why combining alcohol and psilocybin is discouraged.",
+      "questionsToAnswer": [
+        "Is it advisable to mix alcohol with psilocybin?",
+        "What official health resources cover alcohol safety?"
+      ],
+      "targetPage": "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/alcohol-and-psilocybin-key-harm-reduction-facts-every-reader-should-know",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/is-it-safe-to-mix-alcohol-with-psilocybin"
+      ]
+    },
+    {
+      "id": "topic-018",
+      "week": 6,
+      "publishDate": "2027-02-01",
+      "publishDay": "Monday",
+      "keyword": "payment policy",
+      "secondaryKeywords": [
+        "uk bank transfer and crypto payments",
+        "accepted payment methods"
+      ],
+      "intent": "comparison",
+      "contentType": "Payment Comparison",
+      "workingTitle": "UK Bank Transfer vs Cryptocurrency: Which Payment Method Is Faster & Cheaper?",
+      "slug": "uk-bank-transfer-vs-cryptocurrency-which-payment-method-is-faster-cheape",
+      "angle": "Comparing Faster Payments convenience against the automatic 5% crypto discount.",
+      "questionsToAnswer": [
+        "Does UK Bank Transfer or Crypto save more?",
+        "Which coins qualify for 5% off?"
+      ],
+      "targetPage": "/payment-policy",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/uk-bank-transfer-vs-cryptocurrency-which-payment-method-is-faster-cheape",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /payment-policy"
+      ]
+    },
+    {
+      "id": "topic-019",
+      "week": 7,
+      "publishDate": "2027-02-03",
+      "publishDay": "Wednesday",
+      "keyword": "shroom chocolate bars",
+      "secondaryKeywords": [
+        "magic mushroom chocolate",
+        "magic mushroom chocolates",
+        "dark chocolate magic mushrooms"
+      ],
+      "intent": "commercial",
+      "contentType": "International Guide",
+      "workingTitle": "Ordering Shroom Chocolate Bars Across Europe: Germany, Netherlands & Spain Shipping",
+      "slug": "ordering-shroom-chocolate-bars-across-europe-germany-netherlands-spain-s",
+      "angle": "How EU tracked delivery (£19.99, 3–7 business days) works for artisan chocolate bars.",
+      "questionsToAnswer": [
+        "Does Shroom Bros UK deliver shroom chocolates to Germany, Netherlands, and Spain?",
+        "How long does EU shipping take?"
+      ],
+      "targetPage": "/product-category/shroom-chocolates",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/ordering-shroom-chocolate-bars-across-europe-germany-netherlands-spain-s",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-chocolates"
+      ]
+    },
+    {
+      "id": "topic-020",
+      "week": 7,
+      "publishDate": "2027-02-05",
+      "publishDay": "Friday",
+      "keyword": "lemon tek magic mushrooms",
+      "secondaryKeywords": [
+        "how to lemon tek",
+        "lemon tek preparation guide"
+      ],
+      "intent": "informational",
+      "contentType": "Preparation Explainer",
+      "workingTitle": "What Is the Lemon Tek Method? Background, History & Common Questions",
+      "slug": "what-is-the-lemon-tek-method-background-history-common-questions",
+      "angle": "Educational overview of citrus preparation discussed across mycology communities.",
+      "questionsToAnswer": [
+        "What does lemon tek refer to?",
+        "Where can I read the full Shroom Bros UK lemon tek guide?"
+      ],
+      "targetPage": "/blog/how-to-lemon-tek-your-magic-mushrooms",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/what-is-the-lemon-tek-method-background-history-common-questions",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/how-to-lemon-tek-your-magic-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-021",
+      "week": 7,
+      "publishDate": "2027-02-08",
+      "publishDay": "Monday",
+      "keyword": "shroom capsules",
+      "secondaryKeywords": [],
+      "intent": "comparison",
+      "contentType": "Format Comparison",
+      "workingTitle": "Shroom Capsules vs Dried Mushrooms: Taste, Convenience & Portion Consistency",
+      "slug": "shroom-capsules-vs-dried-mushrooms-taste-convenience-portion-consistency",
+      "angle": "Side-by-side comparison for shoppers deciding between whole dried strains and capsules.",
+      "questionsToAnswer": [
+        "Why do buyers choose capsules over dried strains?",
+        "Do capsules qualify for wholesale tiers?"
+      ],
+      "targetPage": "/product-category/shroom-capsules",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/shroom-capsules-vs-dried-mushrooms-taste-convenience-portion-consistency",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-capsules"
+      ]
+    },
+    {
+      "id": "topic-022",
+      "week": 8,
+      "publishDate": "2027-02-10",
+      "publishDay": "Wednesday",
+      "keyword": "magic mushroom shop",
+      "secondaryKeywords": [
+        "shroom shop",
+        "buy psilocybin mushrooms online",
+        "online mushroom catalogue"
+      ],
+      "intent": "commercial",
+      "contentType": "Catalogue Tour",
+      "workingTitle": "Inside the Shroom Bros UK 220+ Product Catalogue: How to Filter & Find Your Match",
+      "slug": "inside-the-shroom-bros-uk-220-product-catalogue-how-to-filter-find-your-",
+      "angle": "Navigating categories, variants, price ranges, and instant WhatsApp support.",
+      "questionsToAnswer": [
+        "How many products are in the Shroom Bros UK catalogue?",
+        "How do product weight variants work?"
+      ],
+      "targetPage": "/shop",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/inside-the-shroom-bros-uk-220-product-catalogue-how-to-filter-find-your-",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop"
+      ]
+    },
+    {
+      "id": "topic-023",
+      "week": 8,
+      "publishDate": "2027-02-12",
+      "publishDay": "Friday",
+      "keyword": "returns and refund policy",
+      "secondaryKeywords": [
+        "7-day replacement coverage",
+        "returns and refunds"
+      ],
+      "intent": "informational",
+      "contentType": "Policy Explainer",
+      "workingTitle": "7-Day Damaged & Defective Item Coverage: How Shroom Bros UK Handles Replacements",
+      "slug": "7-day-damaged-defective-item-coverage-how-shroom-bros-uk-handles-replace",
+      "angle": "Step-by-step guide to submitting photo evidence and order references cleanly.",
+      "questionsToAnswer": [
+        "How many days do I have to report a damaged item?",
+        "What details should I email to support?"
+      ],
+      "targetPage": "/returns-and-refund",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/7-day-damaged-defective-item-coverage-how-shroom-bros-uk-handles-replace",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /returns-and-refund"
+      ]
+    },
+    {
+      "id": "topic-024",
+      "week": 8,
+      "publishDate": "2027-02-15",
+      "publishDay": "Monday",
+      "keyword": "blue mushroom psychedelic",
+      "secondaryKeywords": [
+        "blue meanie strain guide",
+        "blue psilocybin mushrooms guide"
+      ],
+      "intent": "comparison",
+      "contentType": "Science & Mycology",
+      "workingTitle": "Why Do Psilocybe Mushrooms Bruise Blue? A Mycology Primer",
+      "slug": "why-do-psilocybe-mushrooms-bruise-blue-a-mycology-primer",
+      "angle": "Exploring psilocin oxidation with references to the British Mycological Society.",
+      "questionsToAnswer": [
+        "What causes blue bruising on certain mushrooms?",
+        "Which strains are known for blue bruising?"
+      ],
+      "targetPage": "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/why-do-psilocybe-mushrooms-bruise-blue-a-mycology-primer",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/blue-meanie-magic-mushrooms-everything-you-need-to-know"
+      ]
+    },
+    {
+      "id": "topic-025",
+      "week": 9,
+      "publishDate": "2027-02-17",
+      "publishDay": "Wednesday",
+      "keyword": "wholesale magic mushrooms",
+      "secondaryKeywords": [
+        "bulk magic mushrooms",
+        "wholesale shroom orders",
+        "bulk order discounts"
+      ],
+      "intent": "commercial",
+      "contentType": "B2B Workflow Guide",
+      "workingTitle": "How to Generate and Share a Wholesale PDF Proforma Invoice Before Checkout",
+      "slug": "how-to-generate-and-share-a-wholesale-pdf-proforma-invoice-before-checko",
+      "angle": "Using the /wholesale builder, downloading A4 PDFs, emailing quotes, and 7-day resume links.",
+      "questionsToAnswer": [
+        "How long is a wholesale proforma quote link valid?",
+        "Can I export my wholesale cart to CSV?"
+      ],
+      "targetPage": "/wholesale",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/how-to-generate-and-share-a-wholesale-pdf-proforma-invoice-before-checko",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /wholesale"
+      ]
+    },
+    {
+      "id": "topic-026",
+      "week": 9,
+      "publishDate": "2027-02-19",
+      "publishDay": "Friday",
+      "keyword": "about shroom bros uk",
+      "secondaryKeywords": [
+        "who is shroom bros uk",
+        "our packaging and quality standards"
+      ],
+      "intent": "informational",
+      "contentType": "Behind the Brand",
+      "workingTitle": "Inside Shroom Bros UK Packaging Standards: Air-Tight Sealing & Sanitized Handling",
+      "slug": "inside-shroom-bros-uk-packaging-standards-air-tight-sealing-sanitized-ha",
+      "angle": "How parcels are prepared for freshness and complete outer-box discretion.",
+      "questionsToAnswer": [
+        "How does Shroom Bros UK seal orders?",
+        "Does outer packaging mention the store name?"
+      ],
+      "targetPage": "/about",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/inside-shroom-bros-uk-packaging-standards-air-tight-sealing-sanitized-ha",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /about"
+      ]
+    },
+    {
+      "id": "topic-027",
+      "week": 9,
+      "publishDate": "2027-02-22",
+      "publishDay": "Monday",
+      "keyword": "magic mushroom gummies",
+      "secondaryKeywords": [
+        "shroom gummies",
+        "shroom edibles",
+        "infused mushroom gummies"
+      ],
+      "intent": "comparison",
+      "contentType": "Buying Guide",
+      "workingTitle": "Top Fruit-Infused Shroom Gummies at Shroom Bros UK: Flavour & Pack Breakdown",
+      "slug": "top-fruit-infused-shroom-gummies-at-shroom-bros-uk-flavour-pack-breakdow",
+      "angle": "Comparing gummy varieties, pack sizes, and mix-and-match wholesale eligibility.",
+      "questionsToAnswer": [
+        "Which gummy flavours are available?",
+        "How should shroom gummies be stored?"
+      ],
+      "targetPage": "/product-category/shroom-gummies",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/top-fruit-infused-shroom-gummies-at-shroom-bros-uk-flavour-pack-breakdow",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-gummies"
+      ]
+    },
+    {
+      "id": "topic-028",
+      "week": 10,
+      "publishDate": "2027-02-24",
+      "publishDay": "Wednesday",
+      "keyword": "buy magic mushrooms uk",
+      "secondaryKeywords": [
+        "magic mushrooms uk",
+        "shroom bros",
+        "shroombros"
+      ],
+      "intent": "commercial",
+      "contentType": "International Guide",
+      "workingTitle": "Worldwide Tracked Delivery From Shroom Bros UK: Shipping to US, Canada & Australia",
+      "slug": "worldwide-tracked-delivery-from-shroom-bros-uk-shipping-to-us-canada-aus",
+      "angle": "International airmail rates (£29.99, 5–12 business days), GBP checkout, and crypto discounts.",
+      "questionsToAnswer": [
+        "Does Shroom Bros UK ship to the US, Canada, and Australia?",
+        "How much is international tracked shipping?"
+      ],
+      "targetPage": "/shipping-policy",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/worldwide-tracked-delivery-from-shroom-bros-uk-shipping-to-us-canada-aus",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shipping-policy"
+      ]
+    },
+    {
+      "id": "topic-029",
+      "week": 10,
+      "publishDate": "2027-02-26",
+      "publishDay": "Friday",
+      "keyword": "microdosing magic mushrooms guide",
+      "secondaryKeywords": [
+        "how to microdose mushrooms",
+        "microdosing guide"
+      ],
+      "intent": "informational",
+      "contentType": "Research Roundup",
+      "workingTitle": "What Academic Centres Are Studying About Psilocybin: Imperial College & Johns Hopkins",
+      "slug": "what-academic-centres-are-studying-about-psilocybin-imperial-college-joh",
+      "angle": "Neutral summary of published university research centres with verified academic links.",
+      "questionsToAnswer": [
+        "Which universities lead modern psilocybin research?",
+        "Where can I read peer-reviewed overviews?"
+      ],
+      "targetPage": "/blog/microdosing-magic-mushrooms",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/what-academic-centres-are-studying-about-psilocybin-imperial-college-joh",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/microdosing-magic-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-030",
+      "week": 10,
+      "publishDate": "2027-03-01",
+      "publishDay": "Monday",
+      "keyword": "shroom bros merch",
+      "secondaryKeywords": [
+        "official shroom shop apparel",
+        "shroom bros hoodies and tees"
+      ],
+      "intent": "comparison",
+      "contentType": "Merch Spotlight",
+      "workingTitle": "Official Shroom Bros UK Hoodies & Tees: Sizing, Care & Worldwide Dispatch",
+      "slug": "official-shroom-bros-uk-hoodies-tees-sizing-care-worldwide-dispatch",
+      "angle": "Highlighting official apparel and how merch counts toward store minimums and bulk tiers.",
+      "questionsToAnswer": [
+        "What official Shroom Bros UK apparel is available?",
+        "Does merch ship internationally?"
+      ],
+      "targetPage": "/product-category/merch",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/official-shroom-bros-uk-hoodies-tees-sizing-care-worldwide-dispatch",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/merch"
+      ]
+    },
+    {
+      "id": "topic-031",
+      "week": 11,
+      "publishDate": "2027-03-03",
+      "publishDay": "Wednesday",
+      "keyword": "dried magic mushrooms",
+      "secondaryKeywords": [
+        "dried magic mushrooms uk",
+        "psilocybin mushrooms",
+        "dried psilocybin strains"
+      ],
+      "intent": "commercial",
+      "contentType": "Category Guide",
+      "workingTitle": "How to Compare Dried Magic Mushroom Weight Options: From Single Packs to Bulk Tiers",
+      "slug": "how-to-compare-dried-magic-mushroom-weight-options-from-single-packs-to-",
+      "angle": "Understanding per-gram value across variants and 10%–30% wholesale tiers.",
+      "questionsToAnswer": [
+        "How do I get the best per-unit price on dried strains?",
+        "Do variants count toward the 6-unit wholesale MOQ?"
+      ],
+      "targetPage": "/product-category/magic-mushrooms",
+      "priority": 1,
+      "status": "queued",
+      "url": "/blog/how-to-compare-dried-magic-mushroom-weight-options-from-single-packs-to-",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/magic-mushrooms"
+      ]
+    },
+    {
+      "id": "topic-032",
+      "week": 11,
+      "publishDate": "2027-03-05",
+      "publishDay": "Friday",
+      "keyword": "frequently asked questions",
+      "secondaryKeywords": [
+        "shroom bros uk faq",
+        "ordering and shipping faq"
+      ],
+      "intent": "informational",
+      "contentType": "Q&A Digest",
+      "workingTitle": "10 Most Common Questions New Shroom Bros UK Customers Ask Before Ordering",
+      "slug": "10-most-common-questions-new-shroom-bros-uk-customers-ask-before-orderin",
+      "angle": "Direct, verified answers covering MOQ, payments, discreet shipping, and tracking.",
+      "questionsToAnswer": [
+        "What is the minimum order value?",
+        "How fast are orders dispatched?"
+      ],
+      "targetPage": "/faq",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/10-most-common-questions-new-shroom-bros-uk-customers-ask-before-orderin",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /faq"
+      ]
+    },
+    {
+      "id": "topic-033",
+      "week": 11,
+      "publishDate": "2027-03-08",
+      "publishDay": "Monday",
+      "keyword": "golden teacher magic mushrooms guide",
+      "secondaryKeywords": [
+        "golden teacher strain overview",
+        "golden teacher mushrooms guide"
+      ],
+      "intent": "comparison",
+      "contentType": "Strain Deep Dive",
+      "workingTitle": "Golden Teachers vs Blue Meanies: Classic Mushroom Strains Side by Side",
+      "slug": "golden-teachers-vs-blue-meanies-classic-mushroom-strains-side-by-side",
+      "angle": "Comparing history, visual traits, and availability in the Shroom Bros UK shop.",
+      "questionsToAnswer": [
+        "Why are Golden Teachers considered a classic strain?",
+        "How do they compare to Blue Meanies?"
+      ],
+      "targetPage": "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/golden-teachers-vs-blue-meanies-classic-mushroom-strains-side-by-side",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/golden-teacher-magic-mushrooms-everything-you-need-to-know"
+      ]
+    },
+    {
+      "id": "topic-034",
+      "week": 12,
+      "publishDate": "2027-03-10",
+      "publishDay": "Wednesday",
+      "keyword": "dmt vape buy",
+      "secondaryKeywords": [
+        "dmt vape pens",
+        "dmt vape cartridges",
+        "dmt vapes uk"
+      ],
+      "intent": "commercial",
+      "contentType": "Care & Compatibility",
+      "workingTitle": "DMT Vape Cartridges & Batteries: Storage, Handling & Order Dispatch Guide",
+      "slug": "dmt-vape-cartridges-batteries-storage-handling-order-dispatch-guide",
+      "angle": "Practical storage care, plain tracked delivery, and 7-day defective item coverage.",
+      "questionsToAnswer": [
+        "How should vape cartridges be stored?",
+        "What if a cartridge arrives damaged?"
+      ],
+      "targetPage": "/product-category/dmt-vape",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/dmt-vape-cartridges-batteries-storage-handling-order-dispatch-guide",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/dmt-vape"
+      ]
+    },
+    {
+      "id": "topic-035",
+      "week": 12,
+      "publishDate": "2027-03-12",
+      "publishDay": "Friday",
+      "keyword": "contact shroom bros uk",
+      "secondaryKeywords": [
+        "customer support",
+        "reach our uk support team"
+      ],
+      "intent": "informational",
+      "contentType": "Support Guide",
+      "workingTitle": "Getting Fast Help From Shroom Bros UK: Email, WhatsApp & Live Order Tracking",
+      "slug": "getting-fast-help-from-shroom-bros-uk-email-whatsapp-live-order-tracking",
+      "angle": "Support hours (Mon–Sat 9am–5pm UK), what to include in inquiries, and instant tracking.",
+      "questionsToAnswer": [
+        "When is Shroom Bros UK support open?",
+        "What is the fastest way to check an order?"
+      ],
+      "targetPage": "/contact-us",
+      "priority": 3,
+      "status": "queued",
+      "url": "/blog/getting-fast-help-from-shroom-bros-uk-email-whatsapp-live-order-tracking",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /contact-us"
+      ]
+    },
+    {
+      "id": "topic-036",
+      "week": 12,
+      "publishDate": "2027-03-15",
+      "publishDay": "Monday",
+      "keyword": "magic mushroom blog",
+      "secondaryKeywords": [
+        "shroom bros blog and news",
+        "psilocybin guides and articles"
+      ],
+      "intent": "comparison",
+      "contentType": "Quarterly Roundup",
+      "workingTitle": "Shroom Bros UK Essential Reading Index: Strain Guides, Crypto Setup & Wholesale",
+      "slug": "shroom-bros-uk-essential-reading-index-strain-guides-crypto-setup-wholes",
+      "angle": "Curated hub linking readers to our highest-value educational guides and categories.",
+      "questionsToAnswer": [
+        "Where can I find all Shroom Bros UK guides?",
+        "How often are new articles published?"
+      ],
+      "targetPage": "/blog-news",
+      "priority": 2,
+      "status": "queued",
+      "url": "/blog/shroom-bros-uk-essential-reading-index-strain-guides-crypto-setup-wholes",
+      "promotionChecklist": [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog-news"
+      ]
+    }
+  ]
+}
