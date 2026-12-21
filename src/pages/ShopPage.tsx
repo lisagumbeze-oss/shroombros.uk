@@ -22,10 +22,17 @@ export function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [sortMode, setSortMode] = useState<SortMode>('featured');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [isDemoCatalogue, setIsDemoCatalogue] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const pageSize = 24;
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedCategory, searchQuery, sortMode]);
 
   useEffect(() => {
     setSearchQuery(searchParams.get('q') ?? '');
@@ -100,6 +107,10 @@ export function ShopPage() {
   }, [products, selectedCategory, searchQuery, sortMode]);
 
   const showLiveCopy = !isDemoCatalogue && products.length > 0;
+  const totalPages = Math.max(1, Math.ceil(visibleProducts.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const pageStart = (safePage - 1) * pageSize;
+  const paginatedProducts = visibleProducts.slice(pageStart, pageStart + pageSize);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
@@ -212,9 +223,17 @@ export function ShopPage() {
       </div>
 
       {/* Results Count */}
-      <div className="mt-6 text-xs text-charcoal-muted tabular-nums">
-        Showing {visibleProducts.length} {showLiveCopy ? 'published' : 'approved demo'}{' '}
-        {visibleProducts.length === 1 ? 'item' : 'items'}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal-muted tabular-nums">
+        <span>
+          {visibleProducts.length > 0
+            ? `Showing ${pageStart + 1}–${Math.min(pageStart + pageSize, visibleProducts.length)} of ${visibleProducts.length} ${showLiveCopy ? 'published' : 'approved demo'} ${visibleProducts.length === 1 ? 'item' : 'items'}`
+            : `Showing 0 ${showLiveCopy ? 'published' : 'approved demo'} items`}
+        </span>
+        {totalPages > 1 && (
+          <span className="font-mono">
+            Page {safePage} of {totalPages}
+          </span>
+        )}
       </div>
 
       {/* Product Grid */}
@@ -248,11 +267,43 @@ export function ShopPage() {
           </button>
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <>
+          <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {paginatedProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+
+          {totalPages > 1 && (
+            <div className="mt-10 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => {
+                  setCurrentPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="min-h-[40px] rounded-md border border-charcoal/20 bg-paper px-4 text-xs font-semibold text-charcoal hover:border-forest hover:text-forest disabled:opacity-40"
+              >
+                ← Previous
+              </button>
+              <span className="font-mono text-xs text-charcoal-muted tabular-nums">
+                Page {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => {
+                  setCurrentPage((p) => Math.min(totalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="min-h-[40px] rounded-md border border-charcoal/20 bg-paper px-4 text-xs font-semibold text-charcoal hover:border-forest hover:text-forest disabled:opacity-40"
+              >
+                Next →
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

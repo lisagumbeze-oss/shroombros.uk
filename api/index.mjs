@@ -5597,7 +5597,7 @@ async function listPublishedProducts(filters) {
   const categoryFilter = sanitizeCategoryQuery(filters?.category);
   const searchFilter = sanitizeSearchQuery(filters?.q);
   const page = Math.max(1, Math.floor(filters?.page ?? 1));
-  const limit = Math.min(50, Math.max(1, Math.floor(filters?.limit ?? 24)));
+  const limit = Math.min(500, Math.max(1, Math.floor(filters?.limit ?? 300)));
   const offset = (page - 1) * limit;
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -9647,7 +9647,10 @@ function createApp(options) {
       }
       const category = typeof req.query.category === "string" ? req.query.category : void 0;
       const q = typeof req.query.q === "string" ? req.query.q : void 0;
-      const { page, limit } = sanitizePaginationQuery(req.query.page, req.query.limit);
+      const rawPage = Number(req.query.page ?? 1);
+      const rawLimit = Number(req.query.limit ?? 300);
+      const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+      const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(500, Math.floor(rawLimit)) : 300;
       const result = await listPublishedProducts({ category, q, page, limit });
       res.json({
         isDemoCatalogue: result.isDemoCatalogue,

@@ -5,6 +5,7 @@ export interface CatalogueApiResponse {
   isDemoCatalogue: boolean;
   currency: 'GBP';
   count: number;
+  total?: number;
   products: PublicProduct[];
 }
 
@@ -18,6 +19,8 @@ export interface GovernanceAccessProbeResult {
 export async function fetchPublishedCatalogueWithMeta(filters?: {
   category?: string;
   q?: string;
+  page?: number;
+  limit?: number;
 }): Promise<CatalogueApiResponse> {
   const params = new URLSearchParams();
   if (filters?.category && filters.category !== 'All') {
@@ -26,6 +29,10 @@ export async function fetchPublishedCatalogueWithMeta(filters?: {
   if (filters?.q && filters.q.trim().length > 0) {
     params.set('q', filters.q.trim());
   }
+  if (filters?.page) {
+    params.set('page', String(filters.page));
+  }
+  params.set('limit', String(filters?.limit ?? 300));
   const queryString = params.toString();
   const url = queryString ? `/api/catalogue?${queryString}` : '/api/catalogue';
 

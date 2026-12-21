@@ -73,7 +73,7 @@ export async function listPublishedProducts(filters?: {
   const categoryFilter = sanitizeCategoryQuery(filters?.category);
   const searchFilter = sanitizeSearchQuery(filters?.q);
   const page = Math.max(1, Math.floor(filters?.page ?? 1));
-  const limit = Math.min(50, Math.max(1, Math.floor(filters?.limit ?? 24)));
+  const limit = Math.min(500, Math.max(1, Math.floor(filters?.limit ?? 300)));
   const offset = (page - 1) * limit;
 
   const db = getDb();

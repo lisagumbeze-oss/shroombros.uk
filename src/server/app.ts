@@ -285,7 +285,10 @@ export function createApp(options?: CreateAppOptions): Express {
       }
       const category = typeof req.query.category === 'string' ? req.query.category : undefined;
       const q = typeof req.query.q === 'string' ? req.query.q : undefined;
-      const { page, limit } = sanitizePaginationQuery(req.query.page, req.query.limit);
+      const rawPage = Number(req.query.page ?? 1);
+      const rawLimit = Number(req.query.limit ?? 300);
+      const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+      const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(500, Math.floor(rawLimit)) : 300;
 
       const result = await listPublishedProducts({ category, q, page, limit });
       res.json({
