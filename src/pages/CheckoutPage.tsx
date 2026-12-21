@@ -15,6 +15,7 @@ import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
 import { formatGbp } from '../shared/compliance';
+import { calculateSeasonalPromoDiscount } from '../shared/seasonalPromo';
 
 type PaymentMethod = 'bank_transfer' | 'crypto';
 type ShippingMethod = 'uk' | 'europe' | 'international';
@@ -170,10 +171,16 @@ export function CheckoutPage() {
   const shippingMethod = resolveShippingMethodForCountry(selectedCountry);
   const selectedShipping = SHIPPING_OPTIONS[shippingMethod];
   const shippingGbp = selectedShipping.getCostGbp(subtotalGbp);
+  const seasonalPromo = calculateSeasonalPromoDiscount(subtotalGbp, {
+    hasBulkTierDiscount: totalBulkSavingsGbp > 0,
+  });
+  const seasonalDiscountGbp = seasonalPromo.discountGbp;
+  const discountedSubtotalGbp = Math.max(0, subtotalGbp - seasonalDiscountGbp);
   const cryptoDiscountGbp =
-    paymentMethod === 'crypto' ? Math.round(subtotalGbp * 0.05 * 100) / 100 : 0;
-  const potentialCryptoSavingsGbp = Math.round(subtotalGbp * 0.05 * 100) / 100;
-  const totalGbp = Math.round((subtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
+    paymentMethod === 'crypto' ? Math.round(discountedSubtotalGbp * 0.05 * 100) / 100 : 0;
+  const potentialCryptoSavingsGbp = Math.round(discountedSubtotalGbp * 0.05 * 100) / 100;
+  const totalGbp =
+    Math.round((discountedSubtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
   const resolvedCountry =
     selectedCountry === 'Other International' ? customCountry.trim() : selectedCountry;
 
@@ -670,6 +677,12 @@ export function CheckoutPage() {
                 <div className="flex justify-between text-emerald-700">
                   <span className="font-semibold">Wholesale Tier Savings Included</span>
                   <span className="font-bold">-{formatGbp(totalBulkSavingsGbp)}</span>
+                </div>
+              )}
+              {seasonalDiscountGbp > 0 && seasonalPromo.appliedLabel && (
+                <div className="flex justify-between text-forest">
+                  <span className="font-semibold">{seasonalPromo.appliedLabel}</span>
+                  <span className="font-bold">-{formatGbp(seasonalDiscountGbp)}</span>
                 </div>
               )}
               {cryptoDiscountGbp > 0 && (

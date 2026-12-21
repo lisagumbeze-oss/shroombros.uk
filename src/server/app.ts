@@ -70,6 +70,7 @@ import {
   type OrderStatus,
 } from './repositories/ordersRepository.ts';
 import { getSocialProofFeed } from './repositories/socialProofRepository.ts';
+import { calculateSeasonalPromoDiscount } from '../shared/seasonalPromo.ts';
 import { getLineTotalGbp, WHOLESALE_CONFIG } from '../shared/wholesale.ts';
 import {
   bulkTransitionProductWorkflowsInDb,
@@ -2009,6 +2010,7 @@ export function createApp(options?: CreateAppOptions): Express {
       }
 
       let subtotalGbp = 0;
+      let hasBulkTierDiscount = false;
       const lines: string[] = [];
       const orderItems: Array<{
         sku: string;
@@ -2030,6 +2032,7 @@ export function createApp(options?: CreateAppOptions): Express {
         if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
         // Recompute authoritative tiered unit price on the server
         const tiered = getLineTotalGbp(rawBase, rawSale, qty);
+        if (tiered.discountPercent > 0) hasBulkTierDiscount = true;
         subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? 'Product');
         const variantLabel = String(item.variantLabel ?? 'Standard');
@@ -2059,9 +2062,25 @@ export function createApp(options?: CreateAppOptions): Express {
               ? 0
               : 9.99;
       const resolvedCountry = country || 'United Kingdom';
+      const seasonalPromo = calculateSeasonalPromoDiscount(subtotalGbp, {
+        hasBulkTierDiscount,
+      });
+      const seasonalDiscountGbp = seasonalPromo.discountGbp;
+      const discountedSubtotalGbp = Math.max(0, subtotalGbp - seasonalDiscountGbp);
       const cryptoDiscountGbp =
-        paymentMethod === 'crypto' ? Math.round(subtotalGbp * 0.05 * 100) / 100 : 0;
-      const totalGbp = Math.round((subtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
+        paymentMethod === 'crypto' ? Math.round(discountedSubtotalGbp * 0.05 * 100) / 100 : 0;
+      const totalGbp =
+        Math.round((discountedSubtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
+
+      const discountNotes = [
+        notes,
+        seasonalDiscountGbp > 0 && seasonalPromo.appliedLabel
+          ? `${seasonalPromo.appliedLabel} (-£${seasonalDiscountGbp.toFixed(2)})`
+          : '',
+        cryptoDiscountGbp > 0 ? `5% Crypto Discount (-£${cryptoDiscountGbp.toFixed(2)})` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
 
       const savedOrder = await createOrder({
         customerName: fullName,
@@ -2077,12 +2096,7 @@ export function createApp(options?: CreateAppOptions): Express {
         shippingGbp,
         totalGbp,
         items: orderItems,
-        customerNotes:
-          cryptoDiscountGbp > 0
-            ? [notes, `5% Crypto Discount applied (-£${cryptoDiscountGbp.toFixed(2)})`]
-              .filter(Boolean)
-              .join(' | ')
-            : notes,
+        customerNotes: discountNotes,
         excludeFromSocialProof: Boolean(body.excludeFromSocialProof),
       });
 
@@ -2113,6 +2127,8 @@ export function createApp(options?: CreateAppOptions): Express {
         shippingMethod,
         shippingLabel,
         subtotalGbp,
+        seasonalDiscountGbp,
+        seasonalPromoLabel: seasonalPromo.appliedLabel,
         cryptoDiscountGbp,
         shippingGbp,
         totalGbp,

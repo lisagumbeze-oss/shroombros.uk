@@ -3,6 +3,7 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
 import { formatGbp } from '../../shared/compliance';
+import { calculateSeasonalPromoDiscount } from '../../shared/seasonalPromo';
 import { getNextTier } from '../../shared/wholesale';
 import { MediaFrame } from '../ui/MediaFrame';
 
@@ -195,6 +196,30 @@ export function BagDrawer() {
                 <span className="tabular-nums">-{formatGbp(totalBulkSavingsGbp)}</span>
               </div>
             )}
+
+            {(() => {
+              const promo = calculateSeasonalPromoDiscount(subtotalGbp, {
+                hasBulkTierDiscount: totalBulkSavingsGbp > 0,
+              });
+              if (!promo.active) return null;
+              if (promo.discountGbp > 0 && promo.appliedLabel) {
+                return (
+                  <div className="mb-2 flex items-center justify-between text-xs font-bold text-forest">
+                    <span>{promo.appliedLabel}</span>
+                    <span className="tabular-nums">-{formatGbp(promo.discountGbp)}</span>
+                  </div>
+                );
+              }
+              if (promo.nextTier && promo.remainingForNextTierGbp > 0) {
+                return (
+                  <p className="mb-2 rounded-lg bg-[#fdf3f9] px-2.5 py-1.5 text-[11px] font-semibold text-forest">
+                    Add {formatGbp(promo.remainingForNextTierGbp)} more for{' '}
+                    <strong>£{promo.nextTier.discountGbp} OFF</strong> ({promo.campaignName})!
+                  </p>
+                );
+              }
+              return null;
+            })()}
 
             <div className="flex items-center justify-between text-sm">
               <span className="text-charcoal-muted">Subtotal (GBP)</span>

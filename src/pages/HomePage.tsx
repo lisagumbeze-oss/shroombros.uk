@@ -19,6 +19,7 @@ import {
   submitNewsletterPlaceholder,
 } from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
+import { ACTIVE_SEASONAL_CAMPAIGN, isSeasonalPromoActive } from '../shared/seasonalPromo';
 import type { PublicProduct } from '../shared/types';
 
 interface HomeBlogPreview {
@@ -297,6 +298,33 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Auto-Scheduled Seasonal Promo Strip */}
+      {isSeasonalPromoActive() && (
+        <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-forest/25 bg-gradient-to-r from-[#fdf3f9] via-white to-[#effbfa] px-5 py-4 shadow-2xs sm:flex-row sm:items-center sm:px-7">
+            <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
+              <span className="rounded-full bg-forest px-3 py-1 text-[11px] font-extrabold tracking-wider text-white uppercase">
+                {ACTIVE_SEASONAL_CAMPAIGN.shortBadge}
+              </span>
+              <span className="font-bold text-[#191919]">
+                {ACTIVE_SEASONAL_CAMPAIGN.headline}
+              </span>
+              <span className="text-charcoal-muted">
+                · £15 OFF £250+ · £35 OFF £400+ · Ends 3 Jan 2027 GMT
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/deals')}
+              className="sb-btn-press inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl bg-forest px-4 text-xs font-bold text-white hover:bg-forest-deep"
+            >
+              <span>View Deals</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* 2. Shop by Category Visual Showcase */}
       {categoryShowcase.length > 0 && (

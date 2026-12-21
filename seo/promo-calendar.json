@@ -1,0 +1,77 @@
+{
+  "store": "Shroom Bros UK",
+  "domain": "https://shroombros.uk",
+  "location": "United Kingdom",
+  "timezone": "Europe/London",
+  "currency": "GBP",
+  "generatedAt": "2026-12-21T08:50:00Z",
+  "activeCampaignId": "winter-festive-2026",
+  "occasions": [
+    {
+      "id": "winter-festive-2026",
+      "name": "Winter Solstice & Boxing Day Event",
+      "startDate": "2026-12-21T00:00:00Z",
+      "endDate": "2027-01-03T23:59:59Z",
+      "type": "shopping_holiday",
+      "relevance": "high",
+      "leadTimeDays": 0,
+      "status": "ACTIVE",
+      "recommendedMechanic": "Spend & Save (£15 off £250+, £35 off £400+) + Free UK Shipping > £500 + 5% OFF Crypto"
+    },
+    {
+      "id": "new-year-reset-2027",
+      "name": "New Year Wellness & Microdose Reset",
+      "startDate": "2027-01-04T00:00:00Z",
+      "endDate": "2027-01-18T23:59:59Z",
+      "type": "seasonal",
+      "relevance": "high",
+      "leadTimeDays": 3,
+      "status": "QUEUED",
+      "recommendedMechanic": "Microdose Capsules & Tea category spotlight + £20 off £300+"
+    },
+    {
+      "id": "jan-payday-2027",
+      "name": "January UK Payday Weekend",
+      "startDate": "2027-01-28T00:00:00Z",
+      "endDate": "2027-02-01T23:59:59Z",
+      "type": "payday",
+      "relevance": "medium",
+      "leadTimeDays": 2,
+      "status": "QUEUED",
+      "recommendedMechanic": "Weekend Flash Bundles + 5% OFF Crypto"
+    },
+    {
+      "id": "valentines-2027",
+      "name": "Valentine's Day Bundles",
+      "startDate": "2027-02-07T00:00:00Z",
+      "endDate": "2027-02-15T23:59:59Z",
+      "type": "gifting",
+      "relevance": "high",
+      "leadTimeDays": 7,
+      "status": "QUEUED",
+      "recommendedMechanic": "Chocolates & Gummies Pairing Promo"
+    },
+    {
+      "id": "feb-payday-2027",
+      "name": "Late Winter Payday Drop",
+      "startDate": "2027-02-26T00:00:00Z",
+      "endDate": "2027-03-01T23:59:59Z",
+      "type": "payday",
+      "relevance": "medium",
+      "leadTimeDays": 2,
+      "status": "QUEUED",
+      "recommendedMechanic": "Spend £250+ Free Priority UK Delivery"
+    },
+    {
+      "id": "spring-equinox-2027",
+      "name": "UK Spring Awakening Event",
+      "startDate": "2027-03-18T00:00:00Z",
+      "endDate": "2027-03-28T23:59:59Z",
+      "type": "seasonal",
+      "relevance": "high",
+      "leadTimeDays": 5,
+      "status": "QUEUED",
+      "recommendedMechanic": "New Season Strain Spotlight + Tiered Spend & Save"
+    }
+  ]
+}

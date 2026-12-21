@@ -1,0 +1,17 @@
+{
+  "campaigns": [
+    {
+      "id": "winter-festive-2026",
+      "name": "Winter Solstice & Boxing Day Event",
+      "startedAt": "2026-12-21T00:00:00Z",
+      "endsAt": "2027-01-03T23:59:59Z",
+      "heroMechanic": "Spend & Save: £15 off £250+, £35 off £400+ (automatic, best-of with wholesale tiers)",
+      "supportingMechanics": [
+        "Free Tracked UK Shipping over £500",
+        "Automatic 5% OFF Cryptocurrency payments"
+      ],
+      "landingUrl": "/deals",
+      "status": "ACTIVE"
+    }
+  ]
+}

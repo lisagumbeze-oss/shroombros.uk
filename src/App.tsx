@@ -19,6 +19,7 @@ import { BlogPage } from './pages/BlogPage';
 import { BlogPostPage } from './pages/BlogPostPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { ContactPage } from './pages/ContactPage';
+import { DealsPage } from './pages/DealsPage';
 import { DeliveryReturnsPage } from './pages/DeliveryReturnsPage';
 import { FaqPage } from './pages/FaqPage';
 import { HomePage } from './pages/HomePage';
@@ -41,6 +42,9 @@ function StorefrontRoutes() {
   }
   if (currentPath === '/shop' || currentPath.startsWith('/product-category/')) {
     return <ShopPage />;
+  }
+  if (currentPath === '/deals' || currentPath === '/winter-sale') {
+    return <DealsPage />;
   }
   if (currentPath === '/wholesale' || currentPath === '/bulk-orders') {
     return <WholesalePage />;

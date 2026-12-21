@@ -7725,6 +7725,81 @@ async function getSocialProofFeed() {
   return payload;
 }
 
+// src/shared/seasonalPromo.ts
+var ACTIVE_SEASONAL_CAMPAIGN = {
+  id: "winter-festive-2026",
+  enabled: true,
+  name: "Winter & Boxing Day Event",
+  shortBadge: "Winter Deals",
+  headline: "Save Up to \xA335 Automatically This Winter",
+  subheadline: "Spend \xA3250+ for \xA315 OFF or \xA3400+ for \xA335 OFF automatically at checkout \u2014 plus Free UK Shipping over \xA3500 and an extra 5% OFF with Crypto.",
+  startsAtIso: "2026-12-21T00:00:00Z",
+  endsAtIso: "2027-01-03T23:59:59Z",
+  timezoneLabel: "GMT (UK)",
+  spendTiers: [
+    { id: "winter-t1", minSpendGbp: 250, discountGbp: 15, label: "\xA315 OFF (\xA3250+)" },
+    { id: "winter-t2", minSpendGbp: 400, discountGbp: 35, label: "\xA335 OFF (\xA3400+)" }
+  ],
+  nextCampaignTeaser: "New Year Wellness & Microdose Reset begins 4 January 2027."
+};
+function isSeasonalPromoActive(nowMs = Date.now()) {
+  if (typeof process !== "undefined" && process.env?.PROMO_ENGINE_ENABLED === "false") {
+    return false;
+  }
+  if (!ACTIVE_SEASONAL_CAMPAIGN.enabled) return false;
+  const start = Date.parse(ACTIVE_SEASONAL_CAMPAIGN.startsAtIso);
+  const end = Date.parse(ACTIVE_SEASONAL_CAMPAIGN.endsAtIso);
+  return nowMs >= start && nowMs <= end;
+}
+function calculateSeasonalPromoDiscount(subtotalGbp, options) {
+  const nowMs = options?.nowMs ?? Date.now();
+  const active = isSeasonalPromoActive(nowMs);
+  const campaignName = ACTIVE_SEASONAL_CAMPAIGN.name;
+  if (!active || subtotalGbp <= 0) {
+    return {
+      active,
+      campaignName,
+      discountGbp: 0,
+      appliedLabel: null,
+      nextTier: active ? ACTIVE_SEASONAL_CAMPAIGN.spendTiers[0] ?? null : null,
+      remainingForNextTierGbp: active && ACTIVE_SEASONAL_CAMPAIGN.spendTiers[0] ? Math.max(0, ACTIVE_SEASONAL_CAMPAIGN.spendTiers[0].minSpendGbp - subtotalGbp) : 0,
+      suppressedByBulkTier: false
+    };
+  }
+  if (options?.hasBulkTierDiscount) {
+    return {
+      active: true,
+      campaignName,
+      discountGbp: 0,
+      appliedLabel: null,
+      nextTier: null,
+      remainingForNextTierGbp: 0,
+      suppressedByBulkTier: true
+    };
+  }
+  const subtotalPence = Math.round(subtotalGbp * 100);
+  let matched = null;
+  let nextTier = null;
+  for (const tier of ACTIVE_SEASONAL_CAMPAIGN.spendTiers) {
+    if (subtotalPence >= Math.round(tier.minSpendGbp * 100)) {
+      matched = tier;
+    } else if (!nextTier) {
+      nextTier = tier;
+    }
+  }
+  const discountGbp = matched ? matched.discountGbp : 0;
+  const remainingForNextTierGbp = nextTier ? Math.max(0, Math.round((nextTier.minSpendGbp - subtotalGbp) * 100) / 100) : 0;
+  return {
+    active: true,
+    campaignName,
+    discountGbp,
+    appliedLabel: matched ? `${campaignName}: ${matched.label}` : null,
+    nextTier,
+    remainingForNextTierGbp,
+    suppressedByBulkTier: false
+  };
+}
+
 // src/shared/wholesale.ts
 var WHOLESALE_CONFIG = {
   enabled: true,
@@ -12772,6 +12847,7 @@ function createApp(options) {
         return;
       }
       let subtotalGbp = 0;
+      let hasBulkTierDiscount = false;
       const lines = [];
       const orderItems = [];
       for (const item of rawItems) {
@@ -12783,6 +12859,7 @@ function createApp(options) {
         const rawSale = item.salePriceGbp !== void 0 && item.salePriceGbp !== null ? Number(item.salePriceGbp) : null;
         if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
         const tiered = getLineTotalGbp(rawBase, rawSale, qty);
+        if (tiered.discountPercent > 0) hasBulkTierDiscount = true;
         subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? "Product");
         const variantLabel = String(item.variantLabel ?? "Standard");
@@ -12798,8 +12875,18 @@ function createApp(options) {
       const shippingLabel = shippingMethod === "europe" ? "European Shipping" : shippingMethod === "international" ? "International Shipping" : "UK Shipping";
       const shippingGbp = shippingMethod === "europe" ? 19.99 : shippingMethod === "international" ? 29.99 : subtotalGbp > 500 ? 0 : 9.99;
       const resolvedCountry = country || "United Kingdom";
-      const cryptoDiscountGbp = paymentMethod === "crypto" ? Math.round(subtotalGbp * 0.05 * 100) / 100 : 0;
-      const totalGbp = Math.round((subtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
+      const seasonalPromo = calculateSeasonalPromoDiscount(subtotalGbp, {
+        hasBulkTierDiscount
+      });
+      const seasonalDiscountGbp = seasonalPromo.discountGbp;
+      const discountedSubtotalGbp = Math.max(0, subtotalGbp - seasonalDiscountGbp);
+      const cryptoDiscountGbp = paymentMethod === "crypto" ? Math.round(discountedSubtotalGbp * 0.05 * 100) / 100 : 0;
+      const totalGbp = Math.round((discountedSubtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
+      const discountNotes = [
+        notes,
+        seasonalDiscountGbp > 0 && seasonalPromo.appliedLabel ? `${seasonalPromo.appliedLabel} (-\xA3${seasonalDiscountGbp.toFixed(2)})` : "",
+        cryptoDiscountGbp > 0 ? `5% Crypto Discount (-\xA3${cryptoDiscountGbp.toFixed(2)})` : ""
+      ].filter(Boolean).join(" | ");
       const savedOrder = await createOrder({
         customerName: fullName,
         customerEmail: email,
@@ -12814,7 +12901,7 @@ function createApp(options) {
         shippingGbp,
         totalGbp,
         items: orderItems,
-        customerNotes: cryptoDiscountGbp > 0 ? [notes, `5% Crypto Discount applied (-\xA3${cryptoDiscountGbp.toFixed(2)})`].filter(Boolean).join(" | ") : notes,
+        customerNotes: discountNotes,
         excludeFromSocialProof: Boolean(body.excludeFromSocialProof)
       });
       const emailDispatch = await sendOrderEmails({
@@ -12842,6 +12929,8 @@ function createApp(options) {
         shippingMethod,
         shippingLabel,
         subtotalGbp,
+        seasonalDiscountGbp,
+        seasonalPromoLabel: seasonalPromo.appliedLabel,
         cryptoDiscountGbp,
         shippingGbp,
         totalGbp,
