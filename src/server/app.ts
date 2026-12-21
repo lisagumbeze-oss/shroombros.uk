@@ -2413,11 +2413,23 @@ export function createApp(options?: CreateAppOptions): Express {
         listPublishedProducts({ page: 1, limit: 500 }),
         listPublishedBlogPosts({ page: 1, limit: 48 }),
       ]);
+      const seenCategories = new Set<string>();
       for (const product of catalogueRes.products) {
         urls.push({
           loc: `${base}/shop/${encodeURIComponent(product.slug)}`,
           priority: '0.8',
         });
+        const catSlug = product.category
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        if (catSlug && !seenCategories.has(catSlug)) {
+          seenCategories.add(catSlug);
+          urls.push({
+            loc: `${base}/product-category/${encodeURIComponent(catSlug)}`,
+            priority: '0.85',
+          });
+        }
       }
       for (const post of blogRes.posts) {
         urls.push({

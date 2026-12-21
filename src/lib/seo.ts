@@ -11,14 +11,44 @@ export interface RouteSeoConfig {
 
 const ROUTE_SEO_MAP: Record<string, Omit<RouteSeoConfig, 'canonicalPath'>> = {
   '/': {
-    title: 'Shroom Bros UK — Official UK Online Magic Mushroom Shop',
+    title: 'Buy Magic Mushrooms UK | Shroom Chocolate, Gummies & Shop — Shroom Bros UK',
     description:
-      'Shop dried magic mushrooms, shroom gummies, chocolates, and microdose capsules in the UK. Discreet tracked UK, EU & Worldwide shipping, 5% OFF Crypto, and bulk wholesale tiers.',
+      "UK's #1 magic mushroom shop. Buy dried magic mushrooms, shroom chocolate bars, gummies & microdose capsules online with discreet tracked UK delivery & 5% OFF Crypto.",
   },
   '/shop': {
-    title: 'Shop Magic Mushrooms, Gummies & Chocolates UK | Shroom Bros UK',
+    title: 'Shop Magic Mushrooms, Shroom Chocolates & Gummies UK | Shroom Bros UK',
     description:
-      'Browse 220+ curated products at Shroom Bros UK. Minimum order £100, automatic 5% OFF Crypto payments, bulk discounts up to 15%, and Free UK shipping over £500.',
+      'Browse 220+ curated magic mushrooms, shroom chocolate bars, gummies, and wavy capsules at Shroom Bros UK. Min. order £100, 5% OFF Crypto & Free UK shipping over £500.',
+  },
+  '/product-category/shroom-chocolates': {
+    title: 'Magic Mushroom Chocolate Bars UK | Shroom Chocolate — Shroom Bros UK',
+    description:
+      'Shop artisan magic mushroom chocolate bars and shroom chocolates online in the UK. Discreet tracked UK delivery (Free over £500), bulk discounts up to 15% & 5% OFF Crypto.',
+  },
+  '/product-category/shroom-gummies': {
+    title: 'Magic Mushroom Gummies & Shroom Edibles UK | Shroom Bros UK',
+    description:
+      'Buy fruit-infused magic mushroom gummies and shroom edibles online in the UK. Air-tight sealed, discreet tracked delivery, bulk discounts up to 15% & 5% OFF Crypto.',
+  },
+  '/product-category/magic-mushrooms': {
+    title: 'Buy Dried Magic Mushrooms UK | Golden Teachers & Strains — Shroom Bros UK',
+    description:
+      'Shop dried magic mushrooms online in the UK including Golden Teachers, Blue Meanies, Jedi Mind Fuck & Penis Envy. Discreet tracked UK dispatch & 5% OFF Crypto.',
+  },
+  '/product-category/shroom-capsules': {
+    title: 'Microdose Shroom Capsules & Wavy Capsules UK | Shroom Bros UK',
+    description:
+      'Shop precision-dosed microdose shroom capsules and wavy capsules online in the UK. Fast discreet delivery, bulk discounts up to 15% & 5% OFF Crypto.',
+  },
+  '/product-category/dmt-vape': {
+    title: 'DMT Vape Pens & Cartridges UK | Shroom Bros UK',
+    description:
+      'Browse DMT vape pens, batteries, and cartridges at Shroom Bros UK. Discreet tracked UK, European & Worldwide shipping with 5% OFF Crypto.',
+  },
+  '/product-category/merch': {
+    title: 'Official Shroom Bros UK Merch & Shroom Shop Apparel',
+    description:
+      "Shop official Shroom Bros UK hoodies, tees, and apparel from the UK's #1 shroom shop.",
   },
   '/wholesale': {
     title: 'Wholesale & Bulk Magic Mushroom Orders UK (Save 15%) | Shroom Bros UK',

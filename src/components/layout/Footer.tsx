@@ -13,11 +13,12 @@ const FOOTER_TRUST_PILLS = [
 
 const SHOP_LINKS = [
   { label: 'All Products', href: '/shop' },
-  { label: 'Magic Mushrooms', href: '/shop?category=MAGIC%20MUSHROOMS' },
-  { label: 'Shroom Chocolates', href: '/shop?category=SHROOM%20CHOCOLATES' },
-  { label: 'Shroom Gummies', href: '/shop?category=SHROOM%20GUMMIES' },
-  { label: 'Shroom Capsules', href: '/shop?category=SHROOM%20CAPSULES' },
-  { label: 'Official Merch', href: '/shop?category=MERCH' },
+  { label: 'Magic Mushrooms', href: '/product-category/magic-mushrooms' },
+  { label: 'Shroom Chocolates', href: '/product-category/shroom-chocolates' },
+  { label: 'Shroom Gummies', href: '/product-category/shroom-gummies' },
+  { label: 'Shroom Capsules', href: '/product-category/shroom-capsules' },
+  { label: 'DMT & Vapes', href: '/product-category/dmt-vape' },
+  { label: 'Official Merch', href: '/product-category/merch' },
 ] as const;
 
 const POLICY_LINKS = [

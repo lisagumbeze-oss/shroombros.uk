@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { ProductCard } from '../components/ui/ProductCard';
 import { useRouter } from '../context/RouterContext';
+import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { fetchPublishedCatalogueWithMeta } from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
 import type { PublicProduct } from '../shared/types';
@@ -28,10 +29,53 @@ function effectiveSortPrice(product: PublicProduct): number | null {
   return candidate !== null && Number.isFinite(candidate) ? candidate : null;
 }
 
+const CATEGORY_SEO_COPY: Record<string, { h1: string; intro: string }> = {
+  'SHROOM CHOCOLATES': {
+    h1: 'Magic Mushroom Chocolate Bars UK',
+    intro:
+      'Shop artisan shroom chocolate bars and magic mushroom chocolates online in the UK. Air-tight sealed for freshness, discreet tracked delivery (Free over £500), bulk discounts up to 15%, and 5% OFF Crypto.',
+  },
+  'SHROOM GUMMIES': {
+    h1: 'Magic Mushroom Gummies & Shroom Edibles UK',
+    intro:
+      'Explore fruit-infused magic mushroom gummies and shroom edibles delivered discreetly across the UK, Europe, and Worldwide. Enjoy automatic 5% OFF Crypto payments and up to 15% bulk tier savings.',
+  },
+  'MAGIC MUSHROOMS': {
+    h1: 'Buy Dried Magic Mushrooms UK',
+    intro:
+      'Browse our full UK collection of dried magic mushrooms — including Golden Teachers, Blue Meanies, Jedi Mind Fuck, and Penis Envy — air-tight sealed and dispatched daily before 11am.',
+  },
+  'SHROOM CAPSULES': {
+    h1: 'Microdose Shroom Capsules & Wavy Capsules UK',
+    intro:
+      'Precision-measured microdose shroom capsules and wavy capsules for clarity and balance. Discreet tracked UK shipping, automatic 5% Crypto discount, and public wholesale pricing.',
+  },
+  'DMT VAPE': {
+    h1: 'DMT Vape Pens & Cartridges UK',
+    intro:
+      'Browse DMT vape pens, batteries, and cartridges with discreet tracked UK, European, and International shipping plus automatic 5% OFF Crypto checkout.',
+  },
+  MERCH: {
+    h1: 'Official Shroom Bros UK Merch & Shroom Shop',
+    intro:
+      "Official Shroom Bros UK hoodies, t-shirts, and studio apparel from the UK's #1 shroom shop.",
+  },
+};
+
+function slugifyCategory(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export function ShopPage() {
-  const { searchParams, navigate } = useRouter();
+  const { currentPath, searchParams, navigate } = useRouter();
   const initialQuery = searchParams.get('q') ?? '';
   const initialCategory = searchParams.get('category') ?? 'All';
+  const pathCategorySlug = currentPath.startsWith('/product-category/')
+    ? currentPath.slice('/product-category/'.length).replace(/\/+$/, '').toLowerCase()
+    : '';
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
@@ -45,8 +89,69 @@ export function ShopPage() {
   useEffect(() => {
     setSearchQuery(searchParams.get('q') ?? '');
     const catParam = searchParams.get('category');
-    setSelectedCategory(catParam || 'All');
-  }, [searchParams]);
+    if (catParam) {
+      setSelectedCategory(catParam);
+      return;
+    }
+    if (pathCategorySlug && products.length > 0) {
+      const matched = products.find(
+        (p) => slugifyCategory(p.category) === pathCategorySlug
+      );
+      if (matched) {
+        setSelectedCategory(matched.category);
+        return;
+      }
+    }
+    if (!pathCategorySlug) {
+      setSelectedCategory('All');
+    }
+  }, [searchParams, pathCategorySlug, products]);
+
+  useEffect(() => {
+    if (selectedCategory === 'All') {
+      setDynamicJsonLd('collection', null);
+      return;
+    }
+    const slug = slugifyCategory(selectedCategory);
+    const copy = CATEGORY_SEO_COPY[selectedCategory];
+    const title = copy
+      ? `${copy.h1} | Shroom Bros UK`
+      : `${selectedCategory} UK | Shroom Bros UK`;
+    const description =
+      copy?.intro ??
+      `Shop ${selectedCategory} online at Shroom Bros UK. Discreet tracked UK delivery (Free over £500), 5% OFF Crypto, and bulk discounts up to 15%.`;
+
+    applyRouteSeo({
+      title,
+      description,
+      canonicalPath: `/product-category/${slug}`,
+    });
+    setDynamicJsonLd('collection', {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage',
+          name: copy?.h1 ?? selectedCategory,
+          description,
+          url: `${SITE_CONFIG.domain}/product-category/${slug}`,
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_CONFIG.domain },
+            { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_CONFIG.domain}/shop` },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: selectedCategory,
+              item: `${SITE_CONFIG.domain}/product-category/${slug}`,
+            },
+          ],
+        },
+      ],
+    });
+    return () => setDynamicJsonLd('collection', null);
+  }, [selectedCategory]);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -181,11 +286,14 @@ export function ShopPage() {
               </div>
 
               <h1 className="mt-3 font-display text-3xl font-normal tracking-tight text-[#191919] sm:text-5xl">
-                {selectedCategory === 'All' ? 'Shop Shroom Bros UK' : selectedCategory}
+                {selectedCategory === 'All'
+                  ? 'Shop Shroom Bros UK'
+                  : CATEGORY_SEO_COPY[selectedCategory]?.h1 ?? selectedCategory}
               </h1>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
-                Discreet UK, European &amp; International tracked delivery · Minimum order £
-                {SITE_CONFIG.minimumOrderGbp}.00 · Same-day dispatch on orders before 11am.
+                {selectedCategory !== 'All' && CATEGORY_SEO_COPY[selectedCategory]?.intro
+                  ? CATEGORY_SEO_COPY[selectedCategory].intro
+                  : `Discreet UK, European & International tracked delivery · Minimum order £${SITE_CONFIG.minimumOrderGbp}.00 · Same-day dispatch on orders before 11am.`}
               </p>
               <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
                 <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900">

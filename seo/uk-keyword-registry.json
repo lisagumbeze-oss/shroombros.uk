@@ -1,0 +1,92 @@
+{
+  "source": "shroombros.co.uk-organic.Positions-uk-20261220",
+  "market": "United Kingdom (UK)",
+  "currency": "GBP",
+  "generatedAt": "2026-12-21",
+  "clusters": [
+    {
+      "targetUrl": "/product-category/shroom-chocolates",
+      "categoryName": "SHROOM CHOCOLATES",
+      "primaryKeywords": [
+        { "keyword": "magic chocolate mushrooms", "volume": 1300, "kd": 28 },
+        { "keyword": "mushroom chocolate", "volume": 1300, "kd": 7 },
+        { "keyword": "magic mushroom chocolate", "volume": 1000, "kd": 6 },
+        { "keyword": "magic mushrooms in chocolate", "volume": 1000, "kd": 49 },
+        { "keyword": "magic mushroom chocolate bar", "volume": 320, "kd": 14 },
+        { "keyword": "magic mushroom chocolate bars", "volume": 260, "kd": 20 },
+        { "keyword": "shroom chocolate", "volume": 210, "kd": 33 },
+        { "keyword": "shroom chocolate bars", "volume": 210, "kd": 41 },
+        { "keyword": "mushroom chocolate uk", "volume": 110, "kd": 6 }
+      ],
+      "seoTitle": "Magic Mushroom Chocolate Bars UK | Shroom Chocolate — Shroom Bros UK",
+      "seoDescription": "Shop artisan magic mushroom chocolate bars and shroom chocolates in the UK at Shroom Bros UK. Discreet tracked UK delivery (Free over £500) & 5% OFF Crypto."
+    },
+    {
+      "targetUrl": "/",
+      "categoryName": "HOME",
+      "primaryKeywords": [
+        { "keyword": "shroom mushroom", "volume": 12100, "kd": 69 },
+        { "keyword": "shrooms magic", "volume": 8100, "kd": 62 },
+        { "keyword": "shrooms", "volume": 5400, "kd": 69 },
+        { "keyword": "shrooms in the uk", "volume": 2900, "kd": 44 },
+        { "keyword": "shroom", "volume": 1600, "kd": 71 },
+        { "keyword": "buy magic mushrooms", "volume": 1000, "kd": 41 },
+        { "keyword": "where can you get magic mushrooms", "volume": 260, "kd": 33 },
+        { "keyword": "psychedelic mushroom prices", "volume": 170, "kd": 22 }
+      ],
+      "seoTitle": "Buy Magic Mushrooms UK | Shroom Chocolate, Gummies & Shop — Shroom Bros UK",
+      "seoDescription": "UK's #1 magic mushroom shop. Buy dried magic mushrooms, shroom chocolate bars, gummies & microdose capsules online with discreet tracked UK delivery & 5% OFF Crypto."
+    },
+    {
+      "targetUrl": "/product-category/shroom-gummies",
+      "categoryName": "SHROOM GUMMIES",
+      "primaryKeywords": [
+        { "keyword": "psilocybin gummies", "volume": 210, "kd": 35 },
+        { "keyword": "magic mushroom gummies", "volume": 170, "kd": 40 },
+        { "keyword": "magic mushroom edibles", "volume": 110, "kd": 55 }
+      ],
+      "seoTitle": "Magic Mushroom Gummies & Edibles UK | Shroom Bros UK",
+      "seoDescription": "Shop fruit-infused magic mushroom gummies and shroom edibles online in the UK. Air-tight sealed, discreet tracked delivery, bulk discounts up to 15% & 5% OFF Crypto."
+    },
+    {
+      "targetUrl": "/product-category/magic-mushrooms",
+      "categoryName": "MAGIC MUSHROOMS",
+      "primaryKeywords": [
+        { "keyword": "golden teachers", "volume": 590, "kd": 41 },
+        { "keyword": "jedi mind fuck", "volume": 720, "kd": 16 },
+        { "keyword": "buy psilocybin mushrooms uk", "volume": 390, "kd": 47 },
+        { "keyword": "blue meanie mushroom", "volume": 390, "kd": 37 }
+      ],
+      "seoTitle": "Buy Dried Magic Mushrooms UK | Golden Teachers & Strains — Shroom Bros UK",
+      "seoDescription": "Explore dried magic mushrooms in the UK including Golden Teachers, Blue Meanies, Jedi Mind Fuck & Penis Envy. Discreet tracked UK dispatch & 5% OFF Crypto."
+    },
+    {
+      "targetUrl": "/product-category/shroom-capsules",
+      "categoryName": "SHROOM CAPSULES",
+      "primaryKeywords": [
+        { "keyword": "wavy capsules", "volume": 1600, "kd": 14 }
+      ],
+      "seoTitle": "Microdose Shroom Capsules & Wavy Capsules UK | Shroom Bros UK",
+      "seoDescription": "Shop precision-dosed microdose shroom capsules and wavy capsules online in the UK. Fast discreet delivery, bulk discounts up to 15% & 5% OFF Crypto."
+    },
+    {
+      "targetUrl": "/product-category/dmt-vape",
+      "categoryName": "DMT VAPE",
+      "primaryKeywords": [
+        { "keyword": "buy dimethyltryptamine uk", "volume": 210, "kd": 7 },
+        { "keyword": "vape pen for dmt", "volume": 210, "kd": 17 }
+      ],
+      "seoTitle": "DMT Vape Pens & Cartridges UK | Shroom Bros UK",
+      "seoDescription": "Browse DMT vape pens, batteries, and cartridges at Shroom Bros UK. Discreet tracked UK, European & Worldwide shipping with 5% OFF Crypto."
+    },
+    {
+      "targetUrl": "/product-category/merch",
+      "categoryName": "MERCH",
+      "primaryKeywords": [
+        { "keyword": "shroom shop", "volume": 390, "kd": 13 }
+      ],
+      "seoTitle": "Official Shroom Bros UK Merch & Shroom Shop Apparel",
+      "seoDescription": "Shop official Shroom Bros UK hoodies, tees, and apparel from the UK's #1 shroom shop."
+    }
+  ]
+}
