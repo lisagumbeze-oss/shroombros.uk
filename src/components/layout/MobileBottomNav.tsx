@@ -1,19 +1,25 @@
 import React from 'react';
-import { Home, Search, ShoppingBag, Store, User } from 'lucide-react';
+import { Home, PackageSearch, Search, ShoppingBag, Store } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
 
 interface MobileBottomNavProps {
   onOpenSearch: () => void;
-  onOpenAccount: () => void;
 }
 
-export function MobileBottomNav({ onOpenSearch, onOpenAccount }: MobileBottomNavProps) {
+export function MobileBottomNav({ onOpenSearch }: MobileBottomNavProps) {
   const { currentPath, navigate } = useRouter();
   const { totalCount, openBag } = useBag();
 
   const isHome = currentPath === '/';
-  const isShop = currentPath === '/shop' || currentPath.startsWith('/shop/') || currentPath.startsWith('/product-category/');
+  const isShop =
+    currentPath === '/shop' ||
+    currentPath.startsWith('/shop/') ||
+    currentPath.startsWith('/product-category/');
+  const isTrack =
+    currentPath === '/track-your-order' ||
+    currentPath === '/tracking-order' ||
+    currentPath === '/parcel-panel';
 
   return (
     <nav
@@ -29,7 +35,9 @@ export function MobileBottomNav({ onOpenSearch, onOpenAccount }: MobileBottomNav
             isHome ? 'text-forest' : 'text-charcoal-muted hover:text-charcoal'
           }`}
         >
-          {isHome && <span className="absolute top-0 h-0.5 w-8 rounded-b bg-forest" aria-hidden="true" />}
+          {isHome && (
+            <span className="absolute top-0 h-0.5 w-8 rounded-b bg-forest" aria-hidden="true" />
+          )}
           <Home className="h-5 w-5" aria-hidden="true" />
           <span>Home</span>
         </button>
@@ -42,7 +50,9 @@ export function MobileBottomNav({ onOpenSearch, onOpenAccount }: MobileBottomNav
             isShop ? 'text-forest' : 'text-charcoal-muted hover:text-charcoal'
           }`}
         >
-          {isShop && <span className="absolute top-0 h-0.5 w-8 rounded-b bg-forest" aria-hidden="true" />}
+          {isShop && (
+            <span className="absolute top-0 h-0.5 w-8 rounded-b bg-forest" aria-hidden="true" />
+          )}
           <Store className="h-5 w-5" aria-hidden="true" />
           <span>Shop</span>
         </button>
@@ -75,11 +85,17 @@ export function MobileBottomNav({ onOpenSearch, onOpenAccount }: MobileBottomNav
 
         <button
           type="button"
-          onClick={onOpenAccount}
-          className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-charcoal-muted transition-colors hover:text-forest"
+          onClick={() => navigate('/track-your-order')}
+          aria-current={isTrack ? 'page' : undefined}
+          className={`relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+            isTrack ? 'text-forest' : 'text-charcoal-muted hover:text-charcoal'
+          }`}
         >
-          <User className="h-5 w-5" aria-hidden="true" />
-          <span>Account</span>
+          {isTrack && (
+            <span className="absolute top-0 h-0.5 w-8 rounded-b bg-forest" aria-hidden="true" />
+          )}
+          <PackageSearch className="h-5 w-5" aria-hidden="true" />
+          <span>Track</span>
         </button>
       </div>
     </nav>

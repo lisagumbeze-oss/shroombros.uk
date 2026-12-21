@@ -139,10 +139,7 @@ function AppShell() {
       <BagDrawer />
       <AccountPlaceholderModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} />
 
-      <MobileBottomNav
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenAccount={() => setAccountOpen(true)}
-      />
+      <MobileBottomNav onOpenSearch={() => setSearchOpen(true)} />
 
       <a
         href={SITE_CONFIG.whatsappUrl}

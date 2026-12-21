@@ -73,6 +73,15 @@
   color: #ffffff !important;
 }
 
+/* Lift Smartsupp chat launcher above mobile bottom navigation bar on mobile only */
+@media (max-width: 767px) {
+  #chat-application,
+  #smartsupp-widget-container,
+  iframe[title*="Smartsupp"] {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
