@@ -57,6 +57,7 @@ import {
   unsubscribeNewsletterByToken,
 } from './repositories/formsRepository.ts';
 import {
+  bulkTransitionProductWorkflowsInDb,
   editMaterialComplianceFieldsInDb,
   getAuditLogFromDb,
   listComplianceLedgerFromDb,
@@ -1194,6 +1195,74 @@ export function createApp(options?: CreateAppOptions): Express {
           limit,
         });
         res.json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/reviews/bulk-transition',
+    requireServerRoles(REVIEWER_ROLES, resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        if (!req.principal) {
+          res.status(401).json({ error: 'Authentication required.' });
+          return;
+        }
+        const body = (req.body ?? {}) as Record<string, unknown>;
+        const parsed = validateGovernanceTransitionPayload({
+          targetState: body.targetState,
+          reason: body.reason,
+        });
+        if (!parsed.valid || !parsed.data) {
+          res.status(400).json({ error: parsed.errors.join(' ') });
+          return;
+        }
+
+        const rawIds = Array.isArray(body.productIds)
+          ? body.productIds.filter(
+              (id): id is string => typeof id === 'string' && UUID_OR_ID_REGEX.test(id)
+            )
+          : undefined;
+
+        const rawSelectAll =
+          body.selectAllMatching && typeof body.selectAllMatching === 'object'
+            ? (body.selectAllMatching as Record<string, unknown>)
+            : undefined;
+
+        if ((!rawIds || rawIds.length === 0) && !rawSelectAll) {
+          res.status(400).json({ error: 'Select at least one product or enable selectAllMatching.' });
+          return;
+        }
+
+        const outcome = await bulkTransitionProductWorkflowsInDb({
+          productIds: rawIds && rawIds.length > 0 ? rawIds : undefined,
+          selectAllMatching: rawSelectAll
+            ? {
+                q: typeof rawSelectAll.q === 'string' ? rawSelectAll.q : undefined,
+                status: typeof rawSelectAll.status === 'string' ? rawSelectAll.status : undefined,
+              }
+            : undefined,
+          targetState: parsed.data.targetState,
+          autoStartReview: body.autoStartReview === true,
+          actorUid: req.principal.uid,
+          actorEmail: req.principal.email,
+          actorRole: req.principal.role,
+          reason: parsed.data.reason,
+        });
+
+        if (!outcome.ok) {
+          res.status(outcome.statusCode).json({ error: outcome.error });
+          return;
+        }
+
+        res.json({
+          accepted: true,
+          updatedCount: outcome.updatedCount,
+          skippedCount: outcome.skippedCount,
+          targetState: outcome.targetState,
+        });
       } catch (err) {
         next(err);
       }

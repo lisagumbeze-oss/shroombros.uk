@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   FileSearch,
+  Globe,
   Search,
   ShieldAlert,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import {
 } from '../../../components/admin/StatusBadge';
 import { useToast } from '../../../components/admin/ToastProvider';
 import {
+  bulkTransitionAdminReviewsRequest,
   fetchAdminReviews,
   transitionAdminProductRequest,
   type AdminPrincipal,
@@ -33,9 +35,12 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
   const { notify } = useToast();
   const canReview =
     principal.role === 'OWNER_ADMIN' || principal.role === 'COMPLIANCE_REVIEWER';
+  const isOwnerAdmin = principal.role === 'OWNER_ADMIN';
 
   const [items, setItems] = useState<AdminReviewItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [checkedIds, setCheckedIds] = useState<Set<string>>(() => new Set());
+  const [selectAllMatching, setSelectAllMatching] = useState(false);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState('');
@@ -44,8 +49,10 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
   const [error, setError] = useState<string | null>(null);
 
   const [pendingAction, setPendingAction] = useState<{
-    item: AdminReviewItem;
+    mode: 'single' | 'bulk';
+    item?: AdminReviewItem;
     targetState: GovernanceWorkflowState;
+    autoStartReview?: boolean;
     label: string;
     tone: 'primary' | 'danger' | 'warning';
   } | null>(null);
@@ -76,20 +83,80 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
 
   const selected = items.find((i) => i.productId === selectedId) ?? null;
 
+  const pageIds = items.map((i) => i.productId);
+  const allOnPageChecked =
+    pageIds.length > 0 && pageIds.every((id) => selectAllMatching || checkedIds.has(id));
+  const selectedCount = selectAllMatching ? total : checkedIds.size;
+
+  const toggleItemChecked = (productId: string) => {
+    setSelectAllMatching(false);
+    setCheckedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(productId)) {
+        next.delete(productId);
+      } else {
+        next.add(productId);
+      }
+      return next;
+    });
+  };
+
+  const toggleSelectAllOnPage = () => {
+    if (allOnPageChecked) {
+      setSelectAllMatching(false);
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of pageIds) next.delete(id);
+        return next;
+      });
+    } else {
+      setCheckedIds((prev) => {
+        const next = new Set(prev);
+        for (const id of pageIds) next.add(id);
+        return next;
+      });
+    }
+  };
+
+  const clearSelection = () => {
+    setSelectAllMatching(false);
+    setCheckedIds(new Set());
+  };
+
   const handleTransitionConfirm = async (reason: string) => {
     if (!pendingAction) return;
     setBusy(true);
     try {
-      await transitionAdminProductRequest(
-        pendingAction.item.productId,
-        pendingAction.targetState,
-        reason
-      );
-      notify({
-        tone: 'success',
-        title: `Workflow updated to ${pendingAction.targetState}`,
-        detail: `${pendingAction.item.name} recorded in compliance audit log.`,
-      });
+      if (pendingAction.mode === 'bulk') {
+        const res = await bulkTransitionAdminReviewsRequest({
+          ...(selectAllMatching
+            ? { selectAllMatching: { q: query, status: statusFilter } }
+            : { productIds: Array.from(checkedIds) }),
+          targetState: pendingAction.targetState,
+          autoStartReview: pendingAction.autoStartReview,
+          reason,
+        });
+        notify({
+          tone: 'success',
+          title: `Updated ${res.updatedCount} product${res.updatedCount === 1 ? '' : 's'} to ${res.targetState}`,
+          detail:
+            res.skippedCount > 0
+              ? `${res.skippedCount} item(s) were skipped because their current state was not eligible.`
+              : 'All selected records updated and logged in compliance audit history.',
+        });
+        clearSelection();
+      } else if (pendingAction.item) {
+        await transitionAdminProductRequest(
+          pendingAction.item.productId,
+          pendingAction.targetState,
+          reason
+        );
+        notify({
+          tone: 'success',
+          title: `Workflow updated to ${pendingAction.targetState}`,
+          detail: `${pendingAction.item.name} recorded in compliance audit log.`,
+        });
+      }
       setPendingAction(null);
       await load();
     } catch (err) {
@@ -118,6 +185,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
               onChange={(e) => {
                 setQuery(e.target.value);
                 setPage(1);
+                clearSelection();
               }}
               placeholder="Search review queue by SKU or name..."
               aria-label="Search compliance reviews"
@@ -131,6 +199,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
             onChange={(e) => {
               setStatusFilter(e.target.value);
               setPage(1);
+              clearSelection();
             }}
             className="min-h-[40px] rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
           >
@@ -150,6 +219,87 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
         </span>
       </div>
 
+      {canReview && selectedCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-forest/30 bg-forest/8 px-4 py-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="font-semibold text-charcoal">
+              {selectAllMatching
+                ? `All ${total} matching items selected`
+                : `${selectedCount} item${selectedCount === 1 ? '' : 's'} selected`}
+            </span>
+            {!selectAllMatching && allOnPageChecked && total > items.length && (
+              <button
+                type="button"
+                onClick={() => setSelectAllMatching(true)}
+                className="font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
+              >
+                Select all {total} matching items
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={clearSelection}
+              className="text-charcoal-muted underline underline-offset-4 hover:text-charcoal"
+            >
+              Clear selection
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                setPendingAction({
+                  mode: 'bulk',
+                  targetState: 'UNDER_REVIEW',
+                  label: `Start Review (${selectedCount})`,
+                  tone: 'primary',
+                })
+              }
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-charcoal/20 bg-white px-3 text-xs font-semibold text-charcoal hover:bg-cream-surface"
+            >
+              <FileSearch className="h-3.5 w-3.5" aria-hidden="true" />
+              Start Review
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                setPendingAction({
+                  mode: 'bulk',
+                  targetState: 'APPROVED',
+                  autoStartReview: true,
+                  label: `Start Review & Approve (${selectedCount})`,
+                  tone: 'primary',
+                })
+              }
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-forest px-3.5 text-xs font-semibold text-cream hover:bg-forest-deep"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Approve Selected
+            </button>
+
+            {isOwnerAdmin && (
+              <button
+                type="button"
+                onClick={() =>
+                  setPendingAction({
+                    mode: 'bulk',
+                    targetState: 'PUBLISHED',
+                    label: `Publish Approved (${selectedCount})`,
+                    tone: 'primary',
+                  })
+                }
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-forest/40 bg-white px-3 text-xs font-semibold text-forest hover:bg-forest/10"
+              >
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+                Publish Approved
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {loading && items.length === 0 ? (
         <AdminLoadingState label="Loading compliance review workspace..." />
       ) : error && items.length === 0 ? (
@@ -162,20 +312,53 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className="overflow-hidden rounded-lg border border-charcoal/12 bg-paper lg:col-span-5">
-            <div className="border-b border-charcoal/12 bg-cream-surface/60 px-4 py-3 text-xs font-semibold tracking-wide text-charcoal-muted uppercase">
-              Review Queue ({total})
+            <div className="flex items-center justify-between gap-2 border-b border-charcoal/12 bg-cream-surface/60 px-4 py-3 text-xs font-semibold tracking-wide text-charcoal-muted uppercase">
+              <label className="inline-flex cursor-pointer items-center gap-2.5">
+                {canReview && (
+                  <input
+                    type="checkbox"
+                    checked={allOnPageChecked}
+                    onChange={toggleSelectAllOnPage}
+                    aria-label="Select all items on this page"
+                    className="h-4 w-4 rounded border-charcoal/30 accent-forest"
+                  />
+                )}
+                <span>Review Queue ({total})</span>
+              </label>
+              {canReview && total > 0 && !selectAllMatching && (
+                <button
+                  type="button"
+                  onClick={() => setSelectAllMatching(true)}
+                  className="text-[11px] font-semibold tracking-normal text-forest normal-case hover:underline"
+                >
+                  Select all {total}
+                </button>
+              )}
             </div>
             <ul className="divide-y divide-charcoal/10">
               {items.map((item) => {
                 const isSelected = item.productId === selected?.productId;
+                const isChecked = selectAllMatching || checkedIds.has(item.productId);
                 return (
-                  <li key={item.productId}>
+                  <li
+                    key={item.productId}
+                    className={`flex items-start gap-2.5 px-4 py-3.5 transition-colors ${
+                      isSelected ? 'bg-forest/8 ring-1 ring-inset ring-forest/30' : 'hover:bg-cream'
+                    }`}
+                  >
+                    {canReview && (
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleItemChecked(item.productId)}
+                        aria-label={`Select ${item.name}`}
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-charcoal/30 accent-forest"
+                      />
+                    )}
                     <button
                       type="button"
                       onClick={() => setSelectedId(item.productId)}
-                      className={`w-full px-4 py-3.5 text-left transition-colors ${
-                        isSelected ? 'bg-forest/8 ring-1 ring-inset ring-forest/30' : 'hover:bg-cream'
-                      }`}
+                      className="min-w-0 flex-1 text-left"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-semibold text-charcoal">{item.name}</p>
@@ -278,6 +461,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
                           type="button"
                           onClick={() =>
                             setPendingAction({
+                              mode: 'single',
                               item: selected,
                               targetState: 'UNDER_REVIEW',
                               label: 'Move to UNDER_REVIEW',
@@ -297,6 +481,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
                             type="button"
                             onClick={() =>
                               setPendingAction({
+                                mode: 'single',
                                 item: selected,
                                 targetState: 'APPROVED',
                                 label: 'Approve for UK Retail',
@@ -312,6 +497,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
                             type="button"
                             onClick={() =>
                               setPendingAction({
+                                mode: 'single',
                                 item: selected,
                                 targetState: 'NEEDS_MORE_INFORMATION',
                                 label: 'Request More Information',
@@ -327,6 +513,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
                             type="button"
                             onClick={() =>
                               setPendingAction({
+                                mode: 'single',
                                 item: selected,
                                 targetState: 'REJECTED',
                                 label: 'Reject Product',
@@ -347,6 +534,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
                           type="button"
                           onClick={() =>
                             setPendingAction({
+                              mode: 'single',
                               item: selected,
                               targetState: 'SUSPENDED',
                               label: 'Suspend Listing',
@@ -365,6 +553,7 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
                           type="button"
                           onClick={() =>
                             setPendingAction({
+                              mode: 'single',
                               item: selected,
                               targetState: 'UNDER_REVIEW',
                               label: 'Reopen Under Review',
@@ -423,9 +612,15 @@ export function AdminReviewsView({ principal }: { principal: AdminPrincipal }) {
         isOpen={Boolean(pendingAction)}
         title={pendingAction ? pendingAction.label : 'Confirm Compliance Decision'}
         description={
-          pendingAction
-            ? `Transition "${pendingAction.item.name}" (${pendingAction.item.sku}) from ${pendingAction.item.workflowState} to ${pendingAction.targetState}?`
-            : ''
+          pendingAction?.mode === 'bulk'
+            ? `Apply "${pendingAction.targetState}" to ${
+                selectAllMatching
+                  ? `all ${total} matching products`
+                  : `${selectedCount} selected product${selectedCount === 1 ? '' : 's'}`
+              }? Only items in an eligible state will be transitioned.`
+            : pendingAction?.item
+              ? `Transition "${pendingAction.item.name}" (${pendingAction.item.sku}) from ${pendingAction.item.workflowState} to ${pendingAction.targetState}?`
+              : ''
         }
         confirmLabel={pendingAction?.label ?? 'Confirm'}
         tone={pendingAction?.tone ?? 'primary'}

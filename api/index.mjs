@@ -6224,7 +6224,7 @@ async function recordContactSubmission(params) {
 }
 
 // src/server/repositories/governanceRepository.ts
-import { desc as desc5, eq as eq7 } from "drizzle-orm";
+import { and as and6, desc as desc5, eq as eq7, ilike as ilike4, inArray as inArray4, or as or4 } from "drizzle-orm";
 function assertDbConfigured2() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -6632,6 +6632,193 @@ async function editMaterialComplianceFieldsInDb(params) {
       };
     }
     return { ok: true, statusCode: 200, auditEvent: persistedAudit };
+  });
+}
+var BULK_STATE_TO_ACTION = {
+  PENDING_REVIEW: "SUBMITTED_TO_STAGING",
+  UNDER_REVIEW: "REVIEW_STARTED",
+  NEEDS_MORE_INFORMATION: "REQUESTED_INFORMATION",
+  APPROVED: "APPROVED",
+  PUBLISHED: "PUBLISHED",
+  REJECTED: "REJECTED",
+  SUSPENDED: "SUSPENDED"
+};
+async function bulkTransitionProductWorkflowsInDb(params) {
+  const db = assertDbConfigured2();
+  if (params.targetState === "PUBLISHED" && params.actorRole !== "OWNER_ADMIN") {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: "Only OWNER_ADMIN may bulk publish approved products.",
+      updatedCount: 0,
+      skippedCount: 0,
+      targetState: params.targetState
+    };
+  }
+  if (params.actorRole !== "OWNER_ADMIN" && params.actorRole !== "COMPLIANCE_REVIEWER") {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: "Only OWNER_ADMIN or COMPLIANCE_REVIEWER may perform compliance review actions.",
+      updatedCount: 0,
+      skippedCount: 0,
+      targetState: params.targetState
+    };
+  }
+  const cleanReason = params.reason.trim();
+  if (cleanReason.length < 8) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: "Compliance audit reason must be at least 8 characters.",
+      updatedCount: 0,
+      skippedCount: 0,
+      targetState: params.targetState
+    };
+  }
+  return db.transaction(async (tx) => {
+    const conditions = [eq7(products.archived, false)];
+    if (params.productIds && params.productIds.length > 0) {
+      conditions.push(inArray4(products.id, params.productIds));
+    } else if (params.selectAllMatching) {
+      const { q, status } = params.selectAllMatching;
+      if (status && status !== "ALL") {
+        conditions.push(eq7(products.workflowState, status));
+      }
+      if (q && q.trim().length > 0) {
+        const pattern = `%${q.trim()}%`;
+        const expr = or4(ilike4(products.name, pattern), ilike4(products.sku, pattern));
+        if (expr) conditions.push(expr);
+      }
+    } else {
+      return {
+        ok: false,
+        statusCode: 400,
+        error: "Provide productIds or selectAllMatching filter.",
+        updatedCount: 0,
+        skippedCount: 0,
+        targetState: params.targetState
+      };
+    }
+    const candidates = await tx.select({
+      product: products,
+      review: governanceReviews
+    }).from(products).leftJoin(governanceReviews, eq7(governanceReviews.productId, products.id)).where(and6(...conditions));
+    if (candidates.length === 0) {
+      return {
+        ok: true,
+        statusCode: 200,
+        updatedCount: 0,
+        skippedCount: 0,
+        targetState: params.targetState
+      };
+    }
+    const eligible = [];
+    for (const row of candidates) {
+      const currentState = row.review?.workflowState ?? row.product.workflowState;
+      if (params.targetState === "UNDER_REVIEW") {
+        if (currentState === "PENDING_REVIEW" || currentState === "NEEDS_MORE_INFORMATION" || currentState === "SUSPENDED") {
+          eligible.push(row);
+        }
+      } else if (params.targetState === "APPROVED") {
+        if (currentState === "UNDER_REVIEW" || params.autoStartReview && (currentState === "PENDING_REVIEW" || currentState === "NEEDS_MORE_INFORMATION" || currentState === "SUSPENDED")) {
+          eligible.push(row);
+        }
+      } else if (params.targetState === "PUBLISHED") {
+        const isVerified = row.review ? Boolean(row.review.legalEligibilityVerified) : false;
+        if (currentState === "APPROVED" && isVerified) {
+          eligible.push(row);
+        }
+      } else if (params.targetState === "REJECTED") {
+        if (currentState === "PENDING_REVIEW" || currentState === "UNDER_REVIEW" || currentState === "NEEDS_MORE_INFORMATION" || currentState === "SUSPENDED") {
+          eligible.push(row);
+        }
+      } else if (params.targetState === "SUSPENDED") {
+        if (currentState === "APPROVED" || currentState === "PUBLISHED" || currentState === "UNDER_REVIEW" || currentState === "PENDING_REVIEW") {
+          eligible.push(row);
+        }
+      }
+    }
+    const skippedCount = candidates.length - eligible.length;
+    if (eligible.length === 0) {
+      return {
+        ok: true,
+        statusCode: 200,
+        updatedCount: 0,
+        skippedCount,
+        targetState: params.targetState
+      };
+    }
+    const now = /* @__PURE__ */ new Date();
+    const eligibleIds = eligible.map((r) => r.product.id);
+    const isApproved = params.targetState === "APPROVED";
+    const isRejected = params.targetState === "REJECTED";
+    await tx.update(products).set({
+      workflowState: params.targetState,
+      seoNoIndex: params.targetState !== "PUBLISHED",
+      updatedAt: now
+    }).where(inArray4(products.id, eligibleIds));
+    const existingReviewProductIds = eligible.filter((r) => Boolean(r.review)).map((r) => r.product.id);
+    const missingReviewRows = eligible.filter((r) => !r.review);
+    if (existingReviewProductIds.length > 0) {
+      await tx.update(governanceReviews).set({
+        workflowState: params.targetState,
+        ...isApproved ? {
+          reviewerUserId: params.actorUid,
+          legalEligibilityVerified: true,
+          controlledSubstanceCleared: true,
+          reviewedAt: now
+        } : isRejected ? {
+          reviewerUserId: params.actorUid,
+          legalEligibilityVerified: false,
+          reviewedAt: now
+        } : {},
+        reviewNotes: cleanReason,
+        updatedAt: now
+      }).where(inArray4(governanceReviews.productId, existingReviewProductIds));
+    }
+    if (missingReviewRows.length > 0) {
+      await tx.insert(governanceReviews).values(
+        missingReviewRows.map((r) => ({
+          productId: r.product.id,
+          reviewerUserId: isApproved || isRejected ? params.actorUid : null,
+          workflowState: params.targetState,
+          legalEligibilityVerified: isApproved,
+          controlledSubstanceCleared: isApproved,
+          reviewNotes: cleanReason,
+          reviewedAt: isApproved || isRejected ? now : null
+        }))
+      );
+    }
+    const auditAction = BULK_STATE_TO_ACTION[params.targetState];
+    await tx.insert(governanceAuditLog).values(
+      eligible.map((r) => ({
+        entityType: "PRODUCT",
+        entityLabel: `${r.product.name} (${r.product.sku})`,
+        productId: r.product.id,
+        actorUserId: params.actorUid,
+        actorEmail: params.actorEmail ?? "",
+        actorRole: params.actorRole,
+        action: auditAction,
+        fromState: r.review?.workflowState ?? r.product.workflowState,
+        toState: params.targetState,
+        reason: cleanReason,
+        revisionSnapshot: {
+          bulkAction: true,
+          autoStartReview: Boolean(params.autoStartReview),
+          sku: r.product.sku,
+          name: r.product.name,
+          priceGbp: r.product.priceGbp !== null ? Number(r.product.priceGbp) : null
+        }
+      }))
+    );
+    return {
+      ok: true,
+      statusCode: 200,
+      updatedCount: eligible.length,
+      skippedCount,
+      targetState: params.targetState
+    };
   });
 }
 
@@ -7463,7 +7650,7 @@ async function discoverLiveUkEuProducts(options) {
 
 // src/server/repositories/acquisitionRepository.ts
 import crypto5 from "crypto";
-import { and as and6, asc as asc4, desc as desc6, eq as eq8, ilike as ilike4, inArray as inArray4, or as or4, sql as sql6 } from "drizzle-orm";
+import { and as and7, asc as asc4, desc as desc6, eq as eq8, ilike as ilike5, inArray as inArray5, or as or5, sql as sql6 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
 function evaluateProductCompleteness(input) {
@@ -8082,18 +8269,18 @@ async function getAcquisitionOverview() {
     db.select().from(productCategories),
     db.select({ count: sql6`count(*)::int` }).from(stagedDuplicateCandidates).where(eq8(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
     db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and6(
+      and7(
         eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray4(stagedCatalogueProducts.complianceStatus, [
+        inArray5(stagedCatalogueProducts.complianceStatus, [
           "PENDING_REVIEW",
           "NEEDS_LEGAL_EVIDENCE"
         ])
       )
     ),
     db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and6(
+      and7(
         eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray4(stagedCatalogueProducts.rightsReviewStatus, [
+        inArray5(stagedCatalogueProducts.rightsReviewStatus, [
           "REQUIRES_VERIFICATION",
           "MISSING_EVIDENCE",
           "RESTRICTED"
@@ -8101,16 +8288,16 @@ async function getAcquisitionOverview() {
       )
     ),
     db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and6(
+      and7(
         eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray4(stagedCatalogueProducts.pricingReviewStatus, [
+        inArray5(stagedCatalogueProducts.pricingReviewStatus, [
           "MISSING_PRICE",
           "PENDING_REVIEW"
         ])
       )
     ),
     db.select({ count: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and6(
+      and7(
         eq8(stagedCatalogueProducts.isRestrictedExcluded, false),
         eq8(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
         eq8(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
@@ -8551,12 +8738,12 @@ async function runAcquisitionImportBatch(params) {
         for (const { existing: peer, match } of dupMatches) {
           if (!peer.id || peer.id === stagedProductId) continue;
           const [existingPair] = await tx.select().from(stagedDuplicateCandidates).where(
-            or4(
-              and6(
+            or5(
+              and7(
                 eq8(stagedDuplicateCandidates.primaryStagedId, peer.id),
                 eq8(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
               ),
-              and6(
+              and7(
                 eq8(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
                 eq8(stagedDuplicateCandidates.candidateStagedId, peer.id)
               )
@@ -8690,15 +8877,15 @@ async function listStagedCatalogueProducts(params) {
   }
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
-    const expr = or4(
-      ilike4(stagedCatalogueProducts.productName, pattern),
-      ilike4(stagedCatalogueProducts.proposedSku, pattern),
-      ilike4(stagedCatalogueProducts.supplierName, pattern),
-      ilike4(stagedCatalogueProducts.originalSourceRef, pattern)
+    const expr = or5(
+      ilike5(stagedCatalogueProducts.productName, pattern),
+      ilike5(stagedCatalogueProducts.proposedSku, pattern),
+      ilike5(stagedCatalogueProducts.supplierName, pattern),
+      ilike5(stagedCatalogueProducts.originalSourceRef, pattern)
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and6(...conditions) : void 0;
+  const whereClause = conditions.length > 0 ? and7(...conditions) : void 0;
   const [{ total }] = await db.select({ total: sql6`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
   const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc6(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
   if (rows.length === 0) {
@@ -8706,8 +8893,8 @@ async function listStagedCatalogueProducts(params) {
   }
   const ids = rows.map((r) => r.id);
   const [variants, images] = await Promise.all([
-    db.select().from(stagedCatalogueVariants).where(inArray4(stagedCatalogueVariants.stagedProductId, ids)).orderBy(asc4(stagedCatalogueVariants.sortOrder)),
-    db.select().from(stagedCatalogueImages).where(inArray4(stagedCatalogueImages.stagedProductId, ids)).orderBy(asc4(stagedCatalogueImages.displayOrder))
+    db.select().from(stagedCatalogueVariants).where(inArray5(stagedCatalogueVariants.stagedProductId, ids)).orderBy(asc4(stagedCatalogueVariants.sortOrder)),
+    db.select().from(stagedCatalogueImages).where(inArray5(stagedCatalogueImages.stagedProductId, ids)).orderBy(asc4(stagedCatalogueImages.displayOrder))
   ]);
   const variantsMap = /* @__PURE__ */ new Map();
   for (const v of variants) {
@@ -8772,7 +8959,7 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
           usageRightsStatus: imgUpd.usageRightsStatus,
           rightsEvidence: imgUpd.rightsEvidence
         }).where(
-          and6(
+          and7(
             eq8(stagedCatalogueImages.id, imgUpd.imageId),
             eq8(stagedCatalogueImages.stagedProductId, id)
           )
@@ -8911,14 +9098,14 @@ async function listStagedVariantsReview(params) {
   const conditions = [];
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
-    const expr = or4(
-      ilike4(stagedCatalogueVariants.variantName, pattern),
-      ilike4(stagedCatalogueVariants.sku, pattern),
-      ilike4(stagedCatalogueProducts.productName, pattern)
+    const expr = or5(
+      ilike5(stagedCatalogueVariants.variantName, pattern),
+      ilike5(stagedCatalogueVariants.sku, pattern),
+      ilike5(stagedCatalogueProducts.productName, pattern)
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and6(...conditions) : void 0;
+  const whereClause = conditions.length > 0 ? and7(...conditions) : void 0;
   const [{ total }] = await db.select({ total: sql6`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
     eq8(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
@@ -8972,7 +9159,7 @@ async function listDuplicateCandidates(statusFilter = "ALL") {
   const productIds = Array.from(
     new Set(rows.flatMap((r) => [r.primaryStagedId, r.candidateStagedId]))
   );
-  const productsRows = await db.select().from(stagedCatalogueProducts).where(inArray4(stagedCatalogueProducts.id, productIds));
+  const productsRows = await db.select().from(stagedCatalogueProducts).where(inArray5(stagedCatalogueProducts.id, productIds));
   const productMap = new Map(productsRows.map((p) => [p.id, p]));
   return {
     items: rows.map((r) => {
@@ -9161,9 +9348,9 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     return { ok: true, statusCode: 200, productId: staged.promotedProductId };
   }
   const openDuplicates = await tx.select({ id: stagedDuplicateCandidates.id }).from(stagedDuplicateCandidates).where(
-    and6(
+    and7(
       eq8(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
-      or4(
+      or5(
         eq8(stagedDuplicateCandidates.primaryStagedId, staged.id),
         eq8(stagedDuplicateCandidates.candidateStagedId, staged.id)
       )
@@ -10291,6 +10478,60 @@ function createApp(options) {
           limit
         });
         res.json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+  app.post(
+    "/api/admin/reviews/bulk-transition",
+    requireServerRoles(REVIEWER_ROLES, resolver),
+    async (req, res, next) => {
+      try {
+        if (!req.principal) {
+          res.status(401).json({ error: "Authentication required." });
+          return;
+        }
+        const body = req.body ?? {};
+        const parsed = validateGovernanceTransitionPayload({
+          targetState: body.targetState,
+          reason: body.reason
+        });
+        if (!parsed.valid || !parsed.data) {
+          res.status(400).json({ error: parsed.errors.join(" ") });
+          return;
+        }
+        const rawIds = Array.isArray(body.productIds) ? body.productIds.filter(
+          (id) => typeof id === "string" && UUID_OR_ID_REGEX.test(id)
+        ) : void 0;
+        const rawSelectAll = body.selectAllMatching && typeof body.selectAllMatching === "object" ? body.selectAllMatching : void 0;
+        if ((!rawIds || rawIds.length === 0) && !rawSelectAll) {
+          res.status(400).json({ error: "Select at least one product or enable selectAllMatching." });
+          return;
+        }
+        const outcome = await bulkTransitionProductWorkflowsInDb({
+          productIds: rawIds && rawIds.length > 0 ? rawIds : void 0,
+          selectAllMatching: rawSelectAll ? {
+            q: typeof rawSelectAll.q === "string" ? rawSelectAll.q : void 0,
+            status: typeof rawSelectAll.status === "string" ? rawSelectAll.status : void 0
+          } : void 0,
+          targetState: parsed.data.targetState,
+          autoStartReview: body.autoStartReview === true,
+          actorUid: req.principal.uid,
+          actorEmail: req.principal.email,
+          actorRole: req.principal.role,
+          reason: parsed.data.reason
+        });
+        if (!outcome.ok) {
+          res.status(outcome.statusCode).json({ error: outcome.error });
+          return;
+        }
+        res.json({
+          accepted: true,
+          updatedCount: outcome.updatedCount,
+          skippedCount: outcome.skippedCount,
+          targetState: outcome.targetState
+        });
       } catch (err) {
         next(err);
       }

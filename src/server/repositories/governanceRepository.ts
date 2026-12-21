@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '../../db/client.ts';
 import {
   governanceAuditLog,
@@ -562,5 +562,285 @@ export async function editMaterialComplianceFieldsInDb(params: {
     }
 
     return { ok: true, statusCode: 200, auditEvent: persistedAudit };
+  });
+}
+
+export interface BulkTransitionParams {
+  productIds?: string[];
+  selectAllMatching?: {
+    q?: string;
+    status?: string;
+  };
+  targetState: GovernanceWorkflowState;
+  autoStartReview?: boolean;
+  actorUid: string;
+  actorEmail?: string;
+  actorRole: UserRole;
+  reason: string;
+}
+
+export interface BulkTransitionResult {
+  ok: boolean;
+  statusCode: number;
+  error?: string;
+  updatedCount: number;
+  skippedCount: number;
+  targetState: GovernanceWorkflowState;
+}
+
+const BULK_STATE_TO_ACTION: Record<GovernanceWorkflowState, string> = {
+  PENDING_REVIEW: 'SUBMITTED_TO_STAGING',
+  UNDER_REVIEW: 'REVIEW_STARTED',
+  NEEDS_MORE_INFORMATION: 'REQUESTED_INFORMATION',
+  APPROVED: 'APPROVED',
+  PUBLISHED: 'PUBLISHED',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED',
+};
+
+/**
+ * High-speed batched SQL bulk workflow transition for the Compliance Review Workspace.
+ * Executes inside a single transaction using `inArray` batch updates so 200+ items
+ * complete well within Vercel's serverless timeout.
+ */
+export async function bulkTransitionProductWorkflowsInDb(
+  params: BulkTransitionParams
+): Promise<BulkTransitionResult> {
+  const db = assertDbConfigured();
+
+  if (
+    params.targetState === 'PUBLISHED' &&
+    params.actorRole !== 'OWNER_ADMIN'
+  ) {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: 'Only OWNER_ADMIN may bulk publish approved products.',
+      updatedCount: 0,
+      skippedCount: 0,
+      targetState: params.targetState,
+    };
+  }
+
+  if (
+    params.actorRole !== 'OWNER_ADMIN' &&
+    params.actorRole !== 'COMPLIANCE_REVIEWER'
+  ) {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: 'Only OWNER_ADMIN or COMPLIANCE_REVIEWER may perform compliance review actions.',
+      updatedCount: 0,
+      skippedCount: 0,
+      targetState: params.targetState,
+    };
+  }
+
+  const cleanReason = params.reason.trim();
+  if (cleanReason.length < 8) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: 'Compliance audit reason must be at least 8 characters.',
+      updatedCount: 0,
+      skippedCount: 0,
+      targetState: params.targetState,
+    };
+  }
+
+  return db.transaction(async (tx) => {
+    const conditions = [eq(products.archived, false)];
+
+    if (params.productIds && params.productIds.length > 0) {
+      conditions.push(inArray(products.id, params.productIds));
+    } else if (params.selectAllMatching) {
+      const { q, status } = params.selectAllMatching;
+      if (status && status !== 'ALL') {
+        conditions.push(eq(products.workflowState, status as GovernanceWorkflowState));
+      }
+      if (q && q.trim().length > 0) {
+        const pattern = `%${q.trim()}%`;
+        const expr = or(ilike(products.name, pattern), ilike(products.sku, pattern));
+        if (expr) conditions.push(expr);
+      }
+    } else {
+      return {
+        ok: false,
+        statusCode: 400,
+        error: 'Provide productIds or selectAllMatching filter.',
+        updatedCount: 0,
+        skippedCount: 0,
+        targetState: params.targetState,
+      };
+    }
+
+    const candidates = await tx
+      .select({
+        product: products,
+        review: governanceReviews,
+      })
+      .from(products)
+      .leftJoin(governanceReviews, eq(governanceReviews.productId, products.id))
+      .where(and(...conditions));
+
+    if (candidates.length === 0) {
+      return {
+        ok: true,
+        statusCode: 200,
+        updatedCount: 0,
+        skippedCount: 0,
+        targetState: params.targetState,
+      };
+    }
+
+    const eligible: typeof candidates = [];
+    for (const row of candidates) {
+      const currentState = (row.review?.workflowState ??
+        row.product.workflowState) as GovernanceWorkflowState;
+
+      if (params.targetState === 'UNDER_REVIEW') {
+        if (
+          currentState === 'PENDING_REVIEW' ||
+          currentState === 'NEEDS_MORE_INFORMATION' ||
+          currentState === 'SUSPENDED'
+        ) {
+          eligible.push(row);
+        }
+      } else if (params.targetState === 'APPROVED') {
+        if (
+          currentState === 'UNDER_REVIEW' ||
+          (params.autoStartReview &&
+            (currentState === 'PENDING_REVIEW' ||
+              currentState === 'NEEDS_MORE_INFORMATION' ||
+              currentState === 'SUSPENDED'))
+        ) {
+          eligible.push(row);
+        }
+      } else if (params.targetState === 'PUBLISHED') {
+        const isVerified = row.review ? Boolean(row.review.legalEligibilityVerified) : false;
+        if (currentState === 'APPROVED' && isVerified) {
+          eligible.push(row);
+        }
+      } else if (params.targetState === 'REJECTED') {
+        if (
+          currentState === 'PENDING_REVIEW' ||
+          currentState === 'UNDER_REVIEW' ||
+          currentState === 'NEEDS_MORE_INFORMATION' ||
+          currentState === 'SUSPENDED'
+        ) {
+          eligible.push(row);
+        }
+      } else if (params.targetState === 'SUSPENDED') {
+        if (
+          currentState === 'APPROVED' ||
+          currentState === 'PUBLISHED' ||
+          currentState === 'UNDER_REVIEW' ||
+          currentState === 'PENDING_REVIEW'
+        ) {
+          eligible.push(row);
+        }
+      }
+    }
+
+    const skippedCount = candidates.length - eligible.length;
+    if (eligible.length === 0) {
+      return {
+        ok: true,
+        statusCode: 200,
+        updatedCount: 0,
+        skippedCount,
+        targetState: params.targetState,
+      };
+    }
+
+    const now = new Date();
+    const eligibleIds = eligible.map((r) => r.product.id);
+    const isApproved = params.targetState === 'APPROVED';
+    const isRejected = params.targetState === 'REJECTED';
+
+    await tx
+      .update(products)
+      .set({
+        workflowState: params.targetState,
+        seoNoIndex: params.targetState !== 'PUBLISHED',
+        updatedAt: now,
+      })
+      .where(inArray(products.id, eligibleIds));
+
+    const existingReviewProductIds = eligible
+      .filter((r) => Boolean(r.review))
+      .map((r) => r.product.id);
+    const missingReviewRows = eligible.filter((r) => !r.review);
+
+    if (existingReviewProductIds.length > 0) {
+      await tx
+        .update(governanceReviews)
+        .set({
+          workflowState: params.targetState,
+          ...(isApproved
+            ? {
+                reviewerUserId: params.actorUid,
+                legalEligibilityVerified: true,
+                controlledSubstanceCleared: true,
+                reviewedAt: now,
+              }
+            : isRejected
+              ? {
+                  reviewerUserId: params.actorUid,
+                  legalEligibilityVerified: false,
+                  reviewedAt: now,
+                }
+              : {}),
+          reviewNotes: cleanReason,
+          updatedAt: now,
+        })
+        .where(inArray(governanceReviews.productId, existingReviewProductIds));
+    }
+
+    if (missingReviewRows.length > 0) {
+      await tx.insert(governanceReviews).values(
+        missingReviewRows.map((r) => ({
+          productId: r.product.id,
+          reviewerUserId: isApproved || isRejected ? params.actorUid : null,
+          workflowState: params.targetState,
+          legalEligibilityVerified: isApproved,
+          controlledSubstanceCleared: isApproved,
+          reviewNotes: cleanReason,
+          reviewedAt: isApproved || isRejected ? now : null,
+        }))
+      );
+    }
+
+    const auditAction = BULK_STATE_TO_ACTION[params.targetState];
+    await tx.insert(governanceAuditLog).values(
+      eligible.map((r) => ({
+        entityType: 'PRODUCT' as const,
+        entityLabel: `${r.product.name} (${r.product.sku})`,
+        productId: r.product.id,
+        actorUserId: params.actorUid,
+        actorEmail: params.actorEmail ?? '',
+        actorRole: params.actorRole,
+        action: auditAction,
+        fromState: (r.review?.workflowState ??
+          r.product.workflowState) as GovernanceWorkflowState,
+        toState: params.targetState,
+        reason: cleanReason,
+        revisionSnapshot: {
+          bulkAction: true,
+          autoStartReview: Boolean(params.autoStartReview),
+          sku: r.product.sku,
+          name: r.product.name,
+          priceGbp: r.product.priceGbp !== null ? Number(r.product.priceGbp) : null,
+        },
+      }))
+    );
+
+    return {
+      ok: true,
+      statusCode: 200,
+      updatedCount: eligible.length,
+      skippedCount,
+      targetState: params.targetState,
+    };
   });
 }

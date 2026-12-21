@@ -382,6 +382,24 @@ export async function transitionAdminProductRequest(
   });
 }
 
+export async function bulkTransitionAdminReviewsRequest(payload: {
+  productIds?: string[];
+  selectAllMatching?: { q?: string; status?: string };
+  targetState: GovernanceWorkflowState;
+  autoStartReview?: boolean;
+  reason: string;
+}): Promise<{
+  accepted: boolean;
+  updatedCount: number;
+  skippedCount: number;
+  targetState: GovernanceWorkflowState;
+}> {
+  return apiRequest('/api/admin/reviews/bulk-transition', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchAdminCategories(): Promise<{ categories: AdminCategoryItem[] }> {
   return apiRequest('/api/admin/categories');
 }
