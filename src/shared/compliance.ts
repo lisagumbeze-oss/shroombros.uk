@@ -54,6 +54,56 @@ export function formatGbpOrEnquiry(
   return `£${amount.toFixed(2)}`;
 }
 
+export function getProductPriceDisplay(product: PublicProduct): {
+  label: string;
+  hasRange: boolean;
+  hasSale: boolean;
+  strikePrice: number | null;
+  variantCount: number;
+} {
+  const variantPrices = product.variants
+    .map((v) => v.salePriceGbp ?? v.priceGbp)
+    .filter((p): p is number => p !== null && p !== undefined && Number.isFinite(p));
+
+  const variantCount = product.variants.length;
+
+  if (variantPrices.length > 0) {
+    const min = Math.min(...variantPrices);
+    const max = Math.max(...variantPrices);
+    if (max > min) {
+      return {
+        label: `£${min.toFixed(2)} – £${max.toFixed(2)}`,
+        hasRange: true,
+        hasSale: false,
+        strikePrice: null,
+        variantCount,
+      };
+    }
+    const first = product.variants[0];
+    const base = first?.priceGbp ?? product.priceGbp;
+    const isSale = base !== null && Number.isFinite(base) && min < base;
+    return {
+      label: formatGbpOrEnquiry(min, product.enquiryOnly),
+      hasRange: false,
+      hasSale: isSale,
+      strikePrice: isSale ? base : null,
+      variantCount,
+    };
+  }
+
+  const effective = product.salePriceGbp ?? product.priceGbp;
+  const base = product.priceGbp;
+  const isSale =
+    effective !== null && base !== null && Number.isFinite(effective) && effective < base;
+  return {
+    label: formatGbpOrEnquiry(effective, product.enquiryOnly ?? effective === null),
+    hasRange: false,
+    hasSale: isSale,
+    strikePrice: isSale ? base : null,
+    variantCount,
+  };
+}
+
 export function isPublishableRecord(record: GovernedProductRecord): boolean {
   return record.complianceReview.workflowState === 'PUBLISHED';
 }

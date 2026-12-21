@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter } from '../../context/RouterContext';
-import { formatGbpOrEnquiry } from '../../shared/compliance';
+import { formatGbpOrEnquiry, getProductPriceDisplay } from '../../shared/compliance';
 import type { PublicProduct } from '../../shared/types';
 import { MediaFrame } from './MediaFrame';
 
@@ -11,19 +11,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { navigate } = useRouter();
   const primaryImage = product.images[0];
-  const defaultVariant = product.variants[0];
-  const effectivePrice =
-    defaultVariant?.salePriceGbp ??
-    defaultVariant?.priceGbp ??
-    product.salePriceGbp ??
-    product.priceGbp;
-  const basePrice = defaultVariant?.priceGbp ?? product.priceGbp;
-  const hasSale =
-    (defaultVariant?.salePriceGbp ?? product.salePriceGbp) !== null &&
-    (defaultVariant?.salePriceGbp ?? product.salePriceGbp) !== undefined &&
-    effectivePrice !== null &&
-    basePrice !== null &&
-    effectivePrice < basePrice;
+  const priceDisplay = getProductPriceDisplay(product);
 
   const handleOpen = () => {
     navigate(`/shop/${product.slug}`);
@@ -75,21 +63,27 @@ export function ProductCard({ product }: ProductCardProps) {
           </p>
         </div>
 
-        <div className="mt-2 flex min-w-0 items-baseline justify-between gap-3 border-t border-charcoal/10 pt-3">
-          <div className="flex shrink-0 items-baseline gap-2 tabular-nums">
-            <span className="text-[15px] font-semibold text-charcoal">
-              {formatGbpOrEnquiry(effectivePrice, product.enquiryOnly ?? effectivePrice === null)}
+        <div className="mt-2 flex min-w-0 items-center justify-between gap-2 border-t border-charcoal/10 pt-3">
+          <div className="flex min-w-0 items-baseline gap-2 tabular-nums">
+            <span className="truncate text-[15px] font-bold text-charcoal">
+              {priceDisplay.label}
             </span>
-            {hasSale && basePrice !== null && (
+            {priceDisplay.hasSale && priceDisplay.strikePrice !== null && (
               <span className="text-xs text-charcoal-muted line-through">
-                {formatGbpOrEnquiry(basePrice, false)}
+                {formatGbpOrEnquiry(priceDisplay.strikePrice, false)}
               </span>
             )}
           </div>
 
-          <span className="min-w-0 truncate font-mono text-[11px] text-charcoal-muted tabular-nums">
-            {product.sku}
-          </span>
+          {priceDisplay.variantCount > 1 ? (
+            <span className="shrink-0 rounded-full bg-[#fdf3f9] px-2 py-0.5 text-[11px] font-semibold text-forest">
+              {priceDisplay.variantCount} options
+            </span>
+          ) : (
+            <span className="min-w-0 truncate font-mono text-[11px] text-charcoal-muted tabular-nums">
+              {product.sku}
+            </span>
+          )}
         </div>
       </div>
     </article>

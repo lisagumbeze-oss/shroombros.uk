@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useRouter } from '../../context/RouterContext';
 import { fetchPublishedCatalogueWithMeta } from '../../services/catalogueClient';
-import { formatGbpOrEnquiry } from '../../shared/compliance';
+import { getProductPriceDisplay } from '../../shared/compliance';
 import { PUBLIC_DEMO_PRODUCTS } from '../../shared/demoCatalogue';
 import type { PublicProduct } from '../../shared/types';
 import { MediaFrame } from '../ui/MediaFrame';
@@ -168,7 +168,7 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                       </p>
                     </div>
                     <span className="shrink-0 text-sm font-semibold text-charcoal tabular-nums">
-                      {formatGbpOrEnquiry(product.priceGbp)}
+                      {getProductPriceDisplay(product).label}
                     </span>
                   </button>
                 </li>
