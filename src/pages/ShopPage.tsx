@@ -5,15 +5,7 @@ import { useRouter } from '../context/RouterContext';
 import { fetchPublishedCatalogueWithMeta } from '../services/catalogueClient';
 import type { PublicProduct } from '../shared/types';
 
-const BASE_CATEGORY_OPTIONS = [
-  'All',
-  'Apparel',
-  'Art & Prints',
-  'Carry Goods',
-  'Homeware',
-  'Stationery',
-  'Gifting',
-] as const;
+const BASE_CATEGORY_OPTIONS = ['All', 'MERCH'] as const;
 
 type SortMode = 'featured' | 'price-asc' | 'price-desc';
 
@@ -118,14 +110,13 @@ export function ShopPage() {
             : 'Demo Catalogue · Non-Controlled Merchandise'}
         </p>
         <h1 className="mt-2 font-display text-3xl font-medium tracking-tight text-charcoal sm:text-4xl">
-          {showLiveCopy ? 'Shop Botanical & Mycology Merchandise' : 'Shop Botanical Merchandise'}
+          {showLiveCopy ? 'Shop Official Shroom Bros UK Merchandise' : 'Shop Shroom Bros UK'}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
           {showLiveCopy ? (
             <>
-              Browse approved, non-controlled UK &amp; European merchandise, apparel, accessories,
-              and open-licensed botanical art prints. Unverified ingestibles and restricted items
-              remain blocked under{' '}
+              Browse our live UK storefront merchandise imported from the reference catalogue
+              (minimum order £100). Restricted or controlled items remain isolated in{' '}
               <a
                 href="/governance"
                 onClick={(e) => {
@@ -135,8 +126,8 @@ export function ShopPage() {
                 className="font-medium text-forest underline underline-offset-4"
               >
                 Catalogue Governance
-              </a>
-              .
+              </a>{' '}
+              pending compliance review.
             </>
           ) : (
             <>

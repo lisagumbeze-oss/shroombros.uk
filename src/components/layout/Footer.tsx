@@ -44,28 +44,18 @@ export function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/shop?category=Apparel" onClick={linkHandler('/shop?category=Apparel')} className="inline-block py-1 hover:text-forest">
-                  Apparel
-                </a>
-              </li>
-              <li>
-                <a href="/shop?category=Art%20%26%20Prints" onClick={linkHandler('/shop?category=Art%20%26%20Prints')} className="inline-block py-1 hover:text-forest">
-                  Art &amp; Prints
-                </a>
-              </li>
-              <li>
-                <a href="/shop?category=Carry%20Goods" onClick={linkHandler('/shop?category=Carry%20Goods')} className="inline-block py-1 hover:text-forest">
-                  Carry Goods
-                </a>
-              </li>
-              <li>
-                <a href="/shop?category=Homeware" onClick={linkHandler('/shop?category=Homeware')} className="inline-block py-1 hover:text-forest">
-                  Homeware
+                <a href="/shop?category=MERCH" onClick={linkHandler('/shop?category=MERCH')} className="inline-block py-1 hover:text-forest">
+                  Official Merch
                 </a>
               </li>
               <li>
                 <a href="/shroomdex" onClick={linkHandler('/shroomdex')} className="inline-block py-1 hover:text-forest">
                   Shroomdex
+                </a>
+              </li>
+              <li>
+                <a href="/blog-news" onClick={linkHandler('/blog-news')} className="inline-block py-1 hover:text-forest">
+                  Blog / News
                 </a>
               </li>
             </ul>
