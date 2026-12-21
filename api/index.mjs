@@ -7,6 +7,7 @@ var __export = (target, all) => {
 // src/server/app.ts
 import { toNodeHandler } from "better-auth/node";
 import express from "express";
+import { desc as desc9, eq as eq11 } from "drizzle-orm";
 
 // src/db/client.ts
 import { Pool } from "@neondatabase/serverless";
@@ -13080,6 +13081,33 @@ function createApp(options) {
           return;
         }
         res.status(200).json({ deleted: true });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+  app.get(
+    "/api/admin/wholesale-inquiries",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
+    async (_req, res, next) => {
+      try {
+        const db = getDb();
+        if (!db) {
+          res.status(503).json({ error: "DATABASE_NOT_CONFIGURED" });
+          return;
+        }
+        const rows = await db.select().from(contactSubmissions).where(eq11(contactSubmissions.topic, "Wholesale & Bulk Inquiry")).orderBy(desc9(contactSubmissions.createdAt)).limit(100);
+        res.status(200).json({
+          items: rows.map((r) => ({
+            id: r.id,
+            referenceCode: r.referenceCode,
+            name: r.name,
+            email: r.email,
+            message: r.message,
+            status: r.status,
+            createdAt: r.createdAt.toISOString()
+          }))
+        });
       } catch (err) {
         next(err);
       }

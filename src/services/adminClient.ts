@@ -1200,4 +1200,22 @@ export async function deleteAdminOrderRequest(id: string): Promise<{ deleted: bo
   });
 }
 
+export interface AdminWholesaleInquiryItem {
+  id: string;
+  referenceCode: string;
+  name: string;
+  email: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface AdminWholesaleInquiriesResponse {
+  items: AdminWholesaleInquiryItem[];
+}
+
+export async function fetchAdminWholesaleInquiries(): Promise<AdminWholesaleInquiriesResponse> {
+  return apiRequest('/api/admin/wholesale-inquiries');
+}
+
 

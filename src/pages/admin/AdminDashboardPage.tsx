@@ -25,6 +25,7 @@ import { AdminProductsView } from './views/AdminProductsView';
 import { AdminReviewsView } from './views/AdminReviewsView';
 import { AdminStaffView } from './views/AdminStaffView';
 import { AdminStagingView } from './views/AdminStagingView';
+import { AdminWholesaleView } from './views/AdminWholesaleView';
 
 function resolveSectionFromPath(pathname: string): AdminSectionKey {
   if (pathname === '/admin') return 'overview';
@@ -42,6 +43,10 @@ const SECTION_META: Record<AdminSectionKey, { title: string; subtitle: string }>
   orders: {
     title: 'Customer Orders Management',
     subtitle: 'View, edit, update fulfillment status, add tracking numbers, and manage UK, EU & International orders.',
+  },
+  wholesale: {
+    title: 'Wholesale Tiers & Inquiries',
+    subtitle: 'Review active public bulk discount tiers and manage 500+ unit wholesale quote requests.',
   },
   products: {
     title: 'Product Catalogue Management',
@@ -392,6 +397,8 @@ function AdminWorkspaceContent() {
         return <AdminOverviewView principal={principal} onNavigate={navigate} />;
       case 'orders':
         return <AdminOrdersView principal={principal} />;
+      case 'wholesale':
+        return <AdminWholesaleView />;
       case 'products':
         return <AdminProductsView principal={principal} onNavigate={navigate} />;
       case 'categories':

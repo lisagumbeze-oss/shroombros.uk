@@ -23,6 +23,7 @@ import type { AdminPrincipal } from '../../services/adminClient';
 export type AdminSectionKey =
   | 'overview'
   | 'orders'
+  | 'wholesale'
   | 'products'
   | 'categories'
   | 'inventory'
@@ -55,6 +56,13 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     path: '/admin/orders',
     allowedRoles: ['OWNER_ADMIN', 'CATALOGUE_MANAGER', 'COMPLIANCE_REVIEWER'],
     Icon: ShoppingBag,
+  },
+  {
+    key: 'wholesale',
+    label: 'Wholesale',
+    path: '/admin/wholesale',
+    allowedRoles: ['OWNER_ADMIN', 'CATALOGUE_MANAGER'],
+    Icon: Boxes,
   },
   {
     key: 'products',

@@ -1,5 +1,8 @@
 import { toNodeHandler } from 'better-auth/node';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { desc, eq } from 'drizzle-orm';
+import { getDb } from '../db/client.ts';
+import { contactSubmissions } from '../db/schema.ts';
 import { checkDatabaseConnectivity } from '../db/client.ts';
 import {
   assignStaffRoleInDb,
@@ -2288,6 +2291,40 @@ export function createApp(options?: CreateAppOptions): Express {
           return;
         }
         res.status(200).json({ deleted: true });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // Admin Wholesale Inquiries View
+  app.get(
+    '/api/admin/wholesale-inquiries',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER'], resolver),
+    async (_req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const db = getDb();
+        if (!db) {
+          res.status(503).json({ error: 'DATABASE_NOT_CONFIGURED' });
+          return;
+        }
+        const rows = await db
+          .select()
+          .from(contactSubmissions)
+          .where(eq(contactSubmissions.topic, 'Wholesale & Bulk Inquiry'))
+          .orderBy(desc(contactSubmissions.createdAt))
+          .limit(100);
+        res.status(200).json({
+          items: rows.map((r) => ({
+            id: r.id,
+            referenceCode: r.referenceCode,
+            name: r.name,
+            email: r.email,
+            message: r.message,
+            status: r.status,
+            createdAt: r.createdAt.toISOString(),
+          })),
+        });
       } catch (err) {
         next(err);
       }
