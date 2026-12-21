@@ -12,11 +12,12 @@ interface HeaderProps {
 
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
   { label: 'Shop', href: '/shop' },
-  { label: 'Blog/News', href: '/blog-news' },
-  { label: 'Contact us', href: '/contact-us' },
-  { label: 'Track Your Order', href: '/track-your-order' },
+  { label: 'About', href: '/about' },
+  { label: 'Blog', href: '/blog-news' },
+  { label: 'Buy Crypto', href: '/how-to-pay-with-crypto', highlight: true },
+  { label: 'Track Order', href: '/track-your-order' },
+  { label: 'Contact', href: '/contact-us' },
 ] as const;
 
 export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
@@ -29,9 +30,34 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
     navigate(href);
   };
 
+  const whatsappHref = `${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
+    `Hi Shroom Bros UK, I'm browsing ${SITE_CONFIG.domain}${currentPath} and have a question.`
+  )}`;
+
+  const isLinkActive = (href: string) => {
+    if (href === '/') return currentPath === '/';
+    if (href === '/shop') return currentPath === '/shop' || currentPath.startsWith('/shop/');
+    if (href === '/blog-news') {
+      return (
+        currentPath === '/blog-news' ||
+        currentPath === '/blog' ||
+        currentPath.startsWith('/blog/')
+      );
+    }
+    if (href === '/contact-us') return currentPath === '/contact-us' || currentPath === '/contact';
+    if (href === '/how-to-pay-with-crypto') {
+      return (
+        currentPath === '/how-to-pay-with-crypto' ||
+        currentPath === '/how-to-pay-with-moonpay' ||
+        currentPath === '/buy-crypto'
+      );
+    }
+    return currentPath === href;
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-[#eaeaec] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-3 lg:gap-8 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[#eaeaec] bg-white/92 shadow-[0_4px_20px_rgba(25,25,25,0.03)] backdrop-blur-lg">
+      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Brand Logo */}
         <a
           href="/"
@@ -40,22 +66,24 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
             handleLinkClick('/');
           }}
           aria-label="Shroom Bros UK Home"
-          className="flex shrink-0 items-center gap-2 whitespace-nowrap"
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap transition-opacity hover:opacity-90"
         >
           <img
             src="/logo.png"
             alt="Shroom Bros UK"
-            className="h-9 w-auto object-contain sm:h-10"
+            className="h-10 w-auto object-contain sm:h-11"
           />
           <span className="sr-only">Shroom Bros UK</span>
         </a>
 
-        {/* Zone 2: Concise Single-Line Navigation */}
-        <nav aria-label="Main navigation" className="hidden items-center gap-4 md:flex lg:gap-7">
+        {/* Zone 2: Modern Pill Navigation Capsule */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-1 rounded-full border border-[#eaeaec] bg-[#f8f7fa] p-1 lg:flex"
+        >
           {NAV_LINKS.map((link) => {
-            const isActive =
-              currentPath === link.href ||
-              (link.href === '/shop' && currentPath.startsWith('/shop/'));
+            const active = isLinkActive(link.href);
+            const isCrypto = 'highlight' in link && link.highlight;
             return (
               <a
                 key={link.href}
@@ -64,11 +92,13 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
                   e.preventDefault();
                   handleLinkClick(link.href);
                 }}
-                aria-current={isActive ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 border-b-2 py-1 text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'border-forest text-forest'
-                    : 'border-transparent text-charcoal-muted hover:border-sage hover:text-charcoal'
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-full px-3.5 py-1.5 text-[13px] whitespace-nowrap transition-all ${
+                  active
+                    ? 'bg-white font-bold text-forest shadow-2xs ring-1 ring-[#eaeaec]'
+                    : isCrypto
+                      ? 'font-bold text-emerald-700 hover:bg-white/80 hover:text-emerald-800'
+                      : 'font-medium text-charcoal-muted hover:bg-white/70 hover:text-[#191919]'
                 }`}
               >
                 {link.label}
@@ -77,45 +107,58 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
           })}
         </nav>
 
-        {/* Zone 3: Utility Controls */}
-        <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+        {/* Zone 3: Modern Utility Pill Controls */}
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search products"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#eaeaec] bg-[#f8f7fa] px-3 text-charcoal transition-colors hover:border-forest/40 hover:bg-white hover:text-forest"
+          >
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden text-xs font-medium text-charcoal-muted xl:inline">
+              Search...
+            </span>
+          </button>
+
           <a
-            href={SITE_CONFIG.whatsappUrl}
+            href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Chat on WhatsApp"
             title="Chat on WhatsApp"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-[#25D366] transition-colors hover:bg-cream-surface hover:text-forest"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#25D366]/35 bg-[#f2fbf5] text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
           >
             <WhatsAppIcon className="h-[18px] w-[18px]" />
           </a>
 
           <button
             type="button"
-            onClick={onOpenSearch}
-            aria-label="Search merchandise catalogue"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-charcoal transition-colors hover:bg-cream-surface hover:text-forest"
-          >
-            <Search className="h-[18px] w-[18px]" aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
             onClick={onOpenAccount}
-            aria-label="Account status placeholder"
-            className="hidden h-11 w-11 items-center justify-center rounded-md text-charcoal transition-colors hover:bg-cream-surface hover:text-forest sm:inline-flex"
+            aria-label="Account"
+            title="Account"
+            className="hidden h-10 w-10 items-center justify-center rounded-full border border-[#eaeaec] bg-[#f8f7fa] text-charcoal transition-colors hover:border-forest/40 hover:bg-white hover:text-forest sm:inline-flex"
           >
-            <User className="h-[18px] w-[18px]" aria-hidden="true" />
+            <User className="h-4 w-4" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={openBag}
             aria-label={`Shopping bag, ${totalCount} items`}
-            className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1 rounded-md px-2 text-charcoal transition-colors hover:bg-cream-surface hover:text-forest sm:gap-1.5 sm:px-2.5"
+            className={`inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-xs font-bold transition-all ${
+              totalCount > 0
+                ? 'bg-forest text-white shadow-xs hover:bg-forest-deep'
+                : 'border border-[#eaeaec] bg-[#f8f7fa] text-[#191919] hover:border-forest/40 hover:bg-white hover:text-forest'
+            }`}
           >
-            <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
-            <span className="min-w-[1rem] text-center text-xs font-semibold tabular-nums">
+            <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Bag</span>
+            <span
+              className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-extrabold tabular-nums ${
+                totalCount > 0 ? 'bg-white text-forest' : 'bg-[#eaeaec] text-[#191919]'
+              }`}
+            >
               {totalCount}
             </span>
           </button>
@@ -125,7 +168,7 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-md text-charcoal transition-colors hover:bg-cream-surface md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#eaeaec] bg-[#f8f7fa] text-charcoal transition-colors hover:border-forest/40 hover:bg-white lg:hidden"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -136,31 +179,16 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Modern Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="border-t border-charcoal/10 bg-paper px-4 py-4 md:hidden"
+          className="border-t border-[#eaeaec] bg-white px-4 py-4 shadow-lg lg:hidden"
         >
-          <ul className="flex flex-col gap-1">
-            <li>
-              <a
-                href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLinkClick('/');
-                }}
-                className={`flex min-h-[44px] items-center rounded-md px-3 text-base font-medium ${
-                  currentPath === '/' ? 'bg-cream-surface text-forest' : 'text-charcoal'
-                }`}
-              >
-                Home
-              </a>
-            </li>
+          <ul className="grid grid-cols-1 gap-1">
             {NAV_LINKS.map((link) => {
-              const isActive =
-                currentPath === link.href ||
-                (link.href === '/shop' && currentPath.startsWith('/shop/'));
+              const active = isLinkActive(link.href);
+              const isCrypto = 'highlight' in link && link.highlight;
               return (
                 <li key={link.href}>
                   <a
@@ -169,37 +197,46 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
                       e.preventDefault();
                       handleLinkClick(link.href);
                     }}
-                    className={`flex min-h-[44px] items-center rounded-md px-3 text-base font-medium ${
-                      isActive ? 'bg-cream-surface text-forest' : 'text-charcoal'
+                    className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+                      active
+                        ? 'bg-[#fdf3f9] text-forest'
+                        : isCrypto
+                          ? 'bg-emerald-50/70 text-emerald-800'
+                          : 'text-[#191919] hover:bg-[#f8f7fa]'
                     }`}
                   >
-                    {link.label}
+                    <span>{link.label}</span>
+                    {isCrypto && (
+                      <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold text-white">
+                        5% OFF
+                      </span>
+                    )}
                   </a>
                 </li>
               );
             })}
           </ul>
-          <div className="mt-4 flex flex-col gap-1 border-t border-charcoal/10 pt-3">
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#eaeaec] pt-3">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenAccount();
               }}
-              className="flex min-h-[44px] items-center gap-2 rounded-md px-3 text-left text-sm font-medium text-charcoal hover:bg-cream-surface"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] px-3 text-xs font-bold text-[#191919]"
             >
               <User className="h-4 w-4 text-forest" aria-hidden="true" />
-              <span>Account Status (Phase 2)</span>
+              <span>Account</span>
             </button>
             <a
-              href="/delivery-returns"
+              href="/shipping-policy"
               onClick={(e) => {
                 e.preventDefault();
-                handleLinkClick('/delivery-returns');
+                handleLinkClick('/shipping-policy');
               }}
-              className="flex min-h-[44px] items-center rounded-md px-3 text-sm text-charcoal-muted hover:text-forest"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-xl border border-[#eaeaec] bg-[#f8f7fa] px-3 text-xs font-bold text-[#191919]"
             >
-              Delivery & Returns (Placeholder)
+              Shipping Policy
             </a>
           </div>
         </nav>
