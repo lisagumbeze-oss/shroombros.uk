@@ -5,6 +5,7 @@ import { SearchOverlay } from './components/drawers/SearchOverlay';
 import { AnnouncementBar } from './components/layout/AnnouncementBar';
 import { Footer } from './components/layout/Footer';
 import { Header } from './components/layout/Header';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
@@ -114,7 +115,7 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream text-charcoal">
+    <div className="flex min-h-screen flex-col bg-cream pb-16 text-charcoal md:pb-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-forest focus:px-4 focus:py-2 focus:text-sm focus:text-cream"
@@ -138,13 +139,18 @@ function AppShell() {
       <BagDrawer />
       <AccountPlaceholderModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} />
 
+      <MobileBottomNav
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenAccount={() => setAccountOpen(true)}
+      />
+
       <a
         href={SITE_CONFIG.whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
         title="Chat on WhatsApp"
-        className="fixed bottom-5 left-5 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-white/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.22)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366]"
+        className="fixed bottom-20 left-4 z-40 inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-white/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.22)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366] md:bottom-5 md:left-5"
       >
         <WhatsAppIcon className="h-6 w-6" />
       </a>
