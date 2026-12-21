@@ -1085,3 +1085,34 @@ export const mediaAssets = pgTable(
     index('idx_media_assets_sha256').on(table.sha256),
   ]
 );
+
+// --- 19: Catalog Price Adjustments Audit & Rollback Ledger ---
+
+export const priceAdjustments = pgTable(
+  'price_adjustments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    adjustmentId: text('adjustment_id').notNull(),
+    productId: uuid('product_id')
+      .notNull()
+      .references(() => products.id, { onDelete: 'cascade' }),
+    variantId: uuid('variant_id').references(() => productVariants.id, { onDelete: 'cascade' }),
+    currency: text('currency').notNull().default('GBP'),
+    originalPriceGbp: numeric('original_price_gbp', { precision: 10, scale: 2 }).notNull(),
+    originalSalePriceGbp: numeric('original_sale_price_gbp', { precision: 10, scale: 2 }),
+    percent: numeric('percent', { precision: 5, scale: 2 }).notNull(),
+    newPriceGbp: numeric('new_price_gbp', { precision: 10, scale: 2 }).notNull(),
+    newSalePriceGbp: numeric('new_sale_price_gbp', { precision: 10, scale: 2 }),
+    effectivePercent: numeric('effective_percent', { precision: 5, scale: 2 }).notNull(),
+    mode: text('mode').notNull().default('permanent'),
+    seedId: text('seed_id').notNull(),
+    appliedAt: timestamp('applied_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    rolledBackAt: timestamp('rolled_back_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    index('idx_price_adjustments_run').on(table.adjustmentId),
+    index('idx_price_adjustments_product').on(table.productId),
+  ]
+);
