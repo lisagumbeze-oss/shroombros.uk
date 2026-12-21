@@ -208,15 +208,17 @@ function AppShell() {
       />
 
       <main id="main-content" className="flex-1">
+        <div key={currentPath} className="sb-page-enter">
+          <StorefrontRoutes />
+        </div>
         {currentPath !== '/' &&
           !currentPath.startsWith('/shop/') &&
           !currentPath.startsWith('/product/') &&
           !currentPath.startsWith('/blog/') && (
-            <QuickAnswerBox currentPath={currentPath} />
+            <div className="pb-6">
+              <QuickAnswerBox currentPath={currentPath} />
+            </div>
           )}
-        <div key={currentPath} className="sb-page-enter">
-          <StorefrontRoutes />
-        </div>
         {!currentPath.startsWith('/shop/') &&
           !currentPath.startsWith('/product/') &&
           !currentPath.startsWith('/blog/') && (
