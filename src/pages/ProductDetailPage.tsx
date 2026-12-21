@@ -1,21 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowRight,
+  Boxes,
   Check,
   ChevronRight,
   Clock,
+  Lock,
   Minus,
   Package,
   Plus,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Truck,
 } from 'lucide-react';
+import { ProductCard } from '../components/ui/ProductCard';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
 import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
-import { fetchPublishedProductDetail } from '../services/catalogueClient';
+import {
+  fetchPublishedCatalogueWithMeta,
+  fetchPublishedProductDetail,
+} from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
 import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { formatGbpOrEnquiry } from '../shared/compliance';
@@ -39,6 +47,9 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>('description');
+  const [relatedProducts, setRelatedProducts] = useState<PublicProduct[]>([]);
+  const [alsoLikeProducts, setAlsoLikeProducts] = useState<PublicProduct[]>([]);
+  const [recentlyViewed, setRecentlyViewed] = useState<PublicProduct[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -59,6 +70,70 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       active = false;
     };
   }, [slug]);
+
+  // Fetch Related Products (same category), Cross-Category "You May Also Like", and track Recently Viewed
+  useEffect(() => {
+    if (!product) return;
+    let active = true;
+
+    const RECENT_KEY = 'sb_uk_recent_slugs';
+    let recentSlugs: string[] = [];
+    try {
+      const raw = window.localStorage.getItem(RECENT_KEY);
+      const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+      if (Array.isArray(parsed)) {
+        recentSlugs = parsed.filter((s): s is string => typeof s === 'string');
+      }
+      const nextRecent = [product.slug, ...recentSlugs.filter((s) => s !== product.slug)].slice(0, 8);
+      window.localStorage.setItem(RECENT_KEY, JSON.stringify(nextRecent));
+    } catch {
+      // Ignore storage errors
+    }
+
+    Promise.all([
+      fetchPublishedCatalogueWithMeta({ category: product.category, limit: 12 }),
+      fetchPublishedCatalogueWithMeta({ limit: 36 }),
+    ])
+      .then(([sameCatRes, allRes]) => {
+        if (!active) return;
+        const related = sameCatRes.products
+          .filter((p) => p.id !== product.id && p.slug !== product.slug)
+          .slice(0, 8);
+        setRelatedProducts(related);
+
+        const relatedIds = new Set([product.id, ...related.map((p) => p.id)]);
+        const crossCat = allRes.products
+          .filter((p) => !relatedIds.has(p.id) && p.category !== product.category)
+          .slice(0, 4);
+        const fallbackCross =
+          crossCat.length >= 4
+            ? crossCat
+            : allRes.products.filter((p) => !relatedIds.has(p.id)).slice(0, 4);
+        setAlsoLikeProducts(fallbackCross);
+
+        const recentSet = new Set(recentSlugs.filter((s) => s !== product.slug));
+        if (recentSet.size > 0) {
+          const bySlug = new Map(allRes.products.map((p) => [p.slug, p]));
+          const matchedRecent = recentSlugs
+            .filter((s) => s !== product.slug)
+            .map((s) => bySlug.get(s))
+            .filter((p): p is PublicProduct => Boolean(p))
+            .slice(0, 4);
+          setRecentlyViewed(matchedRecent);
+        } else {
+          setRecentlyViewed([]);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setRelatedProducts([]);
+        setAlsoLikeProducts([]);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [product]);
 
   useEffect(() => {
     if (!product) return;
@@ -737,6 +812,157 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
           }}
           compact
         />
+
+        {/* Why Shop Shroom Bros UK Conversion & Trust Strip */}
+        <section className="mt-12 rounded-2xl border border-[#eaeaec] bg-gradient-to-r from-[#fdf3f9] via-white to-[#effbfa] p-6 sm:p-8">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-forest shadow-2xs ring-1 ring-forest/15">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#191919]">5% OFF Crypto Payments</h3>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
+                  Pay with BTC, ETH, LTC, or Monero at checkout for an instant 5% discount.{' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/how-to-pay-with-crypto')}
+                    className="font-semibold text-forest underline"
+                  >
+                    Crypto guide
+                  </button>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-forest shadow-2xs ring-1 ring-forest/15">
+                <Boxes className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#191919]">Mix &amp; Match Wholesale</h3>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
+                  Save 10%–30% automatically from 6+ units across any items.{' '}
+                  <button
+                    type="button"
+                    onClick={() => navigate('/wholesale')}
+                    className="font-semibold text-forest underline"
+                  >
+                    Bulk builder
+                  </button>
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#128C7E] shadow-2xs ring-1 ring-[#2aded7]/30">
+                <Truck className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#191919]">Free UK Shipping £500+</h3>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
+                  Tracked UK (£9.99), Europe (£19.99), and Worldwide (£29.99) delivery.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#191919] shadow-2xs ring-1 ring-charcoal/10">
+                <Lock className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#191919]">Air-Tight &amp; Discreet</h3>
+                <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
+                  Sanitized air-sealed pouches in plain, unmarked outer parcels.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Related Products (Same Category) */}
+        {relatedProducts.length > 0 && (
+          <section className="mt-14">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-forest uppercase">
+                  More in {product.category}
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+                  Related Products
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(`/shop?category=${encodeURIComponent(product.category)}`)
+                }
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:underline"
+              >
+                <span>View all {product.category}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+              {relatedProducts.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* You May Also Like (Cross-Category Discovery) */}
+        {alsoLikeProducts.length > 0 && (
+          <section className="mt-14 border-t border-[#eaeaec] pt-12">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-forest uppercase">
+                  Mix &amp; Match for Up to 30% OFF
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+                  You May Also Like
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/shop')}
+                className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:underline"
+              >
+                <span>Browse full shop</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+              {alsoLikeProducts.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Recently Viewed Products */}
+        {recentlyViewed.length > 0 && (
+          <section className="mt-14 border-t border-[#eaeaec] pt-12">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold tracking-wider text-charcoal-muted uppercase">
+                  Pick up where you left off
+                </p>
+                <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+                  Recently Viewed
+                </h2>
+              </div>
+            </div>
+
+            <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+              {recentlyViewed.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
