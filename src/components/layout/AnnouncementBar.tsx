@@ -14,8 +14,10 @@ export function AnnouncementBar() {
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-xs sm:px-6 lg:px-8">
         <div className="flex flex-1 flex-wrap items-center justify-center gap-x-6 gap-y-1 font-medium tracking-wide sm:justify-between">
           <span>Customer support: {SITE_CONFIG.supportEmail}</span>
-          <span className="hidden sm:inline">UK&apos;s #1 Botanical &amp; Mycology Storefront</span>
-          <span>Minimum Order: £{SITE_CONFIG.minimumOrderGbp} · Affordable prices</span>
+          <span className="font-bold text-[#2aded7]">
+            5% OFF All Orders Paid with Crypto (BTC / ETH / LTC / XMR)
+          </span>
+          <span>Minimum Order: £{SITE_CONFIG.minimumOrderGbp} · Free UK Shipping Over £500</span>
         </div>
         <button
           type="button"

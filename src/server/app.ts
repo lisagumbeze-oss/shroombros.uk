@@ -2047,7 +2047,9 @@ export function createApp(options?: CreateAppOptions): Express {
               ? 0
               : 9.99;
       const resolvedCountry = country || 'United Kingdom';
-      const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
+      const cryptoDiscountGbp =
+        paymentMethod === 'crypto' ? Math.round(subtotalGbp * 0.05 * 100) / 100 : 0;
+      const totalGbp = Math.round((subtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
 
       const savedOrder = await createOrder({
         customerName: fullName,
@@ -2063,7 +2065,12 @@ export function createApp(options?: CreateAppOptions): Express {
         shippingGbp,
         totalGbp,
         items: orderItems,
-        customerNotes: notes,
+        customerNotes:
+          cryptoDiscountGbp > 0
+            ? [notes, `5% Crypto Discount applied (-£${cryptoDiscountGbp.toFixed(2)})`]
+                .filter(Boolean)
+                .join(' | ')
+            : notes,
       });
 
       // Dispatch branded Admin Copy (support@shroombros.uk) and Customer Copy (customer email)
@@ -2079,6 +2086,7 @@ export function createApp(options?: CreateAppOptions): Express {
         shippingLabel,
         shippingGbp,
         subtotalGbp,
+        cryptoDiscountGbp,
         totalGbp,
         paymentMethod,
         items: orderItems,
@@ -2092,6 +2100,7 @@ export function createApp(options?: CreateAppOptions): Express {
         shippingMethod,
         shippingLabel,
         subtotalGbp,
+        cryptoDiscountGbp,
         shippingGbp,
         totalGbp,
         emailDispatch: emailDispatch

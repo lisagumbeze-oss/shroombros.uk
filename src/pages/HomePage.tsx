@@ -78,7 +78,7 @@ const HOW_IT_WORKS = [
   {
     step: '02',
     title: 'Pay securely online',
-    desc: 'Pay via Bank Transfer, Visa/Mastercard, Apple Pay, or supported payment methods.',
+    desc: 'Pay via UK Bank Transfer or Cryptocurrency (BTC / ETH / LTC / Monero) and receive an automatic 5% discount on Crypto orders.',
   },
   {
     step: '03',

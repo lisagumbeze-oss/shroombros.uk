@@ -21,6 +21,7 @@ export interface OrderCustomerConfirmationProps {
   shippingLabel: string;
   shippingGbp: number;
   subtotalGbp: number;
+  cryptoDiscountGbp?: number;
   totalGbp: number;
   paymentMethod: 'bank_transfer' | 'crypto';
   items: OrderEmailLineItem[];
@@ -42,6 +43,7 @@ export function OrderCustomerConfirmationEmail({
   shippingLabel,
   shippingGbp,
   subtotalGbp,
+  cryptoDiscountGbp = 0,
   totalGbp,
   paymentMethod,
   items,
@@ -152,6 +154,16 @@ export function OrderCustomerConfirmationEmail({
                 {fmt(subtotalGbp)}
               </td>
             </tr>
+            {cryptoDiscountGbp > 0 ? (
+              <tr>
+                <td style={{ padding: '4px 0', color: '#047857', fontWeight: 600 }}>
+                  5% Crypto Payment Discount
+                </td>
+                <td align="right" style={{ padding: '4px 0', color: '#047857', fontWeight: 700 }}>
+                  -{fmt(cryptoDiscountGbp)}
+                </td>
+              </tr>
+            ) : null}
             <tr>
               <td style={{ padding: '4px 0', color: EMAIL_BRAND.muted }}>{shippingLabel}</td>
               <td align="right" style={{ padding: '4px 0', fontWeight: 600 }}>

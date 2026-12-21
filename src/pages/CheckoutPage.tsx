@@ -115,21 +115,23 @@ const PAYMENT_OPTIONS: Array<{
   id: PaymentMethod;
   title: string;
   subtitle: string;
+  badge?: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    id: 'bank_transfer',
-    title: 'UK Bank Transfer (Faster Payments)',
-    subtitle: 'Receive UK banking details & your unique order reference immediately after placing your order.',
-    icon: Landmark,
-  },
-  {
-    id: 'crypto',
-    title: 'Cryptocurrency (BTC / ETH / LTC / Monero)',
-    subtitle: 'Fast, discreet settlement. Wallet instructions provided upon order confirmation.',
-    icon: ShieldCheck,
-  },
-];
+    {
+      id: 'bank_transfer',
+      title: 'UK Bank Transfer (Faster Payments)',
+      subtitle: 'Receive UK banking details & your unique order reference immediately after placing your order.',
+      icon: Landmark,
+    },
+    {
+      id: 'crypto',
+      title: 'Cryptocurrency (BTC / ETH / LTC / Monero)',
+      subtitle: 'Instant 5% discount applied automatically at checkout. Fast, discreet settlement with wallet details provided upon confirmation.',
+      badge: '5% OFF',
+      icon: ShieldCheck,
+    },
+  ];
 
 export function CheckoutPage() {
   const { navigate } = useRouter();
@@ -157,6 +159,7 @@ export function CheckoutPage() {
     orderReference: string;
     totalGbp: number;
     shippingGbp: number;
+    cryptoDiscountGbp: number;
     shippingLabel: string;
     paymentMethod: PaymentMethod;
     email: string;
@@ -165,7 +168,10 @@ export function CheckoutPage() {
   const shippingMethod = resolveShippingMethodForCountry(selectedCountry);
   const selectedShipping = SHIPPING_OPTIONS[shippingMethod];
   const shippingGbp = selectedShipping.getCostGbp(subtotalGbp);
-  const totalGbp = subtotalGbp + shippingGbp;
+  const cryptoDiscountGbp =
+    paymentMethod === 'crypto' ? Math.round(subtotalGbp * 0.05 * 100) / 100 : 0;
+  const potentialCryptoSavingsGbp = Math.round(subtotalGbp * 0.05 * 100) / 100;
+  const totalGbp = Math.round((subtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
   const resolvedCountry =
     selectedCountry === 'Other International' ? customCountry.trim() : selectedCountry;
 
@@ -213,6 +219,7 @@ export function CheckoutPage() {
         orderReference: data.orderReference,
         totalGbp: data.totalGbp,
         shippingGbp: data.shippingGbp,
+        cryptoDiscountGbp: Number(data.cryptoDiscountGbp ?? 0),
         shippingLabel: data.shippingLabel || selectedShipping.shortLabel,
         paymentMethod,
         email: email.trim(),
@@ -250,6 +257,12 @@ export function CheckoutPage() {
           </p>
 
           <div className="mt-6 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-5 text-left text-sm">
+            {confirmedOrder.cryptoDiscountGbp > 0 && (
+              <div className="flex justify-between py-1 text-emerald-700">
+                <span className="font-semibold">5% Crypto Payment Discount</span>
+                <span className="font-bold">-{formatGbp(confirmedOrder.cryptoDiscountGbp)}</span>
+              </div>
+            )}
             <div className="flex justify-between py-1">
               <span className="text-charcoal-muted">{confirmedOrder.shippingLabel}</span>
               <span className="font-semibold text-[#191919]">
@@ -533,11 +546,10 @@ export function CheckoutPage() {
                 return (
                   <label
                     key={opt.id}
-                    className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all ${
-                      selected
+                    className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all ${selected
                         ? 'border-forest bg-[#fdf3f9]/60 ring-1 ring-forest/25'
                         : 'border-[#eaeaec] bg-white hover:border-forest/40'
-                    }`}
+                      }`}
                   >
                     <input
                       type="radio"
@@ -548,8 +560,15 @@ export function CheckoutPage() {
                       className="mt-1 h-4 w-4 accent-forest"
                     />
                     <Icon className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
-                    <div>
-                      <p className="text-sm font-bold text-[#191919]">{opt.title}</p>
+                    <div className="flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-bold text-[#191919]">{opt.title}</p>
+                        {opt.badge && (
+                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold tracking-wide text-emerald-800">
+                            {opt.badge}
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
                         {opt.subtitle}
                       </p>
@@ -614,6 +633,12 @@ export function CheckoutPage() {
                 <span>Subtotal</span>
                 <span className="font-semibold text-[#191919]">{formatGbp(subtotalGbp)}</span>
               </div>
+              {cryptoDiscountGbp > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span className="font-semibold">5% Crypto Discount</span>
+                  <span className="font-bold">-{formatGbp(cryptoDiscountGbp)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-charcoal-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <Truck className="h-4 w-4 text-[#2aded7]" aria-hidden="true" />
@@ -627,6 +652,12 @@ export function CheckoutPage() {
                 <span>Total (GBP)</span>
                 <span>{formatGbp(totalGbp)}</span>
               </div>
+              {paymentMethod !== 'crypto' && potentialCryptoSavingsGbp > 0 && (
+                <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                  Pay with <strong>Cryptocurrency</strong> to save{' '}
+                  <strong>5% ({formatGbp(potentialCryptoSavingsGbp)})</strong> on this order.
+                </div>
+              )}
             </div>
           </div>
         </aside>

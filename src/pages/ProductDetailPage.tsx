@@ -269,6 +269,24 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                 </span>
               </div>
 
+              {/* 5% Crypto Payment Discount Callout */}
+              {effectivePrice !== null && !isEnquiryOnly && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-2.5 text-xs text-emerald-900">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                      5% OFF CRYPTO
+                    </span>
+                    <span className="font-medium">
+                      Pay with Crypto at checkout for{' '}
+                      <strong className="font-extrabold tabular-nums">
+                        {formatGbpOrEnquiry(Math.round(effectivePrice * 0.95 * 100) / 100, false)}
+                      </strong>
+                    </span>
+                  </div>
+                  <span className="text-[11px] text-emerald-800">BTC · ETH · LTC · Monero</span>
+                </div>
+              )}
+
               {/* Variant Selector */}
               {product.variants.length > 0 && selectedVariant && (
                 <div className="mt-6">

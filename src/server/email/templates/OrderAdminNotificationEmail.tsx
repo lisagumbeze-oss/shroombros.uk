@@ -15,6 +15,7 @@ export interface OrderAdminNotificationProps {
   shippingLabel: string;
   shippingGbp: number;
   subtotalGbp: number;
+  cryptoDiscountGbp?: number;
   totalGbp: number;
   paymentMethod: 'bank_transfer' | 'crypto';
   items: OrderEmailLineItem[];
@@ -36,6 +37,7 @@ export function OrderAdminNotificationEmail({
   shippingLabel,
   shippingGbp,
   subtotalGbp,
+  cryptoDiscountGbp = 0,
   totalGbp,
   paymentMethod,
   items,
@@ -140,8 +142,14 @@ export function OrderAdminNotificationEmail({
             color: EMAIL_BRAND.ink,
           }}
         >
-          Subtotal: <strong>{fmt(subtotalGbp)}</strong> · Shipping:{' '}
-          <strong>{shippingGbp === 0 ? 'Free' : fmt(shippingGbp)}</strong> · Grand Total:{' '}
+          Subtotal: <strong>{fmt(subtotalGbp)}</strong>
+          {cryptoDiscountGbp > 0 ? (
+            <>
+              {' '}
+              · 5% Crypto Discount: <strong style={{ color: '#047857' }}>-{fmt(cryptoDiscountGbp)}</strong>
+            </>
+          ) : null}{' '}
+          · Shipping: <strong>{shippingGbp === 0 ? 'Free' : fmt(shippingGbp)}</strong> · Grand Total:{' '}
           <strong style={{ color: EMAIL_BRAND.primary }}>{fmt(totalGbp)}</strong>
         </Text>
       </Section>

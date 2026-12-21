@@ -183,9 +183,17 @@ export function ShopPage() {
                 {selectedCategory === 'All' ? 'Shop Shroom Bros UK' : selectedCategory}
               </h1>
               <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
-                Discreet UK Priority delivery (1–3 business days) · Minimum order £
+                Discreet UK, European &amp; International tracked delivery · Minimum order £
                 {SITE_CONFIG.minimumOrderGbp}.00 · Same-day dispatch on orders before 11am.
               </p>
+              <div className="mt-3.5 inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900">
+                <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                  5% OFF
+                </span>
+                <span>
+                  Save 5% automatically at checkout when paying with Cryptocurrency (BTC / ETH / LTC / Monero)
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs text-charcoal-muted tabular-nums">

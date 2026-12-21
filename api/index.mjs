@@ -1584,7 +1584,7 @@ function NewsletterConfirmationEmail({
 
 // src/server/email/templates/OrderAdminNotificationEmail.tsx
 import { Button as Button7, Section as Section9, Text as Text9 } from "@react-email/components";
-import { jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
+import { Fragment, jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
 function fmt(amount) {
   return `\xA3${Number(amount).toFixed(2)}`;
 }
@@ -1599,6 +1599,7 @@ function OrderAdminNotificationEmail({
   shippingLabel,
   shippingGbp,
   subtotalGbp,
+  cryptoDiscountGbp = 0,
   totalGbp,
   paymentMethod,
   items,
@@ -1743,8 +1744,16 @@ function OrderAdminNotificationEmail({
               children: [
                 "Subtotal: ",
                 /* @__PURE__ */ jsx9("strong", { children: fmt(subtotalGbp) }),
-                " \xB7 Shipping:",
+                cryptoDiscountGbp > 0 ? /* @__PURE__ */ jsxs9(Fragment, { children: [
+                  " ",
+                  "\xB7 5% Crypto Discount: ",
+                  /* @__PURE__ */ jsxs9("strong", { style: { color: "#047857" }, children: [
+                    "-",
+                    fmt(cryptoDiscountGbp)
+                  ] })
+                ] }) : null,
                 " ",
+                "\xB7 Shipping: ",
                 /* @__PURE__ */ jsx9("strong", { children: shippingGbp === 0 ? "Free" : fmt(shippingGbp) }),
                 " \xB7 Grand Total:",
                 " ",
@@ -1775,6 +1784,7 @@ function OrderCustomerConfirmationEmail({
   shippingLabel,
   shippingGbp,
   subtotalGbp,
+  cryptoDiscountGbp = 0,
   totalGbp,
   paymentMethod,
   items,
@@ -1892,6 +1902,13 @@ function OrderCustomerConfirmationEmail({
                   /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: "Subtotal" }),
                   /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: fmt2(subtotalGbp) })
                 ] }),
+                cryptoDiscountGbp > 0 ? /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: "#047857", fontWeight: 600 }, children: "5% Crypto Payment Discount" }),
+                  /* @__PURE__ */ jsxs10("td", { align: "right", style: { padding: "4px 0", color: "#047857", fontWeight: 700 }, children: [
+                    "-",
+                    fmt2(cryptoDiscountGbp)
+                  ] })
+                ] }) : null,
                 /* @__PURE__ */ jsxs10("tr", { children: [
                   /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: shippingLabel }),
                   /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: shippingGbp === 0 ? "Free" : fmt2(shippingGbp) })
@@ -2465,6 +2482,7 @@ async function sendOrderEmails(params, transportOptions) {
           shippingLabel: params.shippingLabel,
           shippingGbp: params.shippingGbp,
           subtotalGbp: params.subtotalGbp,
+          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
           totalGbp: params.totalGbp,
           paymentMethod: params.paymentMethod,
           items: params.items,
@@ -2491,6 +2509,7 @@ async function sendOrderEmails(params, transportOptions) {
           shippingLabel: params.shippingLabel,
           shippingGbp: params.shippingGbp,
           subtotalGbp: params.subtotalGbp,
+          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
           totalGbp: params.totalGbp,
           paymentMethod: params.paymentMethod,
           items: params.items,
@@ -12223,7 +12242,8 @@ function createApp(options) {
       const shippingLabel = shippingMethod === "europe" ? "European Shipping" : shippingMethod === "international" ? "International Shipping" : "UK Shipping";
       const shippingGbp = shippingMethod === "europe" ? 19.99 : shippingMethod === "international" ? 29.99 : subtotalGbp > 500 ? 0 : 9.99;
       const resolvedCountry = country || "United Kingdom";
-      const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
+      const cryptoDiscountGbp = paymentMethod === "crypto" ? Math.round(subtotalGbp * 0.05 * 100) / 100 : 0;
+      const totalGbp = Math.round((subtotalGbp - cryptoDiscountGbp + shippingGbp) * 100) / 100;
       const savedOrder = await createOrder({
         customerName: fullName,
         customerEmail: email,
@@ -12238,7 +12258,7 @@ function createApp(options) {
         shippingGbp,
         totalGbp,
         items: orderItems,
-        customerNotes: notes
+        customerNotes: cryptoDiscountGbp > 0 ? [notes, `5% Crypto Discount applied (-\xA3${cryptoDiscountGbp.toFixed(2)})`].filter(Boolean).join(" | ") : notes
       });
       const emailDispatch = await sendOrderEmails({
         orderReference: savedOrder.orderReference,
@@ -12252,6 +12272,7 @@ function createApp(options) {
         shippingLabel,
         shippingGbp,
         subtotalGbp,
+        cryptoDiscountGbp,
         totalGbp,
         paymentMethod,
         items: orderItems,
@@ -12264,6 +12285,7 @@ function createApp(options) {
         shippingMethod,
         shippingLabel,
         subtotalGbp,
+        cryptoDiscountGbp,
         shippingGbp,
         totalGbp,
         emailDispatch: emailDispatch ? {

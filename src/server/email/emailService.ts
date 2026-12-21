@@ -644,6 +644,7 @@ export async function sendOrderEmails(
     shippingLabel: string;
     shippingGbp: number;
     subtotalGbp: number;
+    cryptoDiscountGbp?: number;
     totalGbp: number;
     paymentMethod: 'bank_transfer' | 'crypto';
     items: OrderEmailLineItem[];
@@ -676,6 +677,7 @@ export async function sendOrderEmails(
           shippingLabel: params.shippingLabel,
           shippingGbp: params.shippingGbp,
           subtotalGbp: params.subtotalGbp,
+          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
           totalGbp: params.totalGbp,
           paymentMethod: params.paymentMethod,
           items: params.items,
@@ -702,6 +704,7 @@ export async function sendOrderEmails(
           shippingLabel: params.shippingLabel,
           shippingGbp: params.shippingGbp,
           subtotalGbp: params.subtotalGbp,
+          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
           totalGbp: params.totalGbp,
           paymentMethod: params.paymentMethod,
           items: params.items,
