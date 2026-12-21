@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, ShieldCheck } from 'lucide-react';
-import { MediaFrame } from '../components/ui/MediaFrame';
+import {
+  Check,
+  ChevronRight,
+  Clock,
+  Minus,
+  Package,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+} from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
@@ -13,6 +22,8 @@ interface ProductDetailPageProps {
   slug: string;
 }
 
+type DetailTab = 'description' | 'additional' | 'shipping';
+
 export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const { navigate } = useRouter();
   const { addToBag } = useBag();
@@ -21,11 +32,15 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const [loading, setLoading] = useState(true);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const [activeTab, setActiveTab] = useState<DetailTab>('description');
 
   useEffect(() => {
     let active = true;
     setLoading(true);
+    setQuantity(1);
+    setActiveTab('description');
     fetchPublishedProductDetail(slug)
       .then(({ product: item }) => {
         if (!active) return;
@@ -45,8 +60,8 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="aspect-[4/3] animate-pulse rounded-lg bg-cream-surface lg:col-span-7" />
-          <div className="h-96 animate-pulse rounded-lg bg-cream-surface lg:col-span-5" />
+          <div className="aspect-square animate-pulse rounded-2xl bg-[#f8f7fa] lg:col-span-6" />
+          <div className="h-[460px] animate-pulse rounded-2xl bg-[#f8f7fa] lg:col-span-6" />
         </div>
       </div>
     );
@@ -55,18 +70,16 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   if (!product) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6">
-        <h1 className="font-display text-3xl font-medium text-charcoal">
-          Product Not Found
-        </h1>
+        <h1 className="font-display text-3xl text-[#191919]">Product Not Found</h1>
         <p className="mt-3 text-sm leading-relaxed text-charcoal-muted">
-          This listing may not exist, or it may remain unpublished pending UK compliance review.
+          This listing may not exist or is currently unavailable.
         </p>
         <button
           type="button"
           onClick={() => navigate('/shop')}
-          className="mt-6 min-h-[44px] rounded-md bg-forest px-5 py-2.5 text-sm font-medium text-cream hover:bg-forest-deep"
+          className="mt-6 min-h-[44px] rounded-lg bg-forest px-6 py-2.5 text-sm font-bold text-white hover:bg-forest-deep"
         >
-          Return to Catalogue
+          Return to Shop
         </button>
       </div>
     );
@@ -77,9 +90,11 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
     : (product.salePriceGbp ?? product.priceGbp);
   const basePrice = selectedVariant ? selectedVariant.priceGbp : product.priceGbp;
   const hasSale =
-    effectivePrice !== null &&
-    basePrice !== null &&
-    effectivePrice < basePrice;
+    effectivePrice !== null && basePrice !== null && effectivePrice < basePrice;
+  const savingsPct =
+    hasSale && basePrice !== null && basePrice > 0 && effectivePrice !== null
+      ? Math.round(((basePrice - effectivePrice) / basePrice) * 100)
+      : 0;
   const isEnquiryOnly = Boolean(product.enquiryOnly) || effectivePrice === null;
   const activeSku = selectedVariant?.sku ?? product.sku;
   const activeStockQty = selectedVariant?.inventoryQuantity ?? product.inventory.totalQuantity;
@@ -98,255 +113,421 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       inventoryQuantity: product.inventory.totalQuantity,
       availability: product.inventory.availability,
     };
-    addToBag(product, bagVariant, 1);
+    addToBag(product, bagVariant, quantity);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1800);
   };
 
   const activeImage = product.images[activeImageIndex] ?? product.images[0];
   const specEntries = product.specifications ? Object.entries(product.specifications) : [];
+  const descriptionParagraphs = (product.description || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <button
-        type="button"
-        onClick={() => navigate('/shop')}
-        className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-charcoal-muted transition-colors hover:text-forest sm:min-h-[40px]"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>{product.isDemo ? 'Back to Demo Catalogue' : 'Back to Shop Catalogue'}</span>
-      </button>
+    <div className="bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+        {/* Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-charcoal-muted"
+        >
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="hover:text-forest"
+          >
+            Home
+          </button>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => navigate('/shop')}
+            className="hover:text-forest"
+          >
+            Shop
+          </button>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => navigate(`/shop?category=${encodeURIComponent(product.category)}`)}
+            className="hover:text-forest"
+          >
+            {product.category}
+          </button>
+          <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="truncate font-semibold text-[#191919]">{product.name}</span>
+        </nav>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-        {/* Left Sticky Gallery */}
-        <div className="lg:sticky lg:top-24 lg:col-span-7">
-          <div className="overflow-hidden rounded-xl border border-charcoal/10 bg-paper">
-            <MediaFrame
-              src={activeImage?.url ?? ''}
-              alt={activeImage?.alt ?? product.name}
-              aspect="4:3"
-              priority
-            />
-          </div>
-          {product.images.length > 1 && (
-            <div className="mt-3 grid grid-cols-5 gap-2 sm:gap-3" role="group" aria-label="Product image gallery">
-              {product.images.map((img, idx) => {
-                const selected = idx === activeImageIndex;
-                return (
-                  <button
-                    key={img.id || idx}
-                    type="button"
-                    onClick={() => setActiveImageIndex(idx)}
-                    aria-label={`View image ${idx + 1} of ${product.images.length}`}
-                    aria-pressed={selected}
-                    className={`overflow-hidden rounded-md border bg-paper transition-colors ${
-                      selected
-                        ? 'border-forest ring-2 ring-forest/40'
-                        : 'border-charcoal/15 hover:border-forest/50'
-                    }`}
-                  >
-                    <MediaFrame src={img.url} alt={img.alt || product.name} aspect="4:3" />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          <p className="mt-3 text-xs text-charcoal-muted">
-            {product.isDemo
-              ? 'Demonstration product photography placeholder · Non-controlled UK merchandise item'
-              : `${product.brand ? `${product.brand} · ` : ''}Non-controlled UK retail merchandise`}
-          </p>
-          {(activeImage?.licence || activeImage?.source) && (
-            <p className="mt-1 text-xs text-charcoal-muted">
-              Image Attribution &amp; Licence:{' '}
-              {[activeImage.licence, activeImage.source].filter(Boolean).join(' · ')}
-            </p>
-          )}
-        </div>
-
-        {/* Right Contiguous Purchase Module */}
-        <div className="lg:col-span-5">
-          <div className="rounded-xl border border-charcoal/10 bg-paper p-5 sm:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-charcoal-muted">
-              <span>
-                {product.category} ·{' '}
-                {product.isDemo ? 'Demo Item' : product.brand || 'UK Retail Merchandise'}
-              </span>
-              <span className="font-mono tabular-nums">{activeSku}</span>
-            </div>
-
-            <h1 className="mt-2 font-display text-2xl font-medium tracking-tight text-charcoal sm:text-3xl">
-              {product.name}
-            </h1>
-            <p className="mt-1.5 text-sm text-charcoal-muted">{product.subtitle}</p>
-
-            <div className="mt-5 flex flex-wrap items-baseline gap-3 border-y border-charcoal/10 py-4 tabular-nums">
-              <span className="text-2xl font-semibold text-charcoal">
-                {formatGbpOrEnquiry(effectivePrice, isEnquiryOnly)}
-              </span>
-              {hasSale && basePrice !== null && (
-                <span className="text-sm text-charcoal-muted line-through">
-                  {formatGbpOrEnquiry(basePrice, false)}
+        {/* Top 2-Column Product Showcase & Buy Box */}
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+          {/* Left: Product Image Gallery */}
+          <div className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-2xl border border-[#eaeaec] bg-[#f8f7fa] p-6 sm:p-10">
+              {hasSale && savingsPct > 0 && (
+                <span className="absolute top-4 left-4 z-10 rounded-full bg-forest px-3 py-1 text-xs font-bold text-white shadow-xs">
+                  Save {savingsPct}%
                 </span>
               )}
-              <span className="ml-auto text-xs font-medium text-forest">
-                {product.isDemo
-                  ? `Demo Stock: ${activeStockQty} units`
-                  : activeAvailability === 'OUT_OF_STOCK'
-                    ? 'Currently Out of Stock'
-                    : isEnquiryOnly
-                      ? 'Available for UK Enquiry'
-                      : product.inventory.trackInventory && activeStockQty > 0
-                        ? `In Stock (${activeStockQty} available)`
-                        : 'Catalogue Preview (Enquiry)'}
-              </span>
+
+              <div className="flex aspect-square items-center justify-center">
+                {activeImage?.url ? (
+                  <img
+                    src={activeImage.url}
+                    alt={activeImage.alt || product.name}
+                    className="max-h-full max-w-full rounded-xl object-contain transition-transform duration-300 hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-sm text-charcoal-muted">
+                    No image available
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Variant Selector */}
-            {product.variants.length > 0 && selectedVariant && (
-              <div className="mt-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
-                  {selectedVariant.optionName}: {selectedVariant.label}
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {product.variants.map((variant) => {
-                    const isSelected = variant.id === selectedVariant.id;
-                    return (
-                      <button
-                        key={variant.id}
-                        type="button"
-                        onClick={() => setSelectedVariant(variant)}
-                        className={`min-h-[44px] rounded-md px-4 py-2 text-xs font-medium transition-colors sm:min-h-[40px] ${
-                          isSelected
-                            ? 'bg-forest text-cream'
-                            : 'border border-charcoal/20 bg-cream text-charcoal hover:border-forest'
-                        }`}
-                      >
-                        {variant.label}
-                      </button>
-                    );
-                  })}
+            {product.images.length > 1 && (
+              <div className="mt-4 flex flex-wrap gap-3">
+                {product.images.map((img, idx) => {
+                  const isActive = idx === activeImageIndex;
+                  return (
+                    <button
+                      key={img.id || `${img.url}-${idx}`}
+                      type="button"
+                      onClick={() => setActiveImageIndex(idx)}
+                      aria-label={`View image ${idx + 1} of ${product.name}`}
+                      className={`h-20 w-20 overflow-hidden rounded-xl border-2 bg-[#f8f7fa] p-1.5 transition-all ${
+                        isActive
+                          ? 'border-forest ring-2 ring-forest/20'
+                          : 'border-[#eaeaec] opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={img.url}
+                        alt={img.alt || product.name}
+                        className="h-full w-full rounded-md object-contain"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Right: Modern Sticky Buy Box */}
+          <div className="lg:sticky lg:top-24 lg:col-span-6">
+            <div className="rounded-2xl border border-[#eaeaec] bg-white p-6 shadow-sm sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/shop?category=${encodeURIComponent(product.category)}`)
+                  }
+                  className="rounded-full bg-[#fdf3f9] px-3 py-1 text-[11px] font-bold tracking-wider text-forest uppercase hover:bg-forest hover:text-white"
+                >
+                  {product.category}
+                </button>
+                <span className="font-mono text-xs text-charcoal-muted">{activeSku}</span>
+              </div>
+
+              <h1 className="mt-3 font-display text-3xl leading-tight font-normal text-[#191919] sm:text-4xl">
+                {product.name}
+              </h1>
+
+              {/* Price & Stock Row */}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-y border-[#eaeaec] py-4 tabular-nums">
+                <div className="flex items-baseline gap-3">
+                  <span className="text-3xl font-extrabold tracking-tight text-[#191919]">
+                    {formatGbpOrEnquiry(effectivePrice, isEnquiryOnly)}
+                  </span>
+                  {hasSale && basePrice !== null && (
+                    <span className="text-base text-charcoal-muted line-through">
+                      {formatGbpOrEnquiry(basePrice, false)}
+                    </span>
+                  )}
                 </div>
+
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                    activeAvailability === 'OUT_OF_STOCK'
+                      ? 'bg-red-50 text-red-700'
+                      : 'bg-emerald-50 text-emerald-700'
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      activeAvailability === 'OUT_OF_STOCK' ? 'bg-red-500' : 'bg-emerald-500'
+                    }`}
+                  />
+                  {activeAvailability === 'OUT_OF_STOCK'
+                    ? 'Out of Stock'
+                    : isEnquiryOnly
+                      ? 'Available for UK Enquiry'
+                      : activeStockQty > 0
+                        ? `In Stock (${activeStockQty})`
+                        : 'In Stock'}
+                </span>
+              </div>
+
+              {/* Variant Selector */}
+              {product.variants.length > 0 && selectedVariant && (
+                <div className="mt-6">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold tracking-wider text-charcoal-muted uppercase">
+                      {selectedVariant.optionName || 'Option'}
+                    </span>
+                    <span className="font-bold text-[#191919]">{selectedVariant.label}</span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {product.variants.map((variant) => {
+                      const isSelected = variant.id === selectedVariant.id;
+                      const vPrice = variant.salePriceGbp ?? variant.priceGbp;
+                      return (
+                        <button
+                          key={variant.id}
+                          type="button"
+                          onClick={() => setSelectedVariant(variant)}
+                          className={`flex min-h-[48px] flex-col items-center justify-center rounded-xl border px-3 py-2 text-center transition-all ${
+                            isSelected
+                              ? 'border-forest bg-forest text-white shadow-sm'
+                              : 'border-[#eaeaec] bg-[#f8f7fa] text-[#191919] hover:border-forest/50 hover:bg-white'
+                          }`}
+                        >
+                          <span className="text-xs font-bold">{variant.label}</span>
+                          {vPrice !== null && (
+                            <span
+                              className={`mt-0.5 font-mono text-[11px] tabular-nums ${
+                                isSelected ? 'text-white/90' : 'text-charcoal-muted'
+                              }`}
+                            >
+                              {formatGbpOrEnquiry(vPrice, false)}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Quantity & Primary CTA */}
+              <div className="mt-6 space-y-3">
+                {isEnquiryOnly || effectivePrice === null ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/contact')}
+                      className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white transition-colors hover:bg-forest-deep"
+                    >
+                      <span>Request UK Pricing &amp; Order Enquiry</span>
+                    </button>
+                    <a
+                      href={SITE_CONFIG.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Enquire on WhatsApp"
+                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#f8fdf9] px-6 text-sm font-bold text-[#128C7E] transition-colors hover:border-[#25D366]"
+                    >
+                      <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
+                      <span>Enquire on WhatsApp</span>
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-stretch gap-3">
+                      <div className="inline-flex items-center rounded-xl border border-[#eaeaec] bg-[#f8f7fa]">
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                          aria-label="Decrease quantity"
+                          className="inline-flex h-12 w-11 items-center justify-center text-charcoal hover:text-forest"
+                        >
+                          <Minus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <span className="w-8 text-center text-sm font-bold text-[#191919] tabular-nums">
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                          aria-label="Increase quantity"
+                          className="inline-flex h-12 w-11 items-center justify-center text-charcoal hover:text-forest"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleAdd}
+                        className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-forest-deep"
+                      >
+                        {justAdded ? (
+                          <>
+                            <Check className="h-4 w-4" aria-hidden="true" />
+                            <span>Added to Bag</span>
+                          </>
+                        ) : (
+                          <>
+                            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                            <span>
+                              Add to Bag — {formatGbpOrEnquiry(effectivePrice * quantity, false)}
+                            </span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <a
+                      href={SITE_CONFIG.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Chat on WhatsApp"
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/45 bg-[#f8fdf9] px-5 text-xs font-bold text-[#128C7E] transition-colors hover:border-[#25D366]"
+                    >
+                      <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
+                      <span>Questions? Chat on WhatsApp</span>
+                    </a>
+                  </>
+                )}
+              </div>
+
+              {/* Compact Delivery & Minimum Order Highlights */}
+              <div className="mt-6 grid grid-cols-1 gap-3 border-t border-[#eaeaec] pt-5 sm:grid-cols-3">
+                <div className="flex items-center gap-2 text-xs text-charcoal-muted">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-[#2aded7]" aria-hidden="true" />
+                  <span>Min. order £{SITE_CONFIG.minimumOrderGbp}</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-charcoal-muted">
+                  <Truck className="h-4 w-4 shrink-0 text-[#2aded7]" aria-hidden="true" />
+                  <span>1–3 day UK delivery</span>
+                </div>
+                <div className="flex items-center gap-2 text-xs text-charcoal-muted">
+                  <Clock className="h-4 w-4 shrink-0 text-[#2aded7]" aria-hidden="true" />
+                  <span>Same-day dispatch</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Full-Width Product Details Tabs BELOW Images & Buy Box */}
+        <section className="mt-12 rounded-2xl border border-[#eaeaec] bg-[#f8f7fa] p-6 sm:p-8">
+          <div
+            role="tablist"
+            aria-label="Product information tabs"
+            className="flex flex-wrap gap-2 border-b border-[#eaeaec] pb-4"
+          >
+            {(
+              [
+                { key: 'description', label: 'Description' },
+                { key: 'additional', label: 'Additional Information' },
+                { key: 'shipping', label: 'Shipping & Packaging' },
+              ] as const
+            ).map((tab) => {
+              const active = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`min-h-[40px] rounded-full px-5 text-xs font-bold transition-colors sm:text-sm ${
+                    active
+                      ? 'bg-forest text-white shadow-xs'
+                      : 'bg-white text-charcoal-muted hover:text-forest'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-6">
+            {activeTab === 'description' && (
+              <div className="max-w-4xl space-y-4 text-sm leading-relaxed text-charcoal-muted sm:text-base">
+                <h2 className="font-display text-2xl font-normal text-[#191919]">
+                  About {product.name}
+                </h2>
+                {descriptionParagraphs.length > 0 ? (
+                  descriptionParagraphs.map((para, idx) => <p key={idx}>{para}</p>)
+                ) : (
+                  <p>{product.description}</p>
+                )}
               </div>
             )}
 
-            {/* Primary Action */}
-            <div className="mt-6">
-              {isEnquiryOnly || effectivePrice === null ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/contact')}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md border border-forest bg-cream px-6 text-sm font-semibold text-forest transition-colors hover:bg-forest hover:text-cream"
-                  >
-                    <span>Request UK Pricing &amp; Order Enquiry</span>
-                  </button>
-                  <a
-                    href={SITE_CONFIG.whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Enquire on WhatsApp"
-                    className="mt-2.5 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-[#25D366]/45 bg-paper px-6 text-sm font-semibold text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/10"
-                  >
-                    <WhatsAppIcon className="h-4 w-4 shrink-0" />
-                    <span>Enquire on WhatsApp</span>
-                  </a>
-                  <p className="mt-2.5 text-center text-xs text-charcoal-muted">
-                    Price on Enquiry — customer ordering, live shipping rates, and print production
-                    fulfilment are disabled until UK GBP pricing &amp; supplier integration are verified.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={handleAdd}
-                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-forest px-6 text-sm font-semibold text-cream transition-colors hover:bg-forest-deep"
-                  >
-                    {justAdded ? (
-                      <>
-                        <Check className="h-4 w-4" aria-hidden="true" />
-                        <span>{product.isDemo ? 'Added to Demo Bag' : 'Added to Bag'}</span>
-                      </>
-                    ) : (
-                      <span>
-                        {product.isDemo ? 'Add to Demo Bag' : 'Add to Bag'} —{' '}
-                        {formatGbpOrEnquiry(effectivePrice, false)}
-                      </span>
-                    )}
-                  </button>
-                  <p className="mt-2.5 text-center text-xs text-charcoal-muted">
-                    {product.isDemo
-                      ? 'Phase 1 demo interaction only. Payment & live checkout are disabled.'
-                      : 'Basket selection only. Payment processing is not enabled on preview.'}
-                  </p>
-                </>
-              )}
-            </div>
-
-            {/* Description & Details */}
-            <div className="mt-7 space-y-4 border-t border-charcoal/10 pt-6">
-              <div>
-                <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal">
-                  Description
+            {activeTab === 'additional' && (
+              <div className="max-w-3xl">
+                <h2 className="font-display text-2xl font-normal text-[#191919]">
+                  Product Specifications
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-                  {product.description}
-                </p>
+                <dl className="mt-4 divide-y divide-[#eaeaec] rounded-xl border border-[#eaeaec] bg-white px-5 text-sm">
+                  <div className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="font-bold text-[#191919]">SKU</dt>
+                    <dd className="font-mono text-charcoal-muted">{activeSku}</dd>
+                  </div>
+                  <div className="flex flex-wrap justify-between gap-2 py-3">
+                    <dt className="font-bold text-[#191919]">Category</dt>
+                    <dd className="text-charcoal-muted">{product.category}</dd>
+                  </div>
+                  {product.variants.length > 0 && (
+                    <div className="flex flex-wrap justify-between gap-2 py-3">
+                      <dt className="font-bold text-[#191919]">Available Options</dt>
+                      <dd className="text-right text-charcoal-muted">
+                        {product.variants
+                          .map(
+                            (v) =>
+                              `${v.label} (${formatGbpOrEnquiry(v.salePriceGbp ?? v.priceGbp, false)})`
+                          )
+                          .join(' · ')}
+                      </dd>
+                    </div>
+                  )}
+                  {specEntries.map(([key, val]) => (
+                    <div key={key} className="flex flex-wrap justify-between gap-2 py-3">
+                      <dt className="font-bold text-[#191919]">{key}</dt>
+                      <dd className="text-right text-charcoal-muted">{val}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
+            )}
 
-              <div>
-                <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal">
-                  Materials &amp; Composition
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-                  {product.materialsAndComposition}
-                </p>
-              </div>
-
-              {product.details.length > 0 && (
-                <div>
-                  <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal">
-                    {product.isDemo ? 'Specifications (Demo)' : 'Highlights'}
-                  </h2>
-                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-charcoal-muted">
-                    {product.details.map((detail) => (
-                      <li key={detail}>{detail}</li>
-                    ))}
-                  </ul>
+            {activeTab === 'shipping' && (
+              <div className="grid max-w-4xl grid-cols-1 gap-5 sm:grid-cols-3">
+                <div className="rounded-xl border border-[#eaeaec] bg-white p-5">
+                  <Package className="h-5 w-5 text-forest" aria-hidden="true" />
+                  <h3 className="mt-3 font-display text-lg text-[#191919]">Discreet Packaging</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-charcoal-muted">
+                    Every order is air-sealed in tear-proof, unmarked outer packaging with zero
+                    indication of contents.
+                  </p>
                 </div>
-              )}
-
-              {specEntries.length > 0 && (
-                <div>
-                  <h2 className="font-sans text-xs font-semibold uppercase tracking-wider text-charcoal">
-                    Catalogue Metadata &amp; Attribution
-                  </h2>
-                  <dl className="mt-2 divide-y divide-charcoal/10 rounded-md border border-charcoal/10 bg-cream px-3 text-xs">
-                    {specEntries.map(([key, val]) => (
-                      <div key={key} className="flex flex-wrap justify-between gap-2 py-2">
-                        <dt className="font-medium text-charcoal">{key}</dt>
-                        <dd className="text-right text-charcoal-muted">{val}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                <div className="rounded-xl border border-[#eaeaec] bg-white p-5">
+                  <Truck className="h-5 w-5 text-forest" aria-hidden="true" />
+                  <h3 className="mt-3 font-display text-lg text-[#191919]">Tracked UK Dispatch</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-charcoal-muted">
+                    Orders confirmed before 11am dispatch the same working day via tracked UK
+                    Priority delivery (1–3 business days).
+                  </p>
                 </div>
-              )}
-            </div>
-
-            {/* Public Compliance Notice (Zero internal reviewer data exposed) */}
-            <div className="mt-7 rounded-lg border border-charcoal/10 bg-cream p-4">
-              <div className="flex items-center gap-2 text-xs font-semibold text-forest">
-                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>UK Retail Scope Notice</span>
+                <div className="rounded-xl border border-[#eaeaec] bg-white p-5">
+                  <ShieldCheck className="h-5 w-5 text-forest" aria-hidden="true" />
+                  <h3 className="mt-3 font-display text-lg text-[#191919]">
+                    £{SITE_CONFIG.minimumOrderGbp} Minimum Order
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-charcoal-muted">
+                    Minimum order value is £{SITE_CONFIG.minimumOrderGbp}.00 GBP. Report any
+                    damaged or defective items within 7 days of delivery.
+                  </p>
+                </div>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-charcoal-muted">
-                {product.publicComplianceNotice} Internal governance audit logs and reviewer
-                records are restricted to authenticated compliance staff.
-              </p>
-            </div>
+            )}
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );
