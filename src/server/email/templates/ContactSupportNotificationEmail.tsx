@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Text } from '@react-email/components';
-import { EmailLayout } from './EmailLayout.tsx';
+import { Button, Section, Text } from '@react-email/components';
+import { EMAIL_BRAND, EMAIL_STYLES, EmailLayout } from './EmailLayout.tsx';
 
 export interface ContactSupportNotificationProps {
   referenceCode: string;
@@ -19,33 +19,54 @@ export function ContactSupportNotificationEmail({
 }: ContactSupportNotificationProps) {
   return (
     <EmailLayout
-      previewText={`New Shroom Bros UK inquiry (${referenceCode})`}
+      previewText={`[New Inquiry] ${topic} (${referenceCode})`}
+      badge="Admin Copy · Contact Inquiry"
       heading={`Customer Inquiry · ${referenceCode}`}
+      subheading={`${topic} — from ${senderName}`}
+      audience="admin"
     >
-      <Text style={{ fontSize: '14px', lineHeight: '1.6', margin: '0 0 12px' }}>
-        A new contact submission was recorded via the Shroom Bros UK storefront.
+      <Text style={EMAIL_STYLES.paragraph}>
+        A new contact form submission was received on <strong>shroombros.uk/contact</strong>.
+        Replying to this email responds directly to the customer.
       </Text>
-      <Text style={{ fontSize: '13px', lineHeight: '1.7', margin: '0 0 16px', color: '#545C56' }}>
-        <strong>Reference:</strong> {referenceCode}
-        <br />
-        <strong>From:</strong> {senderName} ({senderEmail})
-        <br />
-        <strong>Topic:</strong> {topic}
-      </Text>
-      <Text
-        style={{
-          backgroundColor: '#F7F4EC',
-          border: '1px solid #DFD9CE',
-          borderRadius: '6px',
-          fontSize: '14px',
-          lineHeight: '1.6',
-          margin: 0,
-          padding: '16px',
-          whiteSpace: 'pre-wrap',
-        }}
-      >
-        {message}
-      </Text>
+
+      <Section style={EMAIL_STYLES.card}>
+        <Text style={EMAIL_STYLES.sectionLabel}>Sender Details</Text>
+        <Text style={{ fontSize: '13px', lineHeight: '1.7', margin: 0, color: EMAIL_BRAND.body }}>
+          <strong>Reference:</strong> {referenceCode}
+          <br />
+          <strong>Name:</strong> {senderName}
+          <br />
+          <strong>Email:</strong> {senderEmail}
+          <br />
+          <strong>Topic:</strong> {topic}
+        </Text>
+      </Section>
+
+      <Section style={EMAIL_STYLES.card}>
+        <Text style={EMAIL_STYLES.sectionLabel}>Message</Text>
+        <Text
+          style={{
+            backgroundColor: '#ffffff',
+            border: `1px solid ${EMAIL_BRAND.border}`,
+            borderRadius: '6px',
+            color: EMAIL_BRAND.ink,
+            fontSize: '14px',
+            lineHeight: '1.65',
+            margin: 0,
+            padding: '14px 16px',
+            whiteSpace: 'pre-wrap',
+          }}
+        >
+          {message}
+        </Text>
+      </Section>
+
+      <Section style={{ marginTop: '14px' }}>
+        <Button href={`mailto:${senderEmail}?subject=${encodeURIComponent(`Re: ${topic} (${referenceCode})`)}`} style={EMAIL_STYLES.primaryButton}>
+          Reply to {senderName}
+        </Button>
+      </Section>
     </EmailLayout>
   );
 }

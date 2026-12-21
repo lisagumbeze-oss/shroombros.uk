@@ -50,6 +50,7 @@ export async function recordNewsletterSubscription(params: {
         subscriberId: `demo-${demoToken}`,
         email: cleanEmail,
         unsubscribeUrl: `${params.appBaseUrl}/api/newsletter/unsubscribe?token=${demoToken}`,
+        consentSource,
       });
       emailStatus = emailOutcome.deliveryStatus;
     } catch {
@@ -117,6 +118,7 @@ export async function recordNewsletterSubscription(params: {
         subscriberId,
         email: cleanEmail,
         unsubscribeUrl: `${params.appBaseUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`,
+        consentSource,
       });
       emailStatus = emailOutcome.deliveryStatus;
     } catch {

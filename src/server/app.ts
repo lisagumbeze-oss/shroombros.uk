@@ -14,7 +14,11 @@ import {
   requireServerRoles,
   type SessionResolverAdapter,
 } from './authRbac.ts';
-import { listOutboxRecords, retryFailedOutboxEmails } from './email/emailService.ts';
+import {
+  listOutboxRecords,
+  retryFailedOutboxEmails,
+  sendOrderEmails,
+} from './email/emailService.ts';
 import { getEmailConfigStatus } from './email/resendClient.ts';
 import { validateServerEnv } from './env.ts';
 import { createRateLimitMiddleware } from './rateLimit.ts';
@@ -59,6 +63,7 @@ import {
 import {
   createOrder,
   deleteAdminOrder,
+  findOrderForTracking,
   listAdminOrders,
   updateAdminOrder,
   VALID_ORDER_STATUSES,
@@ -176,12 +181,12 @@ export function createApp(options?: CreateAppOptions): Express {
         authenticated: Boolean(session),
         session: session
           ? {
-              userId: session.userId,
-              email: session.email,
-              name: session.name,
-              emailVerified: session.emailVerified,
-              role: session.role,
-            }
+            userId: session.userId,
+            email: session.email,
+            name: session.name,
+            emailVerified: session.emailVerified,
+            role: session.role,
+          }
           : null,
       });
     } catch {
@@ -1233,8 +1238,8 @@ export function createApp(options?: CreateAppOptions): Express {
 
         const rawIds = Array.isArray(body.productIds)
           ? body.productIds.filter(
-              (id): id is string => typeof id === 'string' && UUID_OR_ID_REGEX.test(id)
-            )
+            (id): id is string => typeof id === 'string' && UUID_OR_ID_REGEX.test(id)
+          )
           : undefined;
 
         const rawSelectAll =
@@ -1251,15 +1256,15 @@ export function createApp(options?: CreateAppOptions): Express {
           productIds: rawIds && rawIds.length > 0 ? rawIds : undefined,
           selectAllMatching: rawSelectAll
             ? {
-                q: typeof rawSelectAll.q === 'string' ? rawSelectAll.q : undefined,
-                status: typeof rawSelectAll.status === 'string' ? rawSelectAll.status : undefined,
-                categoryId:
-                  typeof rawSelectAll.categoryId === 'string' &&
+              q: typeof rawSelectAll.q === 'string' ? rawSelectAll.q : undefined,
+              status: typeof rawSelectAll.status === 'string' ? rawSelectAll.status : undefined,
+              categoryId:
+                typeof rawSelectAll.categoryId === 'string' &&
                   (rawSelectAll.categoryId === 'ALL' ||
                     UUID_OR_ID_REGEX.test(rawSelectAll.categoryId))
-                    ? rawSelectAll.categoryId
-                    : undefined,
-              }
+                  ? rawSelectAll.categoryId
+                  : undefined,
+            }
             : undefined,
           targetState: parsed.data.targetState,
           autoStartReview: body.autoStartReview === true,
@@ -2061,25 +2066,24 @@ export function createApp(options?: CreateAppOptions): Express {
         customerNotes: notes,
       });
 
-      const summaryMessage = [
-        `Order Reference: ${savedOrder.orderReference}`,
-        `Payment Method: ${paymentMethod}`,
-        `Shipping Method: ${shippingLabel} (£${shippingGbp.toFixed(2)})`,
-        `Delivery: ${addressLine1}, ${city}, ${postcode}, ${resolvedCountry}`,
-        `Subtotal: £${subtotalGbp.toFixed(2)} | Shipping: £${shippingGbp.toFixed(2)} | Total: £${totalGbp.toFixed(2)}`,
-        `Items: ${lines.join('; ')}`,
-        notes ? `Notes: ${notes}` : '',
-      ]
-        .filter(Boolean)
-        .join('\n');
-
-      // Best-effort email notification via existing contact outbox
-      void recordContactSubmission({
-        name: fullName,
-        email,
-        topic: 'Order Checkout',
-        message: summaryMessage,
-      }).catch(() => undefined);
+      // Dispatch branded Admin Copy (support@shroombros.uk) and Customer Copy (customer email)
+      const emailDispatch = await sendOrderEmails({
+        orderReference: savedOrder.orderReference,
+        customerName: fullName,
+        customerEmail: email,
+        addressLine1,
+        city,
+        postcode,
+        country: resolvedCountry,
+        shippingMethod,
+        shippingLabel,
+        shippingGbp,
+        subtotalGbp,
+        totalGbp,
+        paymentMethod,
+        items: orderItems,
+        customerNotes: notes,
+      }).catch(() => null);
 
       res.status(200).json({
         accepted: true,
@@ -2090,6 +2094,51 @@ export function createApp(options?: CreateAppOptions): Express {
         subtotalGbp,
         shippingGbp,
         totalGbp,
+        emailDispatch: emailDispatch
+          ? {
+              adminNotificationStatus: emailDispatch.adminNotification.deliveryStatus,
+              customerConfirmationStatus: emailDispatch.customerConfirmation.deliveryStatus,
+            }
+          : null,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/api/orders/track', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const orderReference = typeof body.orderReference === 'string' ? body.orderReference.trim() : '';
+      const email = typeof body.email === 'string' ? body.email.trim() : '';
+      if (orderReference.length < 4 || !email.includes('@')) {
+        res.status(400).json({ found: false, error: 'Please enter a valid order reference and billing email.' });
+        return;
+      }
+      const order = await findOrderForTracking(orderReference, email);
+      if (!order) {
+        res.status(404).json({
+          found: false,
+          error: 'No matching order was found for that reference and email address.',
+        });
+        return;
+      }
+      res.status(200).json({
+        found: true,
+        order: {
+          orderReference: order.orderReference,
+          status: order.status,
+          shippingLabel: order.shippingLabel,
+          shippingGbp: order.shippingGbp,
+          subtotalGbp: order.subtotalGbp,
+          totalGbp: order.totalGbp,
+          trackingNumber: order.trackingNumber,
+          country: order.country,
+          city: order.city,
+          items: order.items,
+          createdAt: order.createdAt,
+          updatedAt: order.updatedAt,
+        },
       });
     } catch (err) {
       next(err);

@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Button, Text } from '@react-email/components';
-import { EmailLayout } from './EmailLayout.tsx';
+import { Button, Section, Text } from '@react-email/components';
+import { EMAIL_BRAND, EMAIL_STYLES, EmailLayout } from './EmailLayout.tsx';
 
 export interface NewsletterConfirmationProps {
   subscriberEmail: string;
@@ -15,33 +15,32 @@ export function NewsletterConfirmationEmail({
 }: NewsletterConfirmationProps) {
   return (
     <EmailLayout
-      previewText="Shroom Bros UK newsletter subscription confirmation"
+      previewText="Welcome to Shroom Bros UK — Subscription Confirmed"
+      badge="Customer Copy · Newsletter"
       heading="Subscription Confirmed"
+      subheading="You're on the Shroom Bros UK list"
+      audience="customer"
       supportEmail={supportEmail}
     >
-      <Text style={{ fontSize: '14px', lineHeight: '1.6', margin: '0 0 12px' }}>
-        Your email address ({subscriberEmail}) has been registered for Shroom Bros UK retail launch
-        updates with recorded consent.
+      <Text style={EMAIL_STYLES.paragraph}>
+        Your email address (<strong>{subscriberEmail}</strong>) has been registered for{' '}
+        <strong>Shroom Bros UK</strong> product drops, guides, and updates.
       </Text>
-      <Text style={{ fontSize: '13px', lineHeight: '1.6', margin: '0 0 20px', color: '#545C56' }}>
-        If you did not request these updates or wish to opt out at any time, use the unsubscribe
-        link below.
+      <Text style={EMAIL_STYLES.mutedParagraph}>
+        If you did not request these updates or wish to opt out at any time, you can unsubscribe
+        with one click below.
       </Text>
-      <Button
-        href={unsubscribeUrl}
-        style={{
-          backgroundColor: '#183D32',
-          borderRadius: '6px',
-          color: '#F7F4EC',
-          display: 'inline-block',
-          fontSize: '13px',
-          fontWeight: 600,
-          padding: '12px 20px',
-          textDecoration: 'none',
-        }}
-      >
-        Unsubscribe
-      </Button>
+      <Section style={{ marginTop: '18px' }}>
+        <Button
+          href={`${EMAIL_BRAND.siteUrl}/shop`}
+          style={{ ...EMAIL_STYLES.primaryButton, marginRight: '10px', marginBottom: '8px' }}
+        >
+          Browse Shop
+        </Button>
+        <Button href={unsubscribeUrl} style={EMAIL_STYLES.secondaryButton}>
+          Unsubscribe
+        </Button>
+      </Section>
     </EmailLayout>
   );
 }

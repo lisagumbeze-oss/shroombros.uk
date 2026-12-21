@@ -297,3 +297,24 @@ export async function deleteAdminOrder(id: string, actor: AdminActor): Promise<b
 
   return true;
 }
+
+export async function findOrderForTracking(
+  orderReference: string,
+  email: string
+): Promise<OrderRecordDto | null> {
+  const db = assertDb();
+  const cleanRef = orderReference.trim().toUpperCase();
+  const cleanEmail = email.trim().toLowerCase();
+  const [row] = await db
+    .select()
+    .from(orders)
+    .where(
+      and(
+        sql`upper(${orders.orderReference}) = ${cleanRef}`,
+        sql`lower(${orders.customerEmail}) = ${cleanEmail}`
+      )
+    )
+    .limit(1);
+
+  return row ? toDto(row) : null;
+}

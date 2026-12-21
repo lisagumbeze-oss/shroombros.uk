@@ -924,7 +924,7 @@ function getResendClient() {
 }
 
 // src/server/email/templates/AdminAccountNotificationEmail.tsx
-import { Text as Text2 } from "@react-email/components";
+import { Button, Section as Section2, Text as Text2 } from "@react-email/components";
 
 // src/server/email/templates/EmailLayout.tsx
 import {
@@ -935,17 +935,98 @@ import {
   Hr,
   Html,
   Img,
+  Link,
   Preview,
   Section,
   Text
 } from "@react-email/components";
 import { jsx, jsxs } from "react/jsx-runtime";
+var EMAIL_BRAND = {
+  primary: "#c81284",
+  primaryDark: "#a10d6a",
+  accent: "#2aded7",
+  ink: "#191919",
+  body: "#24272d",
+  muted: "#5a5e66",
+  border: "#eaeaec",
+  surface: "#f8f7fa",
+  canvas: "#f4f3f7",
+  logoUrl: "https://shroombros.uk/logo.png",
+  siteUrl: "https://shroombros.uk",
+  whatsappUrl: "https://wa.me/447456046099",
+  supportEmail: "support@shroombros.uk"
+};
+var EMAIL_STYLES = {
+  paragraph: {
+    color: EMAIL_BRAND.body,
+    fontSize: "14px",
+    lineHeight: "1.65",
+    margin: "0 0 14px"
+  },
+  mutedParagraph: {
+    color: EMAIL_BRAND.muted,
+    fontSize: "13px",
+    lineHeight: "1.6",
+    margin: "0 0 14px"
+  },
+  card: {
+    backgroundColor: EMAIL_BRAND.surface,
+    border: `1px solid ${EMAIL_BRAND.border}`,
+    borderRadius: "10px",
+    padding: "18px 20px",
+    margin: "16px 0"
+  },
+  sectionLabel: {
+    color: EMAIL_BRAND.primary,
+    fontSize: "11px",
+    fontWeight: 700,
+    letterSpacing: "0.08em",
+    margin: "0 0 8px",
+    textTransform: "uppercase"
+  },
+  primaryButton: {
+    backgroundColor: EMAIL_BRAND.primary,
+    borderRadius: "8px",
+    color: "#ffffff",
+    display: "inline-block",
+    fontSize: "13px",
+    fontWeight: 700,
+    padding: "12px 22px",
+    textDecoration: "none"
+  },
+  secondaryButton: {
+    backgroundColor: "#ffffff",
+    border: `1px solid ${EMAIL_BRAND.border}`,
+    borderRadius: "8px",
+    color: EMAIL_BRAND.ink,
+    display: "inline-block",
+    fontSize: "13px",
+    fontWeight: 700,
+    padding: "11px 20px",
+    textDecoration: "none"
+  },
+  whatsappButton: {
+    backgroundColor: "#25D366",
+    borderRadius: "8px",
+    color: "#ffffff",
+    display: "inline-block",
+    fontSize: "13px",
+    fontWeight: 700,
+    padding: "12px 22px",
+    textDecoration: "none"
+  }
+};
 function EmailLayout({
   previewText,
   heading,
+  subheading,
+  badge,
+  audience = "customer",
   children,
-  supportEmail = "support@shroombros.uk"
+  supportEmail = EMAIL_BRAND.supportEmail
 }) {
+  const isAdmin = audience === "admin";
+  const badgeText = badge ?? (isAdmin ? "Admin Notification" : "Shroom Bros UK");
   return /* @__PURE__ */ jsxs(Html, { lang: "en-GB", children: [
     /* @__PURE__ */ jsx(Head, {}),
     /* @__PURE__ */ jsx(Preview, { children: previewText }),
@@ -953,53 +1034,72 @@ function EmailLayout({
       Body,
       {
         style: {
-          backgroundColor: "#F7F4EC",
-          color: "#202522",
-          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif",
+          backgroundColor: EMAIL_BRAND.canvas,
+          color: EMAIL_BRAND.body,
+          fontFamily: "'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           margin: 0,
-          padding: "32px 16px"
+          padding: "28px 14px"
         },
         children: /* @__PURE__ */ jsxs(
           Container,
           {
             style: {
-              backgroundColor: "#FBF9F4",
-              border: "1px solid #DFD9CE",
-              borderRadius: "10px",
+              backgroundColor: "#ffffff",
+              border: `1px solid ${EMAIL_BRAND.border}`,
+              borderRadius: "14px",
               margin: "0 auto",
-              maxWidth: "600px",
-              overflow: "hidden"
+              maxWidth: "620px",
+              overflow: "hidden",
+              boxShadow: "0 4px 20px rgba(25, 25, 25, 0.05)"
             },
             children: [
+              /* @__PURE__ */ jsx(
+                Section,
+                {
+                  style: {
+                    background: isAdmin ? "linear-gradient(90deg, #191919 0%, #c81284 65%, #2aded7 100%)" : "linear-gradient(90deg, #c81284 0%, #a10d6a 60%, #2aded7 100%)",
+                    height: "5px",
+                    lineHeight: "5px",
+                    fontSize: "1px"
+                  },
+                  children: "\xA0"
+                }
+              ),
               /* @__PURE__ */ jsxs(
                 Section,
                 {
                   style: {
-                    backgroundColor: "#0b0914",
-                    padding: "24px 32px"
+                    backgroundColor: isAdmin ? "#181622" : "#ffffff",
+                    borderBottom: isAdmin ? "none" : `1px solid ${EMAIL_BRAND.border}`,
+                    padding: "26px 32px 22px"
                   },
                   children: [
-                    /* @__PURE__ */ jsx(
+                    /* @__PURE__ */ jsx(Link, { href: EMAIL_BRAND.siteUrl, style: { textDecoration: "none" }, children: /* @__PURE__ */ jsx(
                       Img,
                       {
-                        src: "https://shroombros.uk/logo.png",
+                        src: EMAIL_BRAND.logoUrl,
                         alt: "Shroom Bros UK",
-                        width: "136",
-                        style: { marginBottom: "10px", display: "block" }
+                        width: "148",
+                        style: { display: "block", height: "auto", marginBottom: "14px" }
                       }
-                    ),
+                    ) }),
                     /* @__PURE__ */ jsx(
                       Text,
                       {
                         style: {
-                          color: "#D5AA59",
+                          backgroundColor: isAdmin ? "rgba(200, 18, 132, 0.22)" : "#fdf3f9",
+                          border: isAdmin ? "1px solid rgba(200, 18, 132, 0.55)" : "1px solid rgba(200, 18, 132, 0.2)",
+                          borderRadius: "999px",
+                          color: isAdmin ? "#2aded7" : EMAIL_BRAND.primary,
+                          display: "inline-block",
                           fontSize: "11px",
-                          fontWeight: 600,
+                          fontWeight: 700,
                           letterSpacing: "0.08em",
-                          margin: 0,
+                          margin: "0 0 10px",
+                          padding: "4px 10px",
                           textTransform: "uppercase"
                         },
-                        children: "Shroom Bros UK"
+                        children: badgeText
                       }
                     ),
                     /* @__PURE__ */ jsx(
@@ -1007,26 +1107,102 @@ function EmailLayout({
                       {
                         as: "h1",
                         style: {
-                          color: "#F7F4EC",
-                          fontFamily: "Georgia, serif",
-                          fontSize: "24px",
-                          fontWeight: 500,
+                          color: isAdmin ? "#ffffff" : EMAIL_BRAND.ink,
+                          fontFamily: "'Marcellus', Georgia, 'Times New Roman', serif",
+                          fontSize: "25px",
+                          fontWeight: 400,
                           lineHeight: "1.25",
-                          margin: "8px 0 0"
+                          margin: "0"
                         },
                         children: heading
+                      }
+                    ),
+                    subheading ? /* @__PURE__ */ jsx(
+                      Text,
+                      {
+                        style: {
+                          color: isAdmin ? "#c9c6d4" : EMAIL_BRAND.muted,
+                          fontSize: "13px",
+                          lineHeight: "1.5",
+                          margin: "6px 0 0"
+                        },
+                        children: subheading
+                      }
+                    ) : null
+                  ]
+                }
+              ),
+              /* @__PURE__ */ jsx(Section, { style: { padding: "26px 32px 20px" }, children }),
+              /* @__PURE__ */ jsx(Hr, { style: { borderColor: EMAIL_BRAND.border, margin: "8px 32px 0" } }),
+              /* @__PURE__ */ jsxs(
+                Section,
+                {
+                  style: {
+                    backgroundColor: EMAIL_BRAND.surface,
+                    padding: "20px 32px 24px"
+                  },
+                  children: [
+                    /* @__PURE__ */ jsxs(
+                      Text,
+                      {
+                        style: {
+                          color: EMAIL_BRAND.muted,
+                          fontSize: "12px",
+                          lineHeight: "1.6",
+                          margin: "0 0 6px"
+                        },
+                        children: [
+                          /* @__PURE__ */ jsx("strong", { style: { color: EMAIL_BRAND.ink }, children: "Shroom Bros UK" }),
+                          " \xB7",
+                          " ",
+                          /* @__PURE__ */ jsx(
+                            Link,
+                            {
+                              href: EMAIL_BRAND.siteUrl,
+                              style: { color: EMAIL_BRAND.primary, textDecoration: "none", fontWeight: 600 },
+                              children: "shroombros.uk"
+                            }
+                          ),
+                          " ",
+                          "\xB7 Support:",
+                          " ",
+                          /* @__PURE__ */ jsx(
+                            Link,
+                            {
+                              href: `mailto:${supportEmail}`,
+                              style: { color: EMAIL_BRAND.primary, textDecoration: "none", fontWeight: 600 },
+                              children: supportEmail
+                            }
+                          )
+                        ]
+                      }
+                    ),
+                    /* @__PURE__ */ jsxs(
+                      Text,
+                      {
+                        style: {
+                          color: "#7a7e87",
+                          fontSize: "11px",
+                          lineHeight: "1.5",
+                          margin: 0
+                        },
+                        children: [
+                          "Support Hours: 9:00 am \u2013 5:00 pm, Monday to Saturday (UK) \xB7",
+                          " ",
+                          /* @__PURE__ */ jsx(
+                            Link,
+                            {
+                              href: EMAIL_BRAND.whatsappUrl,
+                              style: { color: "#128C7E", textDecoration: "underline" },
+                              children: "Chat on WhatsApp"
+                            }
+                          )
+                        ]
                       }
                     )
                   ]
                 }
-              ),
-              /* @__PURE__ */ jsx(Section, { style: { padding: "28px 32px" }, children }),
-              /* @__PURE__ */ jsx(Hr, { style: { borderColor: "#E5DFD3", margin: "0 32px" } }),
-              /* @__PURE__ */ jsx(Section, { style: { padding: "20px 32px 28px" }, children: /* @__PURE__ */ jsxs(Text, { style: { color: "#545C56", fontSize: "12px", lineHeight: "1.6", margin: 0 }, children: [
-                "Shroom Bros UK \xB7 United Kingdom \xB7 Support:",
-                " ",
-                /* @__PURE__ */ jsx("a", { href: `mailto:${supportEmail}`, style: { color: "#183D32" }, children: supportEmail })
-              ] }) })
+              )
             ]
           }
         )
@@ -1047,33 +1223,40 @@ function AdminAccountNotificationEmail({
     EmailLayout,
     {
       previewText: `Staff role update for ${targetEmail}`,
+      badge: "Admin Copy \xB7 Staff RBAC",
       heading: "Administrative Account Notification",
+      subheading: `Role update for ${targetEmail}`,
+      audience: "admin",
       children: [
-        /* @__PURE__ */ jsx2(Text2, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: "An owner-controlled staff role assignment was processed on Shroom Bros UK." }),
-        /* @__PURE__ */ jsxs2(Text2, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: "#545C56" }, children: [
-          /* @__PURE__ */ jsx2("strong", { children: "Account:" }),
-          " ",
-          targetEmail,
-          /* @__PURE__ */ jsx2("br", {}),
-          /* @__PURE__ */ jsx2("strong", { children: "Assigned Role:" }),
-          " ",
-          assignedRole,
-          /* @__PURE__ */ jsx2("br", {}),
-          /* @__PURE__ */ jsx2("strong", { children: "Authorised By:" }),
-          " ",
-          assignedByEmail,
-          /* @__PURE__ */ jsx2("br", {}),
-          /* @__PURE__ */ jsx2("strong", { children: "Timestamp (UTC):" }),
-          " ",
-          timestamp2
-        ] })
+        /* @__PURE__ */ jsx2(Text2, { style: EMAIL_STYLES.paragraph, children: "An owner-controlled staff role assignment was processed on Shroom Bros UK." }),
+        /* @__PURE__ */ jsxs2(Section2, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx2(Text2, { style: EMAIL_STYLES.sectionLabel, children: "Account Update" }),
+          /* @__PURE__ */ jsxs2(Text2, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx2("strong", { children: "Account:" }),
+            " ",
+            targetEmail,
+            /* @__PURE__ */ jsx2("br", {}),
+            /* @__PURE__ */ jsx2("strong", { children: "Assigned Role:" }),
+            " ",
+            assignedRole,
+            /* @__PURE__ */ jsx2("br", {}),
+            /* @__PURE__ */ jsx2("strong", { children: "Authorised By:" }),
+            " ",
+            assignedByEmail,
+            /* @__PURE__ */ jsx2("br", {}),
+            /* @__PURE__ */ jsx2("strong", { children: "Timestamp (UTC):" }),
+            " ",
+            timestamp2
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx2(Section2, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsx2(Button, { href: `${EMAIL_BRAND.siteUrl}/admin/staff`, style: EMAIL_STYLES.primaryButton, children: "Open Staff Directory" }) })
       ]
     }
   );
 }
 
 // src/server/email/templates/AdminProductReviewEmail.tsx
-import { Text as Text3 } from "@react-email/components";
+import { Button as Button2, Section as Section3, Text as Text3 } from "@react-email/components";
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 function AdminProductReviewEmail({
   productId,
@@ -1089,84 +1272,129 @@ function AdminProductReviewEmail({
     EmailLayout,
     {
       previewText: `Governance update for ${sku}: ${toState}`,
+      badge: "Admin Copy \xB7 Product Governance",
       heading: "Product Governance Notification",
+      subheading: `${productName} (${sku}) \u2192 ${toState}`,
+      audience: "admin",
       children: [
-        /* @__PURE__ */ jsx3(Text3, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: "A product compliance state transition was recorded in the Shroom Bros UK governance log." }),
-        /* @__PURE__ */ jsxs3(Text3, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: "#545C56" }, children: [
-          /* @__PURE__ */ jsx3("strong", { children: "Product:" }),
-          " ",
-          productName,
-          " (",
-          sku,
-          ")",
-          /* @__PURE__ */ jsx3("br", {}),
-          /* @__PURE__ */ jsx3("strong", { children: "Product ID:" }),
-          " ",
-          productId,
-          /* @__PURE__ */ jsx3("br", {}),
-          /* @__PURE__ */ jsx3("strong", { children: "Action:" }),
-          " ",
-          action,
-          /* @__PURE__ */ jsx3("br", {}),
-          /* @__PURE__ */ jsx3("strong", { children: "Transition:" }),
-          " ",
-          fromState,
-          " \u2192 ",
-          toState,
-          /* @__PURE__ */ jsx3("br", {}),
-          /* @__PURE__ */ jsx3("strong", { children: "Actor Role:" }),
-          " ",
-          actorRole,
-          /* @__PURE__ */ jsx3("br", {}),
-          /* @__PURE__ */ jsx3("strong", { children: "Reason:" }),
-          " ",
-          reason
-        ] })
+        /* @__PURE__ */ jsx3(Text3, { style: EMAIL_STYLES.paragraph, children: "A product compliance state transition was recorded in the Shroom Bros UK audit log." }),
+        /* @__PURE__ */ jsxs3(Section3, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx3(Text3, { style: EMAIL_STYLES.sectionLabel, children: "Transition Details" }),
+          /* @__PURE__ */ jsxs3(Text3, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx3("strong", { children: "Product:" }),
+            " ",
+            productName,
+            " (",
+            sku,
+            ")",
+            /* @__PURE__ */ jsx3("br", {}),
+            /* @__PURE__ */ jsx3("strong", { children: "Product ID:" }),
+            " ",
+            productId,
+            /* @__PURE__ */ jsx3("br", {}),
+            /* @__PURE__ */ jsx3("strong", { children: "Action:" }),
+            " ",
+            action,
+            /* @__PURE__ */ jsx3("br", {}),
+            /* @__PURE__ */ jsx3("strong", { children: "Transition:" }),
+            " ",
+            fromState,
+            " \u2192 ",
+            toState,
+            /* @__PURE__ */ jsx3("br", {}),
+            /* @__PURE__ */ jsx3("strong", { children: "Actor Role:" }),
+            " ",
+            actorRole,
+            /* @__PURE__ */ jsx3("br", {}),
+            /* @__PURE__ */ jsx3("strong", { children: "Reason:" }),
+            " ",
+            reason
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx3(Section3, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsx3(Button2, { href: `${EMAIL_BRAND.siteUrl}/admin/products`, style: EMAIL_STYLES.primaryButton, children: "Open Admin Products" }) })
       ]
     }
   );
 }
 
 // src/server/email/templates/ContactCustomerAcknowledgementEmail.tsx
-import { Text as Text4 } from "@react-email/components";
+import { Button as Button3, Section as Section4, Text as Text4 } from "@react-email/components";
 import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 function ContactCustomerAcknowledgementEmail({
   referenceCode,
   customerName,
   topic,
+  message,
   supportEmail
 }) {
   return /* @__PURE__ */ jsxs4(
     EmailLayout,
     {
-      previewText: `We received your inquiry (${referenceCode})`,
+      previewText: `We received your message (${referenceCode})`,
+      badge: "Customer Copy \xB7 Support",
       heading: "We have received your message",
+      subheading: `Reference: ${referenceCode}`,
+      audience: "customer",
       supportEmail,
       children: [
-        /* @__PURE__ */ jsxs4(Text4, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: [
+        /* @__PURE__ */ jsxs4(Text4, { style: EMAIL_STYLES.paragraph, children: [
           "Hello ",
           customerName,
           ","
         ] }),
-        /* @__PURE__ */ jsxs4(Text4, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: [
-          "Thank you for contacting Shroom Bros UK regarding ",
+        /* @__PURE__ */ jsxs4(Text4, { style: EMAIL_STYLES.paragraph, children: [
+          "Thank you for contacting ",
+          /* @__PURE__ */ jsx4("strong", { children: "Shroom Bros UK" }),
+          " regarding ",
           /* @__PURE__ */ jsx4("strong", { children: topic }),
-          ". Your inquiry has been logged with reference ",
+          ". Our UK support team has received your inquiry and will reply promptly during support hours (9:00 am \u2013 5:00 pm, Monday to Saturday)."
+        ] }),
+        /* @__PURE__ */ jsxs4(Section4, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx4(Text4, { style: EMAIL_STYLES.sectionLabel, children: "Your Inquiry Summary" }),
+          /* @__PURE__ */ jsxs4(Text4, { style: { fontSize: "13px", lineHeight: "1.65", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx4("strong", { children: "Reference:" }),
+            " ",
+            referenceCode,
+            /* @__PURE__ */ jsx4("br", {}),
+            /* @__PURE__ */ jsx4("strong", { children: "Topic:" }),
+            " ",
+            topic
+          ] }),
+          message ? /* @__PURE__ */ jsx4(
+            Text4,
+            {
+              style: {
+                backgroundColor: "#ffffff",
+                border: `1px solid ${EMAIL_BRAND.border}`,
+                borderRadius: "6px",
+                color: EMAIL_BRAND.muted,
+                fontSize: "13px",
+                lineHeight: "1.6",
+                margin: "12px 0 0",
+                padding: "12px 14px",
+                whiteSpace: "pre-wrap"
+              },
+              children: message
+            }
+          ) : null
+        ] }),
+        /* @__PURE__ */ jsxs4(Text4, { style: EMAIL_STYLES.mutedParagraph, children: [
+          "Need a faster response? You can reply directly to",
+          " ",
+          /* @__PURE__ */ jsx4("strong", { children: supportEmail }),
+          " or message us on WhatsApp quoting",
+          " ",
           /* @__PURE__ */ jsx4("strong", { children: referenceCode }),
           "."
         ] }),
-        /* @__PURE__ */ jsxs4(Text4, { style: { fontSize: "13px", lineHeight: "1.6", margin: 0, color: "#545C56" }, children: [
-          "This is a transactional acknowledgement only. You have not been subscribed to any marketing or promotional mailing lists. For follow-up correspondence, reply to ",
-          supportEmail,
-          "."
-        ] })
+        /* @__PURE__ */ jsx4(Section4, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsx4(Button3, { href: EMAIL_BRAND.whatsappUrl, style: EMAIL_STYLES.whatsappButton, children: "Chat on WhatsApp" }) })
       ]
     }
   );
 }
 
 // src/server/email/templates/ContactSupportNotificationEmail.tsx
-import { Text as Text5 } from "@react-email/components";
+import { Button as Button4, Section as Section5, Text as Text5 } from "@react-email/components";
 import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 function ContactSupportNotificationEmail({
   referenceCode,
@@ -1178,49 +1406,68 @@ function ContactSupportNotificationEmail({
   return /* @__PURE__ */ jsxs5(
     EmailLayout,
     {
-      previewText: `New Shroom Bros UK inquiry (${referenceCode})`,
+      previewText: `[New Inquiry] ${topic} (${referenceCode})`,
+      badge: "Admin Copy \xB7 Contact Inquiry",
       heading: `Customer Inquiry \xB7 ${referenceCode}`,
+      subheading: `${topic} \u2014 from ${senderName}`,
+      audience: "admin",
       children: [
-        /* @__PURE__ */ jsx5(Text5, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: "A new contact submission was recorded via the Shroom Bros UK storefront." }),
-        /* @__PURE__ */ jsxs5(Text5, { style: { fontSize: "13px", lineHeight: "1.7", margin: "0 0 16px", color: "#545C56" }, children: [
-          /* @__PURE__ */ jsx5("strong", { children: "Reference:" }),
-          " ",
-          referenceCode,
-          /* @__PURE__ */ jsx5("br", {}),
-          /* @__PURE__ */ jsx5("strong", { children: "From:" }),
-          " ",
-          senderName,
-          " (",
-          senderEmail,
-          ")",
-          /* @__PURE__ */ jsx5("br", {}),
-          /* @__PURE__ */ jsx5("strong", { children: "Topic:" }),
-          " ",
-          topic
+        /* @__PURE__ */ jsxs5(Text5, { style: EMAIL_STYLES.paragraph, children: [
+          "A new contact form submission was received on ",
+          /* @__PURE__ */ jsx5("strong", { children: "shroombros.uk/contact" }),
+          ". Replying to this email responds directly to the customer."
         ] }),
-        /* @__PURE__ */ jsx5(
-          Text5,
-          {
-            style: {
-              backgroundColor: "#F7F4EC",
-              border: "1px solid #DFD9CE",
-              borderRadius: "6px",
-              fontSize: "14px",
-              lineHeight: "1.6",
-              margin: 0,
-              padding: "16px",
-              whiteSpace: "pre-wrap"
-            },
-            children: message
-          }
-        )
+        /* @__PURE__ */ jsxs5(Section5, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx5(Text5, { style: EMAIL_STYLES.sectionLabel, children: "Sender Details" }),
+          /* @__PURE__ */ jsxs5(Text5, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx5("strong", { children: "Reference:" }),
+            " ",
+            referenceCode,
+            /* @__PURE__ */ jsx5("br", {}),
+            /* @__PURE__ */ jsx5("strong", { children: "Name:" }),
+            " ",
+            senderName,
+            /* @__PURE__ */ jsx5("br", {}),
+            /* @__PURE__ */ jsx5("strong", { children: "Email:" }),
+            " ",
+            senderEmail,
+            /* @__PURE__ */ jsx5("br", {}),
+            /* @__PURE__ */ jsx5("strong", { children: "Topic:" }),
+            " ",
+            topic
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs5(Section5, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx5(Text5, { style: EMAIL_STYLES.sectionLabel, children: "Message" }),
+          /* @__PURE__ */ jsx5(
+            Text5,
+            {
+              style: {
+                backgroundColor: "#ffffff",
+                border: `1px solid ${EMAIL_BRAND.border}`,
+                borderRadius: "6px",
+                color: EMAIL_BRAND.ink,
+                fontSize: "14px",
+                lineHeight: "1.65",
+                margin: 0,
+                padding: "14px 16px",
+                whiteSpace: "pre-wrap"
+              },
+              children: message
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsx5(Section5, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsxs5(Button4, { href: `mailto:${senderEmail}?subject=${encodeURIComponent(`Re: ${topic} (${referenceCode})`)}`, style: EMAIL_STYLES.primaryButton, children: [
+          "Reply to ",
+          senderName
+        ] }) })
       ]
     }
   );
 }
 
 // src/server/email/templates/EmailVerificationEmail.tsx
-import { Button, Text as Text6 } from "@react-email/components";
+import { Button as Button5, Section as Section6, Text as Text6 } from "@react-email/components";
 import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function EmailVerificationEmail({
   recipientName,
@@ -1231,118 +1478,547 @@ function EmailVerificationEmail({
     EmailLayout,
     {
       previewText: "Verify your Shroom Bros UK email address",
+      badge: "Account Verification",
       heading: "Verify Your Email Address",
+      audience: "customer",
       supportEmail,
       children: [
-        /* @__PURE__ */ jsxs6(Text6, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: [
+        /* @__PURE__ */ jsxs6(Text6, { style: EMAIL_STYLES.paragraph, children: [
           "Hello ",
           recipientName,
           ","
         ] }),
-        /* @__PURE__ */ jsx6(Text6, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 20px" }, children: "Please confirm your email address to activate your Shroom Bros UK account." }),
-        /* @__PURE__ */ jsx6(
-          Button,
-          {
-            href: verificationUrl,
-            style: {
-              backgroundColor: "#183D32",
-              borderRadius: "6px",
-              color: "#F7F4EC",
-              display: "inline-block",
-              fontSize: "13px",
-              fontWeight: 600,
-              padding: "12px 20px",
-              textDecoration: "none"
-            },
-            children: "Verify Email Address"
-          }
-        )
+        /* @__PURE__ */ jsxs6(Text6, { style: EMAIL_STYLES.paragraph, children: [
+          "Please confirm your email address to activate your ",
+          /* @__PURE__ */ jsx6("strong", { children: "Shroom Bros UK" }),
+          " account."
+        ] }),
+        /* @__PURE__ */ jsx6(Section6, { style: { margin: "20px 0" }, children: /* @__PURE__ */ jsx6(Button5, { href: verificationUrl, style: EMAIL_STYLES.primaryButton, children: "Verify Email Address" }) }),
+        /* @__PURE__ */ jsx6(Text6, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not create this account, you can safely ignore this email." })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/NewsletterAdminNotificationEmail.tsx
+import { Section as Section7, Text as Text7 } from "@react-email/components";
+import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+function NewsletterAdminNotificationEmail({
+  subscriberEmail,
+  consentSource,
+  subscribedAt
+}) {
+  return /* @__PURE__ */ jsxs7(
+    EmailLayout,
+    {
+      previewText: `[New Subscriber] ${subscriberEmail}`,
+      badge: "Admin Copy \xB7 Newsletter",
+      heading: "New Newsletter Subscriber",
+      subheading: "Consent recorded on Shroom Bros UK",
+      audience: "admin",
+      children: [
+        /* @__PURE__ */ jsx7(Text7, { style: EMAIL_STYLES.paragraph, children: "A new visitor has subscribed to Shroom Bros UK updates." }),
+        /* @__PURE__ */ jsxs7(Section7, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx7(Text7, { style: EMAIL_STYLES.sectionLabel, children: "Subscription Details" }),
+          /* @__PURE__ */ jsxs7(Text7, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx7("strong", { children: "Email:" }),
+            " ",
+            subscriberEmail,
+            /* @__PURE__ */ jsx7("br", {}),
+            /* @__PURE__ */ jsx7("strong", { children: "Source:" }),
+            " ",
+            consentSource,
+            /* @__PURE__ */ jsx7("br", {}),
+            /* @__PURE__ */ jsx7("strong", { children: "Recorded At (UTC):" }),
+            " ",
+            subscribedAt
+          ] })
+        ] })
       ]
     }
   );
 }
 
 // src/server/email/templates/NewsletterConfirmationEmail.tsx
-import { Button as Button2, Text as Text7 } from "@react-email/components";
-import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
+import { Button as Button6, Section as Section8, Text as Text8 } from "@react-email/components";
+import { jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
 function NewsletterConfirmationEmail({
   subscriberEmail,
   unsubscribeUrl,
   supportEmail
 }) {
-  return /* @__PURE__ */ jsxs7(
+  return /* @__PURE__ */ jsxs8(
     EmailLayout,
     {
-      previewText: "Shroom Bros UK newsletter subscription confirmation",
+      previewText: "Welcome to Shroom Bros UK \u2014 Subscription Confirmed",
+      badge: "Customer Copy \xB7 Newsletter",
       heading: "Subscription Confirmed",
+      subheading: "You're on the Shroom Bros UK list",
+      audience: "customer",
       supportEmail,
       children: [
-        /* @__PURE__ */ jsxs7(Text7, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: [
+        /* @__PURE__ */ jsxs8(Text8, { style: EMAIL_STYLES.paragraph, children: [
           "Your email address (",
-          subscriberEmail,
-          ") has been registered for Shroom Bros UK retail launch updates with recorded consent."
+          /* @__PURE__ */ jsx8("strong", { children: subscriberEmail }),
+          ") has been registered for",
+          " ",
+          /* @__PURE__ */ jsx8("strong", { children: "Shroom Bros UK" }),
+          " product drops, guides, and updates."
         ] }),
-        /* @__PURE__ */ jsx7(Text7, { style: { fontSize: "13px", lineHeight: "1.6", margin: "0 0 20px", color: "#545C56" }, children: "If you did not request these updates or wish to opt out at any time, use the unsubscribe link below." }),
-        /* @__PURE__ */ jsx7(
-          Button2,
-          {
-            href: unsubscribeUrl,
-            style: {
-              backgroundColor: "#183D32",
-              borderRadius: "6px",
-              color: "#F7F4EC",
-              display: "inline-block",
-              fontSize: "13px",
-              fontWeight: 600,
-              padding: "12px 20px",
-              textDecoration: "none"
-            },
-            children: "Unsubscribe"
-          }
-        )
+        /* @__PURE__ */ jsx8(Text8, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not request these updates or wish to opt out at any time, you can unsubscribe with one click below." }),
+        /* @__PURE__ */ jsxs8(Section8, { style: { marginTop: "18px" }, children: [
+          /* @__PURE__ */ jsx8(
+            Button6,
+            {
+              href: `${EMAIL_BRAND.siteUrl}/shop`,
+              style: { ...EMAIL_STYLES.primaryButton, marginRight: "10px", marginBottom: "8px" },
+              children: "Browse Shop"
+            }
+          ),
+          /* @__PURE__ */ jsx8(Button6, { href: unsubscribeUrl, style: EMAIL_STYLES.secondaryButton, children: "Unsubscribe" })
+        ] })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/OrderAdminNotificationEmail.tsx
+import { Button as Button7, Section as Section9, Text as Text9 } from "@react-email/components";
+import { jsx as jsx9, jsxs as jsxs9 } from "react/jsx-runtime";
+function fmt(amount) {
+  return `\xA3${Number(amount).toFixed(2)}`;
+}
+function OrderAdminNotificationEmail({
+  orderReference,
+  customerName,
+  customerEmail,
+  addressLine1,
+  city,
+  postcode,
+  country,
+  shippingLabel,
+  shippingGbp,
+  subtotalGbp,
+  totalGbp,
+  paymentMethod,
+  items,
+  customerNotes
+}) {
+  const paymentLabel = paymentMethod === "crypto" ? "Cryptocurrency (BTC / ETH / LTC / Monero)" : "UK Bank Transfer (Faster Payments)";
+  return /* @__PURE__ */ jsxs9(
+    EmailLayout,
+    {
+      previewText: `[New Order] ${orderReference} \u2014 ${fmt(totalGbp)} (${customerName})`,
+      badge: "Admin Copy \xB7 New Order",
+      heading: `New Order Received \xB7 ${orderReference}`,
+      subheading: `Total: ${fmt(totalGbp)} \xB7 ${shippingLabel} \xB7 ${paymentLabel}`,
+      audience: "admin",
+      children: [
+        /* @__PURE__ */ jsxs9(Text9, { style: EMAIL_STYLES.paragraph, children: [
+          "A new customer order has been placed on ",
+          /* @__PURE__ */ jsx9("strong", { children: "shroombros.uk" }),
+          " and recorded in Neon PostgreSQL under status ",
+          /* @__PURE__ */ jsx9("strong", { children: "PENDING_PAYMENT" }),
+          "."
+        ] }),
+        /* @__PURE__ */ jsxs9(Section9, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx9(Text9, { style: EMAIL_STYLES.sectionLabel, children: "Customer & Delivery Details" }),
+          /* @__PURE__ */ jsxs9(Text9, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx9("strong", { children: "Order Reference:" }),
+            " ",
+            orderReference,
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Customer:" }),
+            " ",
+            customerName,
+            " (",
+            customerEmail,
+            ")",
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Shipping Method:" }),
+            " ",
+            shippingLabel,
+            " (",
+            shippingGbp === 0 ? "Free" : fmt(shippingGbp),
+            ")",
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Payment Method:" }),
+            " ",
+            paymentLabel,
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Address:" }),
+            " ",
+            addressLine1,
+            ", ",
+            city,
+            ", ",
+            postcode,
+            ", ",
+            country
+          ] }),
+          customerNotes ? /* @__PURE__ */ jsxs9(
+            Text9,
+            {
+              style: {
+                backgroundColor: "#ffffff",
+                border: `1px solid ${EMAIL_BRAND.border}`,
+                borderRadius: "6px",
+                color: EMAIL_BRAND.body,
+                fontSize: "12px",
+                lineHeight: "1.55",
+                margin: "12px 0 0",
+                padding: "10px 12px"
+              },
+              children: [
+                /* @__PURE__ */ jsx9("strong", { children: "Customer Notes:" }),
+                " ",
+                customerNotes
+              ]
+            }
+          ) : null
+        ] }),
+        /* @__PURE__ */ jsxs9(Section9, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsxs9(Text9, { style: EMAIL_STYLES.sectionLabel, children: [
+            "Ordered Items (",
+            items.length,
+            ")"
+          ] }),
+          /* @__PURE__ */ jsx9(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { borderCollapse: "collapse", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: /* @__PURE__ */ jsx9("tbody", { children: items.map((item, idx) => /* @__PURE__ */ jsxs9("tr", { children: [
+                /* @__PURE__ */ jsxs9(
+                  "td",
+                  {
+                    style: {
+                      borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                      padding: "8px 8px 8px 0"
+                    },
+                    children: [
+                      /* @__PURE__ */ jsx9("strong", { style: { color: EMAIL_BRAND.ink }, children: item.name }),
+                      /* @__PURE__ */ jsx9("br", {}),
+                      /* @__PURE__ */ jsxs9("span", { style: { fontSize: "12px", color: EMAIL_BRAND.muted }, children: [
+                        "SKU: ",
+                        item.sku,
+                        " \xB7 ",
+                        item.variantLabel,
+                        " \xB7 Qty ",
+                        item.quantity,
+                        " \xD7",
+                        " ",
+                        fmt(item.unitPriceGbp)
+                      ] })
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsx9(
+                  "td",
+                  {
+                    align: "right",
+                    style: {
+                      borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                      padding: "8px 0",
+                      fontWeight: 700,
+                      whiteSpace: "nowrap"
+                    },
+                    children: fmt(item.unitPriceGbp * item.quantity)
+                  }
+                )
+              ] }, `${item.sku}-${idx}`)) })
+            }
+          ),
+          /* @__PURE__ */ jsxs9(
+            Text9,
+            {
+              style: {
+                fontSize: "13px",
+                lineHeight: "1.6",
+                margin: "12px 0 0",
+                color: EMAIL_BRAND.ink
+              },
+              children: [
+                "Subtotal: ",
+                /* @__PURE__ */ jsx9("strong", { children: fmt(subtotalGbp) }),
+                " \xB7 Shipping:",
+                " ",
+                /* @__PURE__ */ jsx9("strong", { children: shippingGbp === 0 ? "Free" : fmt(shippingGbp) }),
+                " \xB7 Grand Total:",
+                " ",
+                /* @__PURE__ */ jsx9("strong", { style: { color: EMAIL_BRAND.primary }, children: fmt(totalGbp) })
+              ]
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsx9(Section9, { style: { marginTop: "18px" }, children: /* @__PURE__ */ jsx9(Button7, { href: `${EMAIL_BRAND.siteUrl}/admin/orders`, style: EMAIL_STYLES.primaryButton, children: "Manage Order in Admin Dashboard" }) })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/OrderCustomerConfirmationEmail.tsx
+import { Button as Button8, Section as Section10, Text as Text10 } from "@react-email/components";
+import { jsx as jsx10, jsxs as jsxs10 } from "react/jsx-runtime";
+function fmt2(amount) {
+  return `\xA3${Number(amount).toFixed(2)}`;
+}
+function OrderCustomerConfirmationEmail({
+  orderReference,
+  customerName,
+  addressLine1,
+  city,
+  postcode,
+  country,
+  shippingLabel,
+  shippingGbp,
+  subtotalGbp,
+  totalGbp,
+  paymentMethod,
+  items,
+  customerNotes,
+  supportEmail = EMAIL_BRAND.supportEmail
+}) {
+  const paymentLabel = paymentMethod === "crypto" ? "Cryptocurrency (BTC / ETH / LTC / Monero)" : "UK Bank Transfer (Faster Payments)";
+  const whatsappText = encodeURIComponent(
+    `Hi Shroom Bros UK, I just placed order ${orderReference} (${fmt2(totalGbp)}). Please share payment instructions.`
+  );
+  return /* @__PURE__ */ jsxs10(
+    EmailLayout,
+    {
+      previewText: `Order ${orderReference} received \u2014 Total ${fmt2(totalGbp)}`,
+      badge: "Customer Order Confirmation",
+      heading: `Thank you for your order, ${customerName}!`,
+      subheading: `Order Reference: ${orderReference}`,
+      audience: "customer",
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsxs10(Text10, { style: EMAIL_STYLES.paragraph, children: [
+          "We have received your order on ",
+          /* @__PURE__ */ jsx10("strong", { children: "Shroom Bros UK" }),
+          ". Below is your order summary and next steps to complete payment for fast, discreet dispatch."
+        ] }),
+        /* @__PURE__ */ jsxs10(Section10, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx10(Text10, { style: EMAIL_STYLES.sectionLabel, children: "Order Summary" }),
+          /* @__PURE__ */ jsxs10(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { borderCollapse: "collapse", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: [
+                /* @__PURE__ */ jsx10("thead", { children: /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10(
+                    "th",
+                    {
+                      align: "left",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Item"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx10(
+                    "th",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Total"
+                    }
+                  )
+                ] }) }),
+                /* @__PURE__ */ jsx10("tbody", { children: items.map((item, idx) => /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsxs10(
+                    "td",
+                    {
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "10px 8px 10px 0"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx10("strong", { style: { color: EMAIL_BRAND.ink }, children: item.name }),
+                        /* @__PURE__ */ jsx10("br", {}),
+                        /* @__PURE__ */ jsxs10("span", { style: { fontSize: "12px", color: EMAIL_BRAND.muted }, children: [
+                          item.variantLabel,
+                          " \xD7 ",
+                          item.quantity,
+                          " (",
+                          fmt2(item.unitPriceGbp),
+                          " each)"
+                        ] })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx10(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "10px 0",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink,
+                        whiteSpace: "nowrap"
+                      },
+                      children: fmt2(item.unitPriceGbp * item.quantity)
+                    }
+                  )
+                ] }, `${item.sku}-${idx}`)) })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsx10(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { marginTop: "12px", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: /* @__PURE__ */ jsxs10("tbody", { children: [
+                /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: "Subtotal" }),
+                  /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: fmt2(subtotalGbp) })
+                ] }),
+                /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: shippingLabel }),
+                  /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: shippingGbp === 0 ? "Free" : fmt2(shippingGbp) })
+                ] }),
+                /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10(
+                    "td",
+                    {
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink
+                      },
+                      children: "Order Total (GBP)"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx10(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "16px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.primary
+                      },
+                      children: fmt2(totalGbp)
+                    }
+                  )
+                ] })
+              ] })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxs10(Section10, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx10(Text10, { style: EMAIL_STYLES.sectionLabel, children: "Delivery & Payment" }),
+          /* @__PURE__ */ jsxs10(Text10, { style: { fontSize: "13px", lineHeight: "1.65", margin: "0 0 8px", color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx10("strong", { children: "Shipping Method:" }),
+            " ",
+            shippingLabel,
+            /* @__PURE__ */ jsx10("br", {}),
+            /* @__PURE__ */ jsx10("strong", { children: "Delivery Address:" }),
+            " ",
+            addressLine1,
+            ", ",
+            city,
+            ", ",
+            postcode,
+            ", ",
+            country,
+            /* @__PURE__ */ jsx10("br", {}),
+            /* @__PURE__ */ jsx10("strong", { children: "Payment Method:" }),
+            " ",
+            paymentLabel
+          ] }),
+          customerNotes ? /* @__PURE__ */ jsxs10(Text10, { style: { fontSize: "12px", lineHeight: "1.5", margin: "8px 0 0", color: EMAIL_BRAND.muted }, children: [
+            /* @__PURE__ */ jsx10("strong", { children: "Delivery Notes:" }),
+            " ",
+            customerNotes
+          ] }) : null
+        ] }),
+        /* @__PURE__ */ jsxs10(Text10, { style: EMAIL_STYLES.paragraph, children: [
+          /* @__PURE__ */ jsx10("strong", { children: "Next Step:" }),
+          " Our dispatch team will send your",
+          " ",
+          paymentMethod === "crypto" ? "cryptocurrency wallet details" : "UK bank transfer details",
+          " ",
+          "shortly. For instant payment instructions and same-day dispatch, tap WhatsApp below and quote ",
+          /* @__PURE__ */ jsx10("strong", { children: orderReference }),
+          "."
+        ] }),
+        /* @__PURE__ */ jsxs10(Section10, { style: { marginTop: "18px" }, children: [
+          /* @__PURE__ */ jsx10(
+            Button8,
+            {
+              href: `${EMAIL_BRAND.whatsappUrl}?text=${whatsappText}`,
+              style: { ...EMAIL_STYLES.whatsappButton, marginRight: "10px", marginBottom: "8px" },
+              children: "Complete Payment via WhatsApp"
+            }
+          ),
+          /* @__PURE__ */ jsx10(
+            Button8,
+            {
+              href: `${EMAIL_BRAND.siteUrl}/track-your-order`,
+              style: EMAIL_STYLES.secondaryButton,
+              children: "Track Your Order"
+            }
+          )
+        ] })
       ]
     }
   );
 }
 
 // src/server/email/templates/PasswordResetEmail.tsx
-import { Button as Button3, Text as Text8 } from "@react-email/components";
-import { jsx as jsx8, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Button as Button9, Section as Section11, Text as Text11 } from "@react-email/components";
+import { jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
 function PasswordResetEmail({
   recipientName,
   resetUrl,
   supportEmail
 }) {
-  return /* @__PURE__ */ jsxs8(
+  return /* @__PURE__ */ jsxs11(
     EmailLayout,
     {
       previewText: "Reset your Shroom Bros UK password",
+      badge: "Account Security",
       heading: "Password Reset Request",
+      audience: "customer",
       supportEmail,
       children: [
-        /* @__PURE__ */ jsxs8(Text8, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 12px" }, children: [
+        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
           "Hello ",
           recipientName,
           ","
         ] }),
-        /* @__PURE__ */ jsx8(Text8, { style: { fontSize: "14px", lineHeight: "1.6", margin: "0 0 20px" }, children: "We received a request to reset the password for your Shroom Bros UK account. Use the secure link below to choose a new password. If you did not request this change, you can ignore this message." }),
-        /* @__PURE__ */ jsx8(
-          Button3,
-          {
-            href: resetUrl,
-            style: {
-              backgroundColor: "#183D32",
-              borderRadius: "6px",
-              color: "#F7F4EC",
-              display: "inline-block",
-              fontSize: "13px",
-              fontWeight: 600,
-              padding: "12px 20px",
-              textDecoration: "none"
-            },
-            children: "Reset Password"
-          }
-        )
+        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
+          "We received a request to reset the password for your ",
+          /* @__PURE__ */ jsx11("strong", { children: "Shroom Bros UK" }),
+          " ",
+          "account. Use the secure button below to choose a new password."
+        ] }),
+        /* @__PURE__ */ jsx11(Section11, { style: { margin: "20px 0" }, children: /* @__PURE__ */ jsx11(Button9, { href: resetUrl, style: EMAIL_STYLES.primaryButton, children: "Reset Password" }) }),
+        /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not request a password reset, you can safely ignore this message\u2014your password will remain unchanged." })
       ]
     }
   );
@@ -1365,9 +2041,27 @@ async function renderTemplateToHtmlAndText(templateId, props) {
         props
       );
       break;
+    case "order-customer-confirmation":
+      element = React.createElement(
+        OrderCustomerConfirmationEmail,
+        props
+      );
+      break;
+    case "order-admin-notification":
+      element = React.createElement(
+        OrderAdminNotificationEmail,
+        props
+      );
+      break;
     case "newsletter-confirmation":
       element = React.createElement(
         NewsletterConfirmationEmail,
+        props
+      );
+      break;
+    case "newsletter-admin-notification":
+      element = React.createElement(
+        NewsletterAdminNotificationEmail,
         props
       );
       break;
@@ -1740,6 +2434,7 @@ async function sendContactFormEmails(params, transportOptions) {
           referenceCode: params.referenceCode,
           customerName: params.name,
           topic: params.topic,
+          message: params.message,
           supportEmail
         }
       },
@@ -1748,23 +2443,101 @@ async function sendContactFormEmails(params, transportOptions) {
   ]);
   return { supportNotification, customerAcknowledgement };
 }
+async function sendOrderEmails(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const [adminNotification, customerConfirmation] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `order-admin:${params.orderReference}`,
+        recipient: supportEmail,
+        subject: `[New Order] ${params.orderReference} \u2014 \xA3${params.totalGbp.toFixed(2)} (${params.customerName})`,
+        templateId: "order-admin-notification",
+        replyTo: params.customerEmail,
+        templateProps: {
+          orderReference: params.orderReference,
+          customerName: params.customerName,
+          customerEmail: params.customerEmail,
+          addressLine1: params.addressLine1,
+          city: params.city,
+          postcode: params.postcode,
+          country: params.country,
+          shippingMethod: params.shippingMethod,
+          shippingLabel: params.shippingLabel,
+          shippingGbp: params.shippingGbp,
+          subtotalGbp: params.subtotalGbp,
+          totalGbp: params.totalGbp,
+          paymentMethod: params.paymentMethod,
+          items: params.items,
+          customerNotes: params.customerNotes ?? ""
+        }
+      },
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `order-customer:${params.orderReference}`,
+        recipient: params.customerEmail,
+        subject: `Order Confirmation \xB7 ${params.orderReference} \u2014 Shroom Bros UK`,
+        templateId: "order-customer-confirmation",
+        replyTo: supportEmail,
+        templateProps: {
+          orderReference: params.orderReference,
+          customerName: params.customerName,
+          customerEmail: params.customerEmail,
+          addressLine1: params.addressLine1,
+          city: params.city,
+          postcode: params.postcode,
+          country: params.country,
+          shippingLabel: params.shippingLabel,
+          shippingGbp: params.shippingGbp,
+          subtotalGbp: params.subtotalGbp,
+          totalGbp: params.totalGbp,
+          paymentMethod: params.paymentMethod,
+          items: params.items,
+          customerNotes: params.customerNotes ?? "",
+          supportEmail
+        }
+      },
+      transportOptions
+    )
+  ]);
+  return { adminNotification, customerConfirmation };
+}
 async function sendNewsletterConfirmationEmail(params, transportOptions) {
   const { supportEmail } = getEmailConfigStatus();
-  return dispatchTransactionalEmail(
-    {
-      eventId: `newsletter-confirm:${params.subscriberId}`,
-      recipient: params.email,
-      subject: "Shroom Bros UK newsletter subscription confirmation",
-      templateId: "newsletter-confirmation",
-      replyTo: supportEmail,
-      templateProps: {
-        subscriberEmail: params.email,
-        unsubscribeUrl: params.unsubscribeUrl,
-        supportEmail
-      }
-    },
-    transportOptions
-  );
+  const [customerCopy] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `newsletter-confirm:${params.subscriberId}`,
+        recipient: params.email,
+        subject: "Shroom Bros UK \u2014 Newsletter Subscription Confirmed",
+        templateId: "newsletter-confirmation",
+        replyTo: supportEmail,
+        templateProps: {
+          subscriberEmail: params.email,
+          unsubscribeUrl: params.unsubscribeUrl,
+          supportEmail
+        }
+      },
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `newsletter-admin:${params.subscriberId}`,
+        recipient: supportEmail,
+        subject: `[New Subscriber] ${params.email}`,
+        templateId: "newsletter-admin-notification",
+        replyTo: params.email,
+        templateProps: {
+          subscriberEmail: params.email,
+          consentSource: params.consentSource ?? "storefront",
+          subscribedAt: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      },
+      transportOptions
+    )
+  ]);
+  return customerCopy;
 }
 async function sendPasswordResetEmail(params, transportOptions) {
   const { supportEmail } = getEmailConfigStatus();
@@ -4929,9 +5702,11 @@ function validateNewsletterPayload(body) {
   return { valid: true, errors: [], data: { email } };
 }
 var ALLOWED_TOPICS = /* @__PURE__ */ new Set([
-  "General Storefront Inquiry",
+  "Order & Tracking Support",
   "Merchandise & Sizing",
+  "Minimum Order & Payment Enquiry",
   "Compliance & Governance",
+  "General Storefront Inquiry",
   "Press & Partnerships"
 ]);
 function validateContactPayload(body) {
@@ -6077,7 +6852,8 @@ async function recordNewsletterSubscription(params) {
       const emailOutcome = await sendNewsletterConfirmationEmail({
         subscriberId: `demo-${demoToken}`,
         email: cleanEmail,
-        unsubscribeUrl: `${params.appBaseUrl}/api/newsletter/unsubscribe?token=${demoToken}`
+        unsubscribeUrl: `${params.appBaseUrl}/api/newsletter/unsubscribe?token=${demoToken}`,
+        consentSource
       });
       emailStatus2 = emailOutcome.deliveryStatus;
     } catch {
@@ -6128,7 +6904,8 @@ async function recordNewsletterSubscription(params) {
       const emailOutcome = await sendNewsletterConfirmationEmail({
         subscriberId,
         email: cleanEmail,
-        unsubscribeUrl: `${params.appBaseUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`
+        unsubscribeUrl: `${params.appBaseUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`,
+        consentSource
       });
       emailStatus = emailOutcome.deliveryStatus;
     } catch {
@@ -6436,6 +7213,18 @@ async function deleteAdminOrder(id, actor) {
     reason: `Order ${deleted.orderReference} (${deleted.customerEmail}) deleted by ${actor.email}.`
   });
   return true;
+}
+async function findOrderForTracking(orderReference, email) {
+  const db = assertDb();
+  const cleanRef = orderReference.trim().toUpperCase();
+  const cleanEmail = email.trim().toLowerCase();
+  const [row] = await db.select().from(orders).where(
+    and6(
+      sql6`upper(${orders.orderReference}) = ${cleanRef}`,
+      sql6`lower(${orders.customerEmail}) = ${cleanEmail}`
+    )
+  ).limit(1);
+  return row ? toDto(row) : null;
 }
 
 // src/server/repositories/governanceRepository.ts
@@ -11451,21 +12240,23 @@ function createApp(options) {
         items: orderItems,
         customerNotes: notes
       });
-      const summaryMessage = [
-        `Order Reference: ${savedOrder.orderReference}`,
-        `Payment Method: ${paymentMethod}`,
-        `Shipping Method: ${shippingLabel} (\xA3${shippingGbp.toFixed(2)})`,
-        `Delivery: ${addressLine1}, ${city}, ${postcode}, ${resolvedCountry}`,
-        `Subtotal: \xA3${subtotalGbp.toFixed(2)} | Shipping: \xA3${shippingGbp.toFixed(2)} | Total: \xA3${totalGbp.toFixed(2)}`,
-        `Items: ${lines.join("; ")}`,
-        notes ? `Notes: ${notes}` : ""
-      ].filter(Boolean).join("\n");
-      void recordContactSubmission({
-        name: fullName,
-        email,
-        topic: "Order Checkout",
-        message: summaryMessage
-      }).catch(() => void 0);
+      const emailDispatch = await sendOrderEmails({
+        orderReference: savedOrder.orderReference,
+        customerName: fullName,
+        customerEmail: email,
+        addressLine1,
+        city,
+        postcode,
+        country: resolvedCountry,
+        shippingMethod,
+        shippingLabel,
+        shippingGbp,
+        subtotalGbp,
+        totalGbp,
+        paymentMethod,
+        items: orderItems,
+        customerNotes: notes
+      }).catch(() => null);
       res.status(200).json({
         accepted: true,
         orderId: savedOrder.id,
@@ -11474,7 +12265,49 @@ function createApp(options) {
         shippingLabel,
         subtotalGbp,
         shippingGbp,
-        totalGbp
+        totalGbp,
+        emailDispatch: emailDispatch ? {
+          adminNotificationStatus: emailDispatch.adminNotification.deliveryStatus,
+          customerConfirmationStatus: emailDispatch.customerConfirmation.deliveryStatus
+        } : null
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+  app.post("/api/orders/track", publicFormRateLimiter, async (req, res, next) => {
+    try {
+      const body = req.body ?? {};
+      const orderReference = typeof body.orderReference === "string" ? body.orderReference.trim() : "";
+      const email = typeof body.email === "string" ? body.email.trim() : "";
+      if (orderReference.length < 4 || !email.includes("@")) {
+        res.status(400).json({ found: false, error: "Please enter a valid order reference and billing email." });
+        return;
+      }
+      const order = await findOrderForTracking(orderReference, email);
+      if (!order) {
+        res.status(404).json({
+          found: false,
+          error: "No matching order was found for that reference and email address."
+        });
+        return;
+      }
+      res.status(200).json({
+        found: true,
+        order: {
+          orderReference: order.orderReference,
+          status: order.status,
+          shippingLabel: order.shippingLabel,
+          shippingGbp: order.shippingGbp,
+          subtotalGbp: order.subtotalGbp,
+          totalGbp: order.totalGbp,
+          trackingNumber: order.trackingNumber,
+          country: order.country,
+          city: order.city,
+          items: order.items,
+          createdAt: order.createdAt,
+          updatedAt: order.updatedAt
+        }
       });
     } catch (err) {
       next(err);

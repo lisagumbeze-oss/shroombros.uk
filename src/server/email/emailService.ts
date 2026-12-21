@@ -25,9 +25,22 @@ import {
   type EmailVerificationProps,
 } from './templates/EmailVerificationEmail.tsx';
 import {
+  NewsletterAdminNotificationEmail,
+  type NewsletterAdminNotificationProps,
+} from './templates/NewsletterAdminNotificationEmail.tsx';
+import {
   NewsletterConfirmationEmail,
   type NewsletterConfirmationProps,
 } from './templates/NewsletterConfirmationEmail.tsx';
+import {
+  OrderAdminNotificationEmail,
+  type OrderAdminNotificationProps,
+} from './templates/OrderAdminNotificationEmail.tsx';
+import {
+  OrderCustomerConfirmationEmail,
+  type OrderCustomerConfirmationProps,
+  type OrderEmailLineItem,
+} from './templates/OrderCustomerConfirmationEmail.tsx';
 import {
   PasswordResetEmail,
   type PasswordResetEmailProps,
@@ -38,7 +51,10 @@ export type EmailDeliveryStatus = 'QUEUED' | 'SENT' | 'FAILED' | 'SKIPPED_UNCONF
 export type EmailTemplateId =
   | 'contact-support-notification'
   | 'contact-customer-acknowledgement'
+  | 'order-customer-confirmation'
+  | 'order-admin-notification'
   | 'newsletter-confirmation'
+  | 'newsletter-admin-notification'
   | 'password-reset'
   | 'email-verification'
   | 'admin-product-review'
@@ -123,10 +139,28 @@ export async function renderTemplateToHtmlAndText(
         props as unknown as ContactCustomerAcknowledgementProps
       );
       break;
+    case 'order-customer-confirmation':
+      element = React.createElement(
+        OrderCustomerConfirmationEmail,
+        props as unknown as OrderCustomerConfirmationProps
+      );
+      break;
+    case 'order-admin-notification':
+      element = React.createElement(
+        OrderAdminNotificationEmail,
+        props as unknown as OrderAdminNotificationProps
+      );
+      break;
     case 'newsletter-confirmation':
       element = React.createElement(
         NewsletterConfirmationEmail,
         props as unknown as NewsletterConfirmationProps
+      );
+      break;
+    case 'newsletter-admin-notification':
+      element = React.createElement(
+        NewsletterAdminNotificationEmail,
+        props as unknown as NewsletterAdminNotificationProps
       );
       break;
     case 'password-reset':
@@ -586,6 +620,7 @@ export async function sendContactFormEmails(
           referenceCode: params.referenceCode,
           customerName: params.name,
           topic: params.topic,
+          message: params.message,
           supportEmail,
         },
       },
@@ -596,30 +631,134 @@ export async function sendContactFormEmails(
   return { supportNotification, customerAcknowledgement };
 }
 
+export async function sendOrderEmails(
+  params: {
+    orderReference: string;
+    customerName: string;
+    customerEmail: string;
+    addressLine1: string;
+    city: string;
+    postcode: string;
+    country: string;
+    shippingMethod: 'uk' | 'europe' | 'international';
+    shippingLabel: string;
+    shippingGbp: number;
+    subtotalGbp: number;
+    totalGbp: number;
+    paymentMethod: 'bank_transfer' | 'crypto';
+    items: OrderEmailLineItem[];
+    customerNotes?: string;
+  },
+  transportOptions?: EmailSendTransportOptions
+): Promise<{
+  adminNotification: DispatchEmailResult;
+  customerConfirmation: DispatchEmailResult;
+}> {
+  const { supportEmail } = getEmailConfigStatus();
+
+  const [adminNotification, customerConfirmation] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `order-admin:${params.orderReference}`,
+        recipient: supportEmail,
+        subject: `[New Order] ${params.orderReference} — £${params.totalGbp.toFixed(2)} (${params.customerName})`,
+        templateId: 'order-admin-notification',
+        replyTo: params.customerEmail,
+        templateProps: {
+          orderReference: params.orderReference,
+          customerName: params.customerName,
+          customerEmail: params.customerEmail,
+          addressLine1: params.addressLine1,
+          city: params.city,
+          postcode: params.postcode,
+          country: params.country,
+          shippingMethod: params.shippingMethod,
+          shippingLabel: params.shippingLabel,
+          shippingGbp: params.shippingGbp,
+          subtotalGbp: params.subtotalGbp,
+          totalGbp: params.totalGbp,
+          paymentMethod: params.paymentMethod,
+          items: params.items,
+          customerNotes: params.customerNotes ?? '',
+        },
+      },
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `order-customer:${params.orderReference}`,
+        recipient: params.customerEmail,
+        subject: `Order Confirmation · ${params.orderReference} — Shroom Bros UK`,
+        templateId: 'order-customer-confirmation',
+        replyTo: supportEmail,
+        templateProps: {
+          orderReference: params.orderReference,
+          customerName: params.customerName,
+          customerEmail: params.customerEmail,
+          addressLine1: params.addressLine1,
+          city: params.city,
+          postcode: params.postcode,
+          country: params.country,
+          shippingLabel: params.shippingLabel,
+          shippingGbp: params.shippingGbp,
+          subtotalGbp: params.subtotalGbp,
+          totalGbp: params.totalGbp,
+          paymentMethod: params.paymentMethod,
+          items: params.items,
+          customerNotes: params.customerNotes ?? '',
+          supportEmail,
+        },
+      },
+      transportOptions
+    ),
+  ]);
+
+  return { adminNotification, customerConfirmation };
+}
+
 export async function sendNewsletterConfirmationEmail(
   params: {
     subscriberId: string;
     email: string;
     unsubscribeUrl: string;
+    consentSource?: string;
   },
   transportOptions?: EmailSendTransportOptions
 ): Promise<DispatchEmailResult> {
   const { supportEmail } = getEmailConfigStatus();
-  return dispatchTransactionalEmail(
-    {
-      eventId: `newsletter-confirm:${params.subscriberId}`,
-      recipient: params.email,
-      subject: 'Shroom Bros UK newsletter subscription confirmation',
-      templateId: 'newsletter-confirmation',
-      replyTo: supportEmail,
-      templateProps: {
-        subscriberEmail: params.email,
-        unsubscribeUrl: params.unsubscribeUrl,
-        supportEmail,
+  const [customerCopy] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `newsletter-confirm:${params.subscriberId}`,
+        recipient: params.email,
+        subject: 'Shroom Bros UK — Newsletter Subscription Confirmed',
+        templateId: 'newsletter-confirmation',
+        replyTo: supportEmail,
+        templateProps: {
+          subscriberEmail: params.email,
+          unsubscribeUrl: params.unsubscribeUrl,
+          supportEmail,
+        },
       },
-    },
-    transportOptions
-  );
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `newsletter-admin:${params.subscriberId}`,
+        recipient: supportEmail,
+        subject: `[New Subscriber] ${params.email}`,
+        templateId: 'newsletter-admin-notification',
+        replyTo: params.email,
+        templateProps: {
+          subscriberEmail: params.email,
+          consentSource: params.consentSource ?? 'storefront',
+          subscribedAt: new Date().toISOString(),
+        },
+      },
+      transportOptions
+    ),
+  ]);
+  return customerCopy;
 }
 
 export async function sendPasswordResetEmail(

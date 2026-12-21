@@ -56,9 +56,11 @@ export interface ContactInquiryInput {
 }
 
 const ALLOWED_TOPICS = new Set([
-  'General Storefront Inquiry',
+  'Order & Tracking Support',
   'Merchandise & Sizing',
+  'Minimum Order & Payment Enquiry',
   'Compliance & Governance',
+  'General Storefront Inquiry',
   'Press & Partnerships',
 ]);
 

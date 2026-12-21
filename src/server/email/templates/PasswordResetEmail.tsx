@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { Button, Text } from '@react-email/components';
-import { EmailLayout } from './EmailLayout.tsx';
+import { Button, Section, Text } from '@react-email/components';
+import { EMAIL_STYLES, EmailLayout } from './EmailLayout.tsx';
 
 export interface PasswordResetEmailProps {
   recipientName: string;
@@ -16,32 +16,25 @@ export function PasswordResetEmail({
   return (
     <EmailLayout
       previewText="Reset your Shroom Bros UK password"
+      badge="Account Security"
       heading="Password Reset Request"
+      audience="customer"
       supportEmail={supportEmail}
     >
-      <Text style={{ fontSize: '14px', lineHeight: '1.6', margin: '0 0 12px' }}>
-        Hello {recipientName},
+      <Text style={EMAIL_STYLES.paragraph}>Hello {recipientName},</Text>
+      <Text style={EMAIL_STYLES.paragraph}>
+        We received a request to reset the password for your <strong>Shroom Bros UK</strong>{' '}
+        account. Use the secure button below to choose a new password.
       </Text>
-      <Text style={{ fontSize: '14px', lineHeight: '1.6', margin: '0 0 20px' }}>
-        We received a request to reset the password for your Shroom Bros UK account. Use the secure
-        link below to choose a new password. If you did not request this change, you can ignore this
-        message.
+      <Section style={{ margin: '20px 0' }}>
+        <Button href={resetUrl} style={EMAIL_STYLES.primaryButton}>
+          Reset Password
+        </Button>
+      </Section>
+      <Text style={EMAIL_STYLES.mutedParagraph}>
+        If you did not request a password reset, you can safely ignore this message—your password
+        will remain unchanged.
       </Text>
-      <Button
-        href={resetUrl}
-        style={{
-          backgroundColor: '#183D32',
-          borderRadius: '6px',
-          color: '#F7F4EC',
-          display: 'inline-block',
-          fontSize: '13px',
-          fontWeight: 600,
-          padding: '12px 20px',
-          textDecoration: 'none',
-        }}
-      >
-        Reset Password
-      </Button>
     </EmailLayout>
   );
 }
