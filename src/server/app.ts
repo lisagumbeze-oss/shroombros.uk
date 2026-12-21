@@ -1963,15 +1963,29 @@ export function createApp(options?: CreateAppOptions): Express {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
       const email = typeof body.email === 'string' ? body.email.trim() : '';
+      const country = typeof body.country === 'string' ? body.country.trim() : '';
       const addressLine1 = typeof body.addressLine1 === 'string' ? body.addressLine1.trim() : '';
       const city = typeof body.city === 'string' ? body.city.trim() : '';
       const postcode = typeof body.postcode === 'string' ? body.postcode.trim() : '';
       const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
-      const paymentMethod = typeof body.paymentMethod === 'string' ? body.paymentMethod.trim() : 'bank_transfer';
+      const rawShippingMethod =
+        typeof body.shippingMethod === 'string' ? body.shippingMethod.trim().toLowerCase() : 'uk';
+      const shippingMethod: 'uk' | 'europe' | 'international' =
+        rawShippingMethod === 'europe' || rawShippingMethod === 'international'
+          ? rawShippingMethod
+          : 'uk';
+      const rawPaymentMethod =
+        typeof body.paymentMethod === 'string' ? body.paymentMethod.trim().toLowerCase() : 'bank_transfer';
+      const paymentMethod: 'bank_transfer' | 'crypto' =
+        rawPaymentMethod === 'crypto' ? 'crypto' : 'bank_transfer';
       const rawItems = Array.isArray(body.items) ? body.items : [];
 
       if (fullName.length < 2 || !email.includes('@') || addressLine1.length < 3 || city.length < 2 || postcode.length < 3) {
         res.status(400).json({ accepted: false, error: 'Please complete all required delivery fields.' });
+        return;
+      }
+      if (shippingMethod !== 'uk' && country.length < 2) {
+        res.status(400).json({ accepted: false, error: 'Please enter your destination country.' });
         return;
       }
       if (rawItems.length === 0) {
@@ -1994,11 +2008,26 @@ export function createApp(options?: CreateAppOptions): Express {
         return;
       }
 
-      const shippingGbp = subtotalGbp >= 150 ? 0 : 9.99;
+      const shippingLabel =
+        shippingMethod === 'europe'
+          ? 'European Shipping'
+          : shippingMethod === 'international'
+            ? 'International Shipping'
+            : 'UK Shipping';
+      const shippingGbp =
+        shippingMethod === 'europe'
+          ? 19.99
+          : shippingMethod === 'international'
+            ? 29.99
+            : subtotalGbp >= 150
+              ? 0
+              : 9.99;
+      const resolvedCountry = country || 'United Kingdom';
       const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
       const summaryMessage = [
         `Payment Method: ${paymentMethod}`,
-        `Delivery: ${addressLine1}, ${city}, ${postcode}`,
+        `Shipping Method: ${shippingLabel} (£${shippingGbp.toFixed(2)})`,
+        `Delivery: ${addressLine1}, ${city}, ${postcode}, ${resolvedCountry}`,
         `Subtotal: £${subtotalGbp.toFixed(2)} | Shipping: £${shippingGbp.toFixed(2)} | Total: £${totalGbp.toFixed(2)}`,
         `Items: ${lines.join('; ')}`,
         notes ? `Notes: ${notes}` : '',
@@ -2017,6 +2046,8 @@ export function createApp(options?: CreateAppOptions): Express {
       res.status(200).json({
         accepted: true,
         orderReference,
+        shippingMethod,
+        shippingLabel,
         subtotalGbp,
         shippingGbp,
         totalGbp,

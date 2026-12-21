@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
-  CreditCard,
+  Globe,
   Landmark,
   Lock,
+  Plane,
   ShieldCheck,
   ShoppingBag,
   Truck,
@@ -15,7 +16,42 @@ import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
 import { formatGbp } from '../shared/compliance';
 
-type PaymentMethod = 'bank_transfer' | 'crypto' | 'card_apple_pay';
+type PaymentMethod = 'bank_transfer' | 'crypto';
+type ShippingMethod = 'uk' | 'europe' | 'international';
+
+const SHIPPING_OPTIONS: Array<{
+  id: ShippingMethod;
+  title: string;
+  shortLabel: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  getCostGbp: (subtotalGbp: number) => number;
+}> = [
+  {
+    id: 'uk',
+    title: 'UK Shipping (Tracked Priority)',
+    shortLabel: 'UK Shipping',
+    subtitle: 'Discreet tracked delivery across the United Kingdom (1–3 business days). Free on orders £150+.',
+    icon: Truck,
+    getCostGbp: (subtotal) => (subtotal >= 150 ? 0 : 9.99),
+  },
+  {
+    id: 'europe',
+    title: 'European Shipping (Tracked EU Delivery)',
+    shortLabel: 'European Shipping',
+    subtitle: 'Discreet tracked courier delivery across Europe (3–7 business days).',
+    icon: Globe,
+    getCostGbp: () => 19.99,
+  },
+  {
+    id: 'international',
+    title: 'International Shipping (Worldwide Tracked)',
+    shortLabel: 'International Shipping',
+    subtitle: 'Discreet worldwide tracked airmail delivery (5–12 business days).',
+    icon: Plane,
+    getCostGbp: () => 29.99,
+  },
+];
 
 const PAYMENT_OPTIONS: Array<{
   id: PaymentMethod;
@@ -35,12 +71,6 @@ const PAYMENT_OPTIONS: Array<{
     subtitle: 'Fast, discreet settlement. Wallet instructions provided upon order confirmation.',
     icon: ShieldCheck,
   },
-  {
-    id: 'card_apple_pay',
-    title: 'Card / Apple Pay Payment Link',
-    subtitle: 'We send a secure Visa/Mastercard & Apple Pay checkout link to your email or WhatsApp.',
-    icon: CreditCard,
-  },
 ];
 
 export function CheckoutPage() {
@@ -56,10 +86,12 @@ export function CheckoutPage() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [country, setCountry] = useState('United Kingdom');
   const [addressLine1, setAddressLine1] = useState('');
   const [city, setCity] = useState('');
   const [postcode, setPostcode] = useState('');
   const [notes, setNotes] = useState('');
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('uk');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,12 +99,24 @@ export function CheckoutPage() {
     orderReference: string;
     totalGbp: number;
     shippingGbp: number;
+    shippingLabel: string;
     paymentMethod: PaymentMethod;
     email: string;
   } | null>(null);
 
-  const shippingGbp = subtotalGbp >= 150 ? 0 : 9.99;
+  const selectedShipping =
+    SHIPPING_OPTIONS.find((opt) => opt.id === shippingMethod) ?? SHIPPING_OPTIONS[0];
+  const shippingGbp = selectedShipping.getCostGbp(subtotalGbp);
   const totalGbp = subtotalGbp + shippingGbp;
+
+  const handleShippingChange = (method: ShippingMethod) => {
+    setShippingMethod(method);
+    if (method === 'uk') {
+      setCountry('United Kingdom');
+    } else if (country === 'United Kingdom') {
+      setCountry('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,10 +133,12 @@ export function CheckoutPage() {
         body: JSON.stringify({
           fullName: fullName.trim(),
           email: email.trim(),
+          country: country.trim() || (shippingMethod === 'uk' ? 'United Kingdom' : ''),
           addressLine1: addressLine1.trim(),
           city: city.trim(),
           postcode: postcode.trim(),
           notes: notes.trim(),
+          shippingMethod,
           paymentMethod,
           items: items.map((item) => ({
             sku: item.sku,
@@ -112,6 +158,7 @@ export function CheckoutPage() {
         orderReference: data.orderReference,
         totalGbp: data.totalGbp,
         shippingGbp: data.shippingGbp,
+        shippingLabel: data.shippingLabel || selectedShipping.shortLabel,
         paymentMethod,
         email: email.trim(),
       });
@@ -126,7 +173,7 @@ export function CheckoutPage() {
 
   if (confirmedOrder) {
     const whatsappText = encodeURIComponent(
-      `Hi Shroom Bros UK, I just placed order ${confirmedOrder.orderReference} (${formatGbp(confirmedOrder.totalGbp)}). Please share payment instructions.`
+      `Hi Shroom Bros UK, I just placed order ${confirmedOrder.orderReference} (${formatGbp(confirmedOrder.totalGbp)} · ${confirmedOrder.shippingLabel}). Please share payment instructions.`
     );
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-16">
@@ -149,9 +196,9 @@ export function CheckoutPage() {
 
           <div className="mt-6 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-5 text-left text-sm">
             <div className="flex justify-between py-1">
-              <span className="text-charcoal-muted">Shipping</span>
+              <span className="text-charcoal-muted">{confirmedOrder.shippingLabel}</span>
               <span className="font-semibold text-[#191919]">
-                {confirmedOrder.shippingGbp === 0 ? 'Free UK Priority' : formatGbp(confirmedOrder.shippingGbp)}
+                {confirmedOrder.shippingGbp === 0 ? 'Free' : formatGbp(confirmedOrder.shippingGbp)}
               </span>
             </div>
             <div className="flex justify-between border-t border-[#eaeaec] pt-2 text-base font-extrabold text-[#191919]">
@@ -159,7 +206,7 @@ export function CheckoutPage() {
               <span>{formatGbp(confirmedOrder.totalGbp)}</span>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-charcoal-muted">
-              Our UK dispatch team will send your payment instructions via email (
+              Our dispatch team will send your payment instructions via email (
               {SITE_CONFIG.supportEmail}). For instant payment instructions and same-day dispatch,
               tap WhatsApp below and quote{' '}
               <strong className="font-mono text-[#191919]">{confirmedOrder.orderReference}</strong>.
@@ -223,7 +270,7 @@ export function CheckoutPage() {
         Checkout
       </h1>
       <p className="mt-1.5 text-sm text-charcoal-muted">
-        Discreet UK Priority delivery (1–3 business days) · Minimum order{' '}
+        Discreet tracked UK, European &amp; International delivery · Minimum order{' '}
         {formatGbp(minimumOrderGbp)}.
       </p>
 
@@ -235,10 +282,52 @@ export function CheckoutPage() {
       )}
 
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Delivery & Payment Form */}
+        {/* Left: Delivery, Shipping & Payment Form */}
         <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
           <div className="light-card rounded-2xl p-6 sm:p-8">
-            <h2 className="font-display text-xl text-[#191919]">1. UK Delivery Details</h2>
+            <h2 className="font-display text-xl text-[#191919]">1. Shipping Method</h2>
+            <div className="mt-4 space-y-3">
+              {SHIPPING_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const selected = shippingMethod === opt.id;
+                const cost = opt.getCostGbp(subtotalGbp);
+                return (
+                  <label
+                    key={opt.id}
+                    className={`flex cursor-pointer items-start justify-between gap-3.5 rounded-xl border p-4 transition-all ${
+                      selected
+                        ? 'border-forest bg-[#fdf3f9]/60 ring-1 ring-forest/25'
+                        : 'border-[#eaeaec] bg-white hover:border-forest/40'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <input
+                        type="radio"
+                        name="shippingMethod"
+                        value={opt.id}
+                        checked={selected}
+                        onChange={() => handleShippingChange(opt.id)}
+                        className="mt-1 h-4 w-4 accent-forest"
+                      />
+                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-bold text-[#191919]">{opt.title}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
+                          {opt.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-[#f8f7fa] px-2.5 py-1 text-xs font-extrabold text-[#191919] tabular-nums">
+                      {cost === 0 ? 'Free' : formatGbp(cost)}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="light-card rounded-2xl p-6 sm:p-8">
+            <h2 className="font-display text-xl text-[#191919]">2. Delivery Details</h2>
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="chk-name" className="block text-xs font-bold text-charcoal">
@@ -271,6 +360,27 @@ export function CheckoutPage() {
               </div>
 
               <div className="sm:col-span-2">
+                <label htmlFor="chk-country" className="block text-xs font-bold text-charcoal">
+                  Country / Region *
+                </label>
+                <input
+                  id="chk-country"
+                  type="text"
+                  required
+                  value={country}
+                  onChange={(e) => setCountry(e.target.value)}
+                  placeholder={
+                    shippingMethod === 'uk'
+                      ? 'United Kingdom'
+                      : shippingMethod === 'europe'
+                        ? 'e.g. Germany, France, Netherlands, Ireland'
+                        : 'e.g. United States, Australia, Canada'
+                  }
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
                 <label htmlFor="chk-addr" className="block text-xs font-bold text-charcoal">
                   Street Address *
                 </label>
@@ -295,14 +405,14 @@ export function CheckoutPage() {
                   required
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  placeholder="London"
+                  placeholder={shippingMethod === 'uk' ? 'London' : 'City'}
                   className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
                 />
               </div>
 
               <div>
                 <label htmlFor="chk-postcode" className="block text-xs font-bold text-charcoal">
-                  UK Postcode *
+                  {shippingMethod === 'uk' ? 'UK Postcode *' : 'Postal / ZIP Code *'}
                 </label>
                 <input
                   id="chk-postcode"
@@ -310,7 +420,7 @@ export function CheckoutPage() {
                   required
                   value={postcode}
                   onChange={(e) => setPostcode(e.target.value)}
-                  placeholder="SW1A 1AA"
+                  placeholder={shippingMethod === 'uk' ? 'SW1A 1AA' : 'Postal / ZIP code'}
                   className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal uppercase focus:border-forest focus:outline-none"
                 />
               </div>
@@ -332,7 +442,7 @@ export function CheckoutPage() {
           </div>
 
           <div className="light-card rounded-2xl p-6 sm:p-8">
-            <h2 className="font-display text-xl text-[#191919]">2. Payment Method</h2>
+            <h2 className="font-display text-xl text-[#191919]">3. Payment Method</h2>
             <div className="mt-4 space-y-3">
               {PAYMENT_OPTIONS.map((opt) => {
                 const Icon = opt.icon;
@@ -424,7 +534,7 @@ export function CheckoutPage() {
               <div className="flex justify-between text-charcoal-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <Truck className="h-4 w-4 text-[#2aded7]" aria-hidden="true" />
-                  UK Priority Shipping
+                  {selectedShipping.shortLabel}
                 </span>
                 <span className="font-semibold text-[#191919]">
                   {shippingGbp === 0 ? 'Free' : formatGbp(shippingGbp)}
