@@ -42,6 +42,11 @@ import {
   type OrderEmailLineItem,
 } from './templates/OrderCustomerConfirmationEmail.tsx';
 import {
+  OrderStatusUpdateEmail,
+  type OrderStatusEmailCode,
+  type OrderStatusUpdateEmailProps,
+} from './templates/OrderStatusUpdateEmail.tsx';
+import {
   PasswordResetEmail,
   type PasswordResetEmailProps,
 } from './templates/PasswordResetEmail.tsx';
@@ -53,6 +58,7 @@ export type EmailTemplateId =
   | 'contact-customer-acknowledgement'
   | 'order-customer-confirmation'
   | 'order-admin-notification'
+  | 'order-status-update'
   | 'newsletter-confirmation'
   | 'newsletter-admin-notification'
   | 'password-reset'
@@ -149,6 +155,12 @@ export async function renderTemplateToHtmlAndText(
       element = React.createElement(
         OrderAdminNotificationEmail,
         props as unknown as OrderAdminNotificationProps
+      );
+      break;
+    case 'order-status-update':
+      element = React.createElement(
+        OrderStatusUpdateEmail,
+        props as unknown as OrderStatusUpdateEmailProps
       );
       break;
     case 'newsletter-confirmation':
@@ -717,6 +729,55 @@ export async function sendOrderEmails(
   ]);
 
   return { adminNotification, customerConfirmation };
+}
+
+const ORDER_STATUS_SUBJECT_LABELS: Record<OrderStatusEmailCode, string> = {
+  PENDING_PAYMENT: 'Pending Payment',
+  PAID: 'Payment Confirmed',
+  PROCESSING: 'Processing & Packing',
+  SHIPPED: 'Shipped / Dispatched',
+  DELIVERED: 'Delivered',
+  CANCELLED: 'Cancelled',
+};
+
+export async function sendOrderStatusUpdateEmail(
+  params: {
+    orderReference: string;
+    customerName: string;
+    customerEmail: string;
+    previousStatus: OrderStatusEmailCode;
+    newStatus: OrderStatusEmailCode;
+    shippingLabel: string;
+    trackingNumber?: string;
+    addressSummary: string;
+    totalGbp: number;
+  },
+  transportOptions?: EmailSendTransportOptions
+): Promise<DispatchEmailResult> {
+  const { supportEmail } = getEmailConfigStatus();
+  const statusLabel = ORDER_STATUS_SUBJECT_LABELS[params.newStatus] ?? params.newStatus;
+
+  return dispatchTransactionalEmail(
+    {
+      eventId: `order-status:${params.orderReference}:${params.newStatus}:${Date.now()}`,
+      recipient: params.customerEmail,
+      subject: `Order ${params.orderReference} Update: ${statusLabel} — Shroom Bros UK`,
+      templateId: 'order-status-update',
+      replyTo: supportEmail,
+      templateProps: {
+        orderReference: params.orderReference,
+        customerName: params.customerName,
+        previousStatus: params.previousStatus,
+        newStatus: params.newStatus,
+        shippingLabel: params.shippingLabel,
+        trackingNumber: params.trackingNumber ?? '',
+        addressSummary: params.addressSummary,
+        totalGbp: params.totalGbp,
+        supportEmail,
+      },
+    },
+    transportOptions
+  );
 }
 
 export async function sendNewsletterConfirmationEmail(

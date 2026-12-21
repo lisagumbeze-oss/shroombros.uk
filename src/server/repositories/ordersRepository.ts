@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { getDb, isDatabaseConfigured } from '../../db/client.ts';
 import { governanceAuditLog, orders, type OrderLineItem } from '../../db/schema.ts';
+import { sendOrderStatusUpdateEmail } from '../email/emailService.ts';
 import type { AdminActor } from './adminRepository.ts';
 
 export type OrderStatus =
@@ -222,10 +223,14 @@ export async function updateAdminOrder(
     adminNotes: string;
   }>,
   actor: AdminActor
-): Promise<OrderRecordDto | null> {
+): Promise<{ order: OrderRecordDto; statusEmailStatus: string | null } | null> {
   const db = assertDb();
   const [existing] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   if (!existing) return null;
+
+  const previousStatus: OrderStatus = VALID_ORDER_STATUSES.has(existing.status as OrderStatus)
+    ? (existing.status as OrderStatus)
+    : 'PENDING_PAYMENT';
 
   const nextShippingMethod = patch.shippingMethod ?? (existing.shippingMethod as 'uk' | 'europe' | 'international');
   const nextShippingLabel =
@@ -277,7 +282,28 @@ export async function updateAdminOrder(
     }`,
   });
 
-  return toDto(updated);
+  const dto = toDto(updated);
+  let statusEmailStatus: string | null = null;
+  if (dto.status !== previousStatus) {
+    try {
+      const dispatch = await sendOrderStatusUpdateEmail({
+        orderReference: dto.orderReference,
+        customerName: dto.customerName,
+        customerEmail: dto.customerEmail,
+        previousStatus,
+        newStatus: dto.status,
+        shippingLabel: dto.shippingLabel,
+        trackingNumber: dto.trackingNumber,
+        addressSummary: `${dto.addressLine1}, ${dto.city}, ${dto.postcode}, ${dto.country}`,
+        totalGbp: dto.totalGbp,
+      });
+      statusEmailStatus = dispatch.deliveryStatus;
+    } catch {
+      statusEmailStatus = 'FAILED';
+    }
+  }
+
+  return { order: dto, statusEmailStatus };
 }
 
 export async function deleteAdminOrder(id: string, actor: AdminActor): Promise<boolean> {

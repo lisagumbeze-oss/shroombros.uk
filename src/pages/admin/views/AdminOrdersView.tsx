@@ -154,11 +154,19 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
   const handleQuickStatusChange = async (order: AdminOrderItem, nextStatus: AdminOrderStatus) => {
     if (!canEdit || order.status === nextStatus) return;
     try {
-      await updateAdminOrderRequest(order.id, { status: nextStatus });
+      const res = await updateAdminOrderRequest(order.id, { status: nextStatus });
+      const emailNote =
+        res.statusEmailStatus === 'SENT'
+          ? ` Customer notified at ${order.customerEmail}.`
+          : res.statusEmailStatus === 'SKIPPED_UNCONFIGURED'
+            ? ' (Email logged in Outbox — configure Resend to send live.)'
+            : res.statusEmailStatus === 'FAILED'
+              ? ' (Email failed — retry in Email Outbox.)'
+              : '';
       notify({
         tone: 'success',
         title: `Order ${order.orderReference} updated`,
-        detail: `Marked as ${getStatusMeta(nextStatus).label}.`,
+        detail: `Marked as ${getStatusMeta(nextStatus).label}.${emailNote}`,
       });
       void load();
     } catch (err) {
@@ -176,7 +184,7 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
     setSaving(true);
     try {
       const parsedShipping = Number(editShippingGbp);
-      await updateAdminOrderRequest(editingOrder.id, {
+      const res = await updateAdminOrderRequest(editingOrder.id, {
         status: editStatus,
         trackingNumber: editTracking.trim(),
         shippingMethod: editShippingMethod,
@@ -194,6 +202,12 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
       notify({
         tone: 'success',
         title: `Order ${editingOrder.orderReference} saved`,
+        detail:
+          res.statusEmailStatus === 'SENT'
+            ? `Status update email sent to ${editEmail.trim()}.`
+            : res.statusEmailStatus === 'SKIPPED_UNCONFIGURED'
+              ? 'Status email logged in Email Outbox (configure Resend to send live).'
+              : undefined,
       });
       setEditingOrder(null);
       void load();

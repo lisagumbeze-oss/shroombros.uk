@@ -2068,8 +2068,8 @@ export function createApp(options?: CreateAppOptions): Express {
         customerNotes:
           cryptoDiscountGbp > 0
             ? [notes, `5% Crypto Discount applied (-£${cryptoDiscountGbp.toFixed(2)})`]
-                .filter(Boolean)
-                .join(' | ')
+              .filter(Boolean)
+              .join(' | ')
             : notes,
       });
 
@@ -2105,9 +2105,9 @@ export function createApp(options?: CreateAppOptions): Express {
         totalGbp,
         emailDispatch: emailDispatch
           ? {
-              adminNotificationStatus: emailDispatch.adminNotification.deliveryStatus,
-              customerConfirmationStatus: emailDispatch.customerConfirmation.deliveryStatus,
-            }
+            adminNotificationStatus: emailDispatch.adminNotification.deliveryStatus,
+            customerConfirmationStatus: emailDispatch.customerConfirmation.deliveryStatus,
+          }
           : null,
       });
     } catch (err) {
@@ -2224,16 +2224,19 @@ export function createApp(options?: CreateAppOptions): Express {
           patch.adminNotes = body.adminNotes.trim();
         }
 
-        const updated = await updateAdminOrder(id, patch, {
+        const result = await updateAdminOrder(id, patch, {
           uid: req.principal!.uid,
           email: req.principal!.email,
           role: req.principal!.role,
         });
-        if (!updated) {
+        if (!result) {
           res.status(404).json({ error: 'Order not found.' });
           return;
         }
-        res.status(200).json({ order: updated });
+        res.status(200).json({
+          order: result.order,
+          statusEmailStatus: result.statusEmailStatus,
+        });
       } catch (err) {
         next(err);
       }

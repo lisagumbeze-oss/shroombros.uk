@@ -2006,15 +2006,171 @@ function OrderCustomerConfirmationEmail({
   );
 }
 
-// src/server/email/templates/PasswordResetEmail.tsx
+// src/server/email/templates/OrderStatusUpdateEmail.tsx
 import { Button as Button9, Section as Section11, Text as Text11 } from "@react-email/components";
 import { jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
+var STATUS_COPY = {
+  PENDING_PAYMENT: {
+    label: "Pending Payment",
+    headline: "Your order is awaiting payment",
+    message: "Your order is currently marked as Pending Payment. If you need payment instructions for UK Bank Transfer or Cryptocurrency, please reply to this email or message us on WhatsApp.",
+    pillBg: "#fef3c7",
+    pillColor: "#92400e"
+  },
+  PAID: {
+    label: "Payment Confirmed",
+    headline: "We have received your payment!",
+    message: "Thank you \u2014 your payment has been confirmed. Your order is now queued with our dispatch team for discreet preparation and packing.",
+    pillBg: "#d1fae5",
+    pillColor: "#065f46"
+  },
+  PROCESSING: {
+    label: "Processing & Packing",
+    headline: "Your order is being prepared",
+    message: "Our team is currently packing your items in discreet, smell-proof packaging. You will receive another update as soon as your parcel is handed to the courier.",
+    pillBg: "#e0f2fe",
+    pillColor: "#075985"
+  },
+  SHIPPED: {
+    label: "Shipped / Dispatched",
+    headline: "Your order is on its way!",
+    message: "Great news \u2014 your Shroom Bros UK parcel has been dispatched via tracked delivery. You can follow your parcel using the tracking details below.",
+    pillBg: "#e0e7ff",
+    pillColor: "#3730a3"
+  },
+  DELIVERED: {
+    label: "Delivered",
+    headline: "Your order has been delivered",
+    message: "Your order has been marked as delivered. Thank you for shopping with Shroom Bros UK \u2014 we appreciate your trust and look forward to serving you again.",
+    pillBg: "#dcfce7",
+    pillColor: "#166534"
+  },
+  CANCELLED: {
+    label: "Cancelled",
+    headline: "Your order has been cancelled",
+    message: "This order has been marked as cancelled. If you believe this was in error or would like to place a new order, please reply to this email or message us on WhatsApp.",
+    pillBg: "#fee2e2",
+    pillColor: "#991b1b"
+  }
+};
+function OrderStatusUpdateEmail({
+  orderReference,
+  customerName,
+  newStatus,
+  shippingLabel,
+  trackingNumber,
+  addressSummary,
+  totalGbp,
+  supportEmail = EMAIL_BRAND.supportEmail
+}) {
+  const meta = STATUS_COPY[newStatus] ?? STATUS_COPY.PROCESSING;
+  const whatsappText = encodeURIComponent(
+    `Hi Shroom Bros UK, I have a question regarding my order ${orderReference} (Status: ${meta.label}).`
+  );
+  return /* @__PURE__ */ jsxs11(
+    EmailLayout,
+    {
+      previewText: `Order ${orderReference} status updated: ${meta.label}`,
+      badge: "Customer Copy \xB7 Order Update",
+      heading: meta.headline,
+      subheading: `Order Reference: ${orderReference}`,
+      audience: "customer",
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
+          "Hello ",
+          customerName,
+          ","
+        ] }),
+        /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.paragraph, children: meta.message }),
+        /* @__PURE__ */ jsxs11(Section11, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.sectionLabel, children: "Current Order Status" }),
+          /* @__PURE__ */ jsx11(
+            Text11,
+            {
+              style: {
+                backgroundColor: meta.pillBg,
+                color: meta.pillColor,
+                borderRadius: "999px",
+                display: "inline-block",
+                fontSize: "12px",
+                fontWeight: 700,
+                margin: "0 0 14px",
+                padding: "5px 12px"
+              },
+              children: meta.label
+            }
+          ),
+          /* @__PURE__ */ jsxs11(Text11, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx11("strong", { children: "Order Reference:" }),
+            " ",
+            orderReference,
+            /* @__PURE__ */ jsx11("br", {}),
+            /* @__PURE__ */ jsx11("strong", { children: "Shipping Method:" }),
+            " ",
+            shippingLabel,
+            /* @__PURE__ */ jsx11("br", {}),
+            /* @__PURE__ */ jsx11("strong", { children: "Destination:" }),
+            " ",
+            addressSummary,
+            /* @__PURE__ */ jsx11("br", {}),
+            /* @__PURE__ */ jsx11("strong", { children: "Order Total:" }),
+            " \xA3",
+            Number(totalGbp).toFixed(2)
+          ] }),
+          trackingNumber ? /* @__PURE__ */ jsxs11(
+            Text11,
+            {
+              style: {
+                backgroundColor: "#eef2ff",
+                border: "1px solid #c7d2fe",
+                borderRadius: "8px",
+                color: "#312e81",
+                fontSize: "13px",
+                lineHeight: "1.6",
+                margin: "14px 0 0",
+                padding: "10px 14px"
+              },
+              children: [
+                /* @__PURE__ */ jsx11("strong", { children: "Courier Tracking Number:" }),
+                " ",
+                /* @__PURE__ */ jsx11("span", { style: { fontFamily: "monospace", fontWeight: 700 }, children: trackingNumber })
+              ]
+            }
+          ) : null
+        ] }),
+        /* @__PURE__ */ jsxs11(Section11, { style: { marginTop: "18px" }, children: [
+          /* @__PURE__ */ jsx11(
+            Button9,
+            {
+              href: `${EMAIL_BRAND.siteUrl}/track-your-order`,
+              style: { ...EMAIL_STYLES.primaryButton, marginRight: "10px", marginBottom: "8px" },
+              children: "Track Your Order"
+            }
+          ),
+          /* @__PURE__ */ jsx11(
+            Button9,
+            {
+              href: `${EMAIL_BRAND.whatsappUrl}?text=${whatsappText}`,
+              style: EMAIL_STYLES.whatsappButton,
+              children: "Chat on WhatsApp"
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/PasswordResetEmail.tsx
+import { Button as Button10, Section as Section12, Text as Text12 } from "@react-email/components";
+import { jsx as jsx12, jsxs as jsxs12 } from "react/jsx-runtime";
 function PasswordResetEmail({
   recipientName,
   resetUrl,
   supportEmail
 }) {
-  return /* @__PURE__ */ jsxs11(
+  return /* @__PURE__ */ jsxs12(
     EmailLayout,
     {
       previewText: "Reset your Shroom Bros UK password",
@@ -2023,19 +2179,19 @@ function PasswordResetEmail({
       audience: "customer",
       supportEmail,
       children: [
-        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
+        /* @__PURE__ */ jsxs12(Text12, { style: EMAIL_STYLES.paragraph, children: [
           "Hello ",
           recipientName,
           ","
         ] }),
-        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
+        /* @__PURE__ */ jsxs12(Text12, { style: EMAIL_STYLES.paragraph, children: [
           "We received a request to reset the password for your ",
-          /* @__PURE__ */ jsx11("strong", { children: "Shroom Bros UK" }),
+          /* @__PURE__ */ jsx12("strong", { children: "Shroom Bros UK" }),
           " ",
           "account. Use the secure button below to choose a new password."
         ] }),
-        /* @__PURE__ */ jsx11(Section11, { style: { margin: "20px 0" }, children: /* @__PURE__ */ jsx11(Button9, { href: resetUrl, style: EMAIL_STYLES.primaryButton, children: "Reset Password" }) }),
-        /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not request a password reset, you can safely ignore this message\u2014your password will remain unchanged." })
+        /* @__PURE__ */ jsx12(Section12, { style: { margin: "20px 0" }, children: /* @__PURE__ */ jsx12(Button10, { href: resetUrl, style: EMAIL_STYLES.primaryButton, children: "Reset Password" }) }),
+        /* @__PURE__ */ jsx12(Text12, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not request a password reset, you can safely ignore this message\u2014your password will remain unchanged." })
       ]
     }
   );
@@ -2067,6 +2223,12 @@ async function renderTemplateToHtmlAndText(templateId, props) {
     case "order-admin-notification":
       element = React.createElement(
         OrderAdminNotificationEmail,
+        props
+      );
+      break;
+    case "order-status-update":
+      element = React.createElement(
+        OrderStatusUpdateEmail,
         props
       );
       break;
@@ -2521,6 +2683,39 @@ async function sendOrderEmails(params, transportOptions) {
     )
   ]);
   return { adminNotification, customerConfirmation };
+}
+var ORDER_STATUS_SUBJECT_LABELS = {
+  PENDING_PAYMENT: "Pending Payment",
+  PAID: "Payment Confirmed",
+  PROCESSING: "Processing & Packing",
+  SHIPPED: "Shipped / Dispatched",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled"
+};
+async function sendOrderStatusUpdateEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const statusLabel = ORDER_STATUS_SUBJECT_LABELS[params.newStatus] ?? params.newStatus;
+  return dispatchTransactionalEmail(
+    {
+      eventId: `order-status:${params.orderReference}:${params.newStatus}:${Date.now()}`,
+      recipient: params.customerEmail,
+      subject: `Order ${params.orderReference} Update: ${statusLabel} \u2014 Shroom Bros UK`,
+      templateId: "order-status-update",
+      replyTo: supportEmail,
+      templateProps: {
+        orderReference: params.orderReference,
+        customerName: params.customerName,
+        previousStatus: params.previousStatus,
+        newStatus: params.newStatus,
+        shippingLabel: params.shippingLabel,
+        trackingNumber: params.trackingNumber ?? "",
+        addressSummary: params.addressSummary,
+        totalGbp: params.totalGbp,
+        supportEmail
+      }
+    },
+    transportOptions
+  );
 }
 async function sendNewsletterConfirmationEmail(params, transportOptions) {
   const { supportEmail } = getEmailConfigStatus();
@@ -7184,6 +7379,7 @@ async function updateAdminOrder(id, patch, actor) {
   const db = assertDb();
   const [existing] = await db.select().from(orders).where(eq7(orders.id, id)).limit(1);
   if (!existing) return null;
+  const previousStatus = VALID_ORDER_STATUSES.has(existing.status) ? existing.status : "PENDING_PAYMENT";
   const nextShippingMethod = patch.shippingMethod ?? existing.shippingMethod;
   const nextShippingLabel = nextShippingMethod === "europe" ? "European Shipping" : nextShippingMethod === "international" ? "International Shipping" : "UK Shipping";
   const subtotal = Number(existing.subtotalGbp);
@@ -7216,7 +7412,27 @@ async function updateAdminOrder(id, patch, actor) {
     action: "ORDER_UPDATED",
     reason: `Order ${updated.orderReference} updated (${existing.status} -> ${updated.status})${updated.trackingNumber ? ` \xB7 Tracking: ${updated.trackingNumber}` : ""}`
   });
-  return toDto(updated);
+  const dto = toDto(updated);
+  let statusEmailStatus = null;
+  if (dto.status !== previousStatus) {
+    try {
+      const dispatch = await sendOrderStatusUpdateEmail({
+        orderReference: dto.orderReference,
+        customerName: dto.customerName,
+        customerEmail: dto.customerEmail,
+        previousStatus,
+        newStatus: dto.status,
+        shippingLabel: dto.shippingLabel,
+        trackingNumber: dto.trackingNumber,
+        addressSummary: `${dto.addressLine1}, ${dto.city}, ${dto.postcode}, ${dto.country}`,
+        totalGbp: dto.totalGbp
+      });
+      statusEmailStatus = dispatch.deliveryStatus;
+    } catch {
+      statusEmailStatus = "FAILED";
+    }
+  }
+  return { order: dto, statusEmailStatus };
 }
 async function deleteAdminOrder(id, actor) {
   const db = assertDb();
@@ -12400,16 +12616,19 @@ function createApp(options) {
         if (typeof body.adminNotes === "string") {
           patch.adminNotes = body.adminNotes.trim();
         }
-        const updated = await updateAdminOrder(id, patch, {
+        const result = await updateAdminOrder(id, patch, {
           uid: req.principal.uid,
           email: req.principal.email,
           role: req.principal.role
         });
-        if (!updated) {
+        if (!result) {
           res.status(404).json({ error: "Order not found." });
           return;
         }
-        res.status(200).json({ order: updated });
+        res.status(200).json({
+          order: result.order,
+          statusEmailStatus: result.statusEmailStatus
+        });
       } catch (err) {
         next(err);
       }

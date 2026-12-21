@@ -1187,7 +1187,7 @@ export async function updateAdminOrderRequest(
     customerNotes: string;
     adminNotes: string;
   }>
-): Promise<{ order: AdminOrderItem }> {
+): Promise<{ order: AdminOrderItem; statusEmailStatus?: string | null }> {
   return apiRequest(`/api/admin/orders/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     body: JSON.stringify(patch),
