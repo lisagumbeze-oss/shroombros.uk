@@ -336,7 +336,7 @@ export function CheckoutPage() {
         </div>
       )}
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* Left: Delivery, Shipping & Payment Form */}
         <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
           <div className="light-card rounded-2xl p-6 sm:p-8">
@@ -581,7 +581,7 @@ export function CheckoutPage() {
         </form>
 
         {/* Right: Sticky Order Summary */}
-        <aside className="lg:sticky lg:top-24 lg:col-span-5">
+        <aside className="lg:sticky lg:top-24 lg:col-span-5 lg:self-start">
           <div className="light-card rounded-2xl p-6">
             <h2 className="font-display text-xl text-[#191919]">Order Summary</h2>
             <ul className="mt-4 divide-y divide-[#eaeaec]">
