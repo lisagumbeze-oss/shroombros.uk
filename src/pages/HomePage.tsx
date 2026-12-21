@@ -115,7 +115,7 @@ const HOME_FAQS = [
   },
   {
     q: '2. What makes Shroom Bros UK different?',
-    a: 'Shroom Bros United Kingdom started from two enthusiasts with a deep appreciation for mycology and botanical culture. We pair our 320+ strain Shroomdex encyclopedia and educational journal with compliance-verified UK merchandise and reliable nationwide fulfilment.',
+    a: 'Shroom Bros United Kingdom started from two enthusiasts with a deep appreciation for mycology and botanical culture. We pair our curated UK catalogue and educational journal with discreet packaging and reliable nationwide fulfilment.',
   },
   {
     q: '3. How fast is UK delivery?',
@@ -301,9 +301,9 @@ export function HomePage() {
                   <strong className="text-charcoal">{SITE_CONFIG.domain}</strong>.
                 </p>
                 <p>
-                  We pair compliance-verified UK merchandise and apparel with our 323-strain
-                  Shroomdex encyclopedia and an ever-growing library of educational articles covering
-                  botanical history, mindfulness, integration, and harm-reduction research.
+                  We pair our curated UK storefront catalogue with an ever-growing library of
+                  educational articles covering botanical history, mindfulness, integration, and
+                  research.
                 </p>
                 <p>
                   If you need assistance with orders or enquiries, email our support team at{' '}
@@ -524,7 +524,7 @@ export function HomePage() {
               Stay Updated with Shroom Bros UK
             </h2>
             <p className="mt-2 text-sm text-charcoal-muted">
-              Receive new journal articles, merchandise drops, and Shroomdex updates.
+              Receive new journal articles, catalogue drops, and exclusive UK updates.
             </p>
             <form onSubmit={handleNewsletterSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row">
               <input

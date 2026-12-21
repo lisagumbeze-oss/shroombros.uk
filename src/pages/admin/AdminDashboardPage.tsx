@@ -217,13 +217,6 @@ function AdminWorkspaceContent() {
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Return to Storefront
             </button>
-            <button
-              type="button"
-              onClick={() => navigate('/governance')}
-              className="inline-flex min-h-[42px] items-center rounded-md border border-charcoal/20 bg-paper px-4 text-sm font-medium text-charcoal hover:bg-cream-surface"
-            >
-              View Governance Architecture
-            </button>
           </div>
         </div>
       </div>

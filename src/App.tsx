@@ -16,14 +16,12 @@ import { BlogPostPage } from './pages/BlogPostPage';
 import { ContactPage } from './pages/ContactPage';
 import { DeliveryReturnsPage } from './pages/DeliveryReturnsPage';
 import { FaqPage } from './pages/FaqPage';
-import { GovernancePage } from './pages/GovernancePage';
 import { HomePage } from './pages/HomePage';
 import { OfficialWebsitePage } from './pages/OfficialWebsitePage';
 import { PaymentPolicyPage } from './pages/PaymentPolicyPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { ShopPage } from './pages/ShopPage';
-import { ShroomdexPage } from './pages/ShroomdexPage';
 import { TermsPage } from './pages/TermsPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
 
@@ -41,9 +39,6 @@ function StorefrontRoutes() {
     if (slug) {
       return <ProductDetailPage slug={slug} />;
     }
-  }
-  if (currentPath === '/shroomdex' || currentPath.startsWith('/shroomdex/')) {
-    return <ShroomdexPage />;
   }
   if (currentPath === '/magic-mushroom-blog' || currentPath === '/blog' || currentPath === '/blog-news') {
     return <BlogPage />;
@@ -89,9 +84,6 @@ function StorefrontRoutes() {
     currentPath === '/returns-and-refund'
   ) {
     return <DeliveryReturnsPage />;
-  }
-  if (currentPath === '/governance') {
-    return <GovernancePage />;
   }
 
   return (

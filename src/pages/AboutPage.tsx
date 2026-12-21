@@ -75,8 +75,8 @@ export function AboutPage() {
             UK Legal &amp; Staging Discipline
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-charcoal-muted">
-            Every product listing passes through compliance screening and human review before public
-            release. Our Shroomdex encyclopedia and 460+ blog articles provide open mycology education.
+            Every product listing is carefully curated and quality-checked for UK customers, backed
+            by our 460+ article mycology journal and responsive customer support.
           </p>
         </div>
       </div>
@@ -91,10 +91,10 @@ export function AboutPage() {
         </button>
         <button
           type="button"
-          onClick={() => navigate('/shroomdex')}
+          onClick={() => navigate('/blog-news')}
           className="min-h-[44px] rounded-md border border-[#eaeaec] bg-white px-6 text-sm font-bold text-charcoal hover:border-forest hover:text-forest"
         >
-          Explore Shroomdex
+          Read Our Blog
         </button>
       </div>
     </div>

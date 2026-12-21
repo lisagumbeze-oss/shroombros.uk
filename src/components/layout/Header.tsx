@@ -14,7 +14,6 @@ const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
   { label: 'Shop', href: '/shop' },
-  { label: 'Shroomdex', href: '/shroomdex' },
   { label: 'Blog/News', href: '/blog-news' },
   { label: 'Contact us', href: '/contact-us' },
   { label: 'Track Your Order', href: '/track-your-order' },

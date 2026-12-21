@@ -135,40 +135,8 @@ export function ShopPage() {
           {showLiveCopy ? 'Shop Official Shroom Bros UK Merchandise' : 'Shop Shroom Bros UK'}
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-charcoal-muted sm:text-base">
-          {showLiveCopy ? (
-            <>
-              Browse our live UK storefront merchandise imported from the reference catalogue
-              (minimum order £100). Restricted or controlled items remain isolated in{' '}
-              <a
-                href="/governance"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate('/governance');
-                }}
-                className="font-medium text-forest underline underline-offset-4"
-              >
-                Catalogue Governance
-              </a>{' '}
-              pending compliance review.
-            </>
-          ) : (
-            <>
-              All listings shown below are demonstration placeholders representing non-controlled UK
-              retail merchandise. Unapproved or staged product imports are excluded from this view and
-              remain isolated in{' '}
-              <a
-                href="/governance"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigate('/governance');
-                }}
-                className="font-medium text-forest underline underline-offset-4"
-              >
-                Catalogue Governance
-              </a>
-              .
-            </>
-          )}
+          Browse our UK storefront catalogue (minimum order £100) with fast, discreet nationwide
+          dispatch.
         </p>
       </div>
 

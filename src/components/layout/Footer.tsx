@@ -24,7 +24,7 @@ export function Footer() {
             />
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-charcoal-muted">
               Shroom Bros UK ({SITE_CONFIG.domain}) — United Kingdom&apos;s botanical &amp;
-              mycology storefront, Shroomdex encyclopedia, and compliance-verified merchandise hub.
+              mycology storefront and online shop.
             </p>
             <p className="mt-4 text-xs font-medium text-charcoal-muted">
               Region: {SITE_CONFIG.country} · Currency: {SITE_CONFIG.currencyCode} (
@@ -46,11 +46,6 @@ export function Footer() {
               <li>
                 <a href="/shop?category=MERCH" onClick={linkHandler('/shop?category=MERCH')} className="inline-block py-1 hover:text-forest">
                   Official Merch
-                </a>
-              </li>
-              <li>
-                <a href="/shroomdex" onClick={linkHandler('/shroomdex')} className="inline-block py-1 hover:text-forest">
-                  Shroomdex
                 </a>
               </li>
               <li>
@@ -110,11 +105,6 @@ export function Footer() {
               <li>
                 <a href="/official-website" onClick={linkHandler('/official-website')} className="inline-block py-1 hover:text-forest">
                   Official Website
-                </a>
-              </li>
-              <li>
-                <a href="/governance" onClick={linkHandler('/governance')} className="inline-block py-1 hover:text-forest">
-                  Governance &amp; Compliance
                 </a>
               </li>
             </ul>
