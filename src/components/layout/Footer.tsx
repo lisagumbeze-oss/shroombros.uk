@@ -23,7 +23,7 @@ const SHOP_LINKS = [
 
 const POLICY_LINKS = [
   { label: 'Winter Deals (Save £35)', href: '/deals', highlight: true },
-  { label: 'Wholesale & Bulk (Save 15%)', href: '/wholesale', highlight: true },
+  { label: 'Wholesale & Bulk (Save 30%)', href: '/wholesale', highlight: true },
   { label: 'About Us', href: '/about' },
   { label: 'Blog & News', href: '/blog-news' },
   { label: 'Track Your Order', href: '/track-your-order' },

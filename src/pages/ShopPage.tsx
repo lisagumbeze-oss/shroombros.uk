@@ -12,6 +12,7 @@ import { useRouter } from '../context/RouterContext';
 import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
 import { fetchPublishedCatalogueWithMeta } from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
+import { getTopTierDiscountPercent } from '../shared/wholesale';
 import type { PublicProduct } from '../shared/types';
 
 type SortMode = 'featured' | 'price-asc' | 'price-desc' | 'name-asc';
@@ -309,7 +310,9 @@ export function ShopPage() {
                   onClick={() => navigate('/wholesale')}
                   className="inline-flex items-center gap-1.5 rounded-xl border border-forest/25 bg-[#fdf3f9] px-3.5 py-2 text-xs font-bold text-forest transition-colors hover:bg-forest hover:text-white"
                 >
-                  <span>Buying in bulk? Save up to 15% on Wholesale →</span>
+                  <span>
+                    Buying in bulk? Save up to {getTopTierDiscountPercent()}% on Wholesale →
+                  </span>
                 </button>
               </div>
             </div>
@@ -325,7 +328,9 @@ export function ShopPage() {
                     : 'border-[#eaeaec] bg-white text-[#191919] hover:border-forest hover:text-forest'
                 }`}
               >
-                {wholesaleView ? 'Showing Bulk Prices (100+)' : 'Show Bulk Prices (-15%)'}
+                {wholesaleView
+                  ? 'Showing Bulk Prices (100+)'
+                  : `Show Bulk Prices (-${getTopTierDiscountPercent()}%)`}
               </button>
               <span className="rounded-lg border border-[#eaeaec] bg-white px-3.5 py-2 font-semibold text-[#191919] shadow-2xs">
                 {visibleProducts.length} matching {visibleProducts.length === 1 ? 'item' : 'items'}

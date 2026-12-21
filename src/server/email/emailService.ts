@@ -50,6 +50,10 @@ import {
   PasswordResetEmail,
   type PasswordResetEmailProps,
 } from './templates/PasswordResetEmail.tsx';
+import {
+  WholesaleProformaInvoiceEmail,
+  type WholesaleProformaInvoiceEmailProps,
+} from './templates/WholesaleProformaInvoiceEmail.tsx';
 
 export type EmailDeliveryStatus = 'QUEUED' | 'SENT' | 'FAILED' | 'SKIPPED_UNCONFIGURED';
 
@@ -59,6 +63,7 @@ export type EmailTemplateId =
   | 'order-customer-confirmation'
   | 'order-admin-notification'
   | 'order-status-update'
+  | 'wholesale-proforma-invoice'
   | 'newsletter-confirmation'
   | 'newsletter-admin-notification'
   | 'password-reset'
@@ -73,6 +78,7 @@ export interface ResendSendPayload {
   html: string;
   text: string;
   replyTo?: string;
+  attachments?: Array<{ filename: string; content: Buffer }>;
 }
 
 export interface ResendSendOptions {
@@ -161,6 +167,12 @@ export async function renderTemplateToHtmlAndText(
       element = React.createElement(
         OrderStatusUpdateEmail,
         props as unknown as OrderStatusUpdateEmailProps
+      );
+      break;
+    case 'wholesale-proforma-invoice':
+      element = React.createElement(
+        WholesaleProformaInvoiceEmail,
+        props as unknown as WholesaleProformaInvoiceEmailProps
       );
       break;
     case 'newsletter-confirmation':
@@ -296,6 +308,7 @@ export async function dispatchTransactionalEmail(
     templateId: EmailTemplateId;
     templateProps: Record<string, unknown>;
     replyTo?: string;
+    attachments?: Array<{ filename: string; content: Buffer }>;
   },
   transportOptions?: EmailSendTransportOptions
 ): Promise<DispatchEmailResult> {
@@ -407,6 +420,7 @@ export async function dispatchTransactionalEmail(
         html: rendered.html,
         text: rendered.text,
         replyTo: params.replyTo,
+        attachments: params.attachments,
       },
       { idempotencyKey: params.eventId }
     );
@@ -778,6 +792,65 @@ export async function sendOrderStatusUpdateEmail(
     },
     transportOptions
   );
+}
+
+export async function sendWholesaleProformaInvoiceEmail(
+  params: WholesaleProformaInvoiceEmailProps & {
+    pdfBuffer?: Buffer;
+    pdfFilename?: string;
+    copyToStore?: boolean;
+  },
+  transportOptions?: EmailSendTransportOptions
+): Promise<{
+  buyerDispatch: DispatchEmailResult;
+  adminDispatch?: DispatchEmailResult;
+}> {
+  const { supportEmail } = getEmailConfigStatus();
+  const attachments =
+    params.pdfBuffer && params.pdfFilename
+      ? [{ filename: params.pdfFilename, content: params.pdfBuffer }]
+      : undefined;
+
+  const buyerDispatch = await dispatchTransactionalEmail(
+    {
+      eventId: `wholesale-invoice-buyer:${params.invoiceNumber}`,
+      recipient: params.buyerEmail,
+      subject: `Your proforma invoice ${params.invoiceNumber} from Shroom Bros UK`,
+      templateId: 'wholesale-proforma-invoice',
+      replyTo: supportEmail,
+      attachments,
+      templateProps: {
+        ...params,
+        pdfBuffer: undefined,
+        audience: 'customer',
+        supportEmail,
+      },
+    },
+    transportOptions
+  );
+
+  let adminDispatch: DispatchEmailResult | undefined;
+  if (params.copyToStore) {
+    adminDispatch = await dispatchTransactionalEmail(
+      {
+        eventId: `wholesale-invoice-admin:${params.invoiceNumber}`,
+        recipient: supportEmail,
+        subject: `[Wholesale Invoice Lead] ${params.invoiceNumber} — £${params.grandTotalGbp.toFixed(2)}`,
+        templateId: 'wholesale-proforma-invoice',
+        replyTo: params.buyerEmail,
+        attachments,
+        templateProps: {
+          ...params,
+          pdfBuffer: undefined,
+          audience: 'admin',
+          supportEmail,
+        },
+      },
+      transportOptions
+    );
+  }
+
+  return { buyerDispatch, adminDispatch };
 }
 
 export async function sendNewsletterConfirmationEmail(

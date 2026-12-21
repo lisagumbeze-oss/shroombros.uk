@@ -7,7 +7,7 @@ var __export = (target, all) => {
 // src/server/app.ts
 import { toNodeHandler } from "better-auth/node";
 import express from "express";
-import { desc as desc9, eq as eq11 } from "drizzle-orm";
+import { desc as desc10, eq as eq12 } from "drizzle-orm";
 
 // src/db/client.ts
 import { Pool } from "@neondatabase/serverless";
@@ -50,7 +50,8 @@ __export(schema_exports, {
   supplierVerificationStatusEnum: () => supplierVerificationStatusEnum,
   userRoleEnum: () => userRoleEnum,
   users: () => users,
-  verifications: () => verifications
+  verifications: () => verifications,
+  wholesaleInvoices: () => wholesaleInvoices
 });
 import { sql } from "drizzle-orm";
 import {
@@ -821,6 +822,35 @@ var orders = pgTable(
     index("idx_orders_status").on(table.status),
     index("idx_orders_created_at").on(table.createdAt),
     index("idx_orders_customer_email").on(table.customerEmail)
+  ]
+);
+var wholesaleInvoices = pgTable(
+  "wholesale_invoices",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    invoiceNumber: text("invoice_number").notNull().unique(),
+    resumeToken: text("resume_token").notNull().unique(),
+    status: text("status").notNull().default("GENERATED"),
+    buyerName: text("buyer_name").notNull().default(""),
+    buyerCompany: text("buyer_company").notNull().default(""),
+    buyerEmail: text("buyer_email").notNull().default(""),
+    buyerPhone: text("buyer_phone").notNull().default(""),
+    buyerNotes: text("buyer_notes").notNull().default(""),
+    copyToStore: boolean("copy_to_store").notNull().default(false),
+    totalUnits: integer("total_units").notNull().default(0),
+    retailSubtotalGbp: numeric("retail_subtotal_gbp", { precision: 10, scale: 2 }).notNull(),
+    tierSavingsGbp: numeric("tier_savings_gbp", { precision: 10, scale: 2 }).notNull().default("0.00"),
+    subtotalGbp: numeric("subtotal_gbp", { precision: 10, scale: 2 }).notNull(),
+    shippingLabel: text("shipping_label").notNull().default("Calculated at checkout"),
+    grandTotalGbp: numeric("grand_total_gbp", { precision: 10, scale: 2 }).notNull(),
+    currency: text("currency").notNull().default("GBP"),
+    items: jsonb("items").$type().notNull().default([]),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
+  },
+  (table) => [
+    index("idx_wholesale_invoices_created_at").on(table.createdAt),
+    index("idx_wholesale_invoices_status").on(table.status)
   ]
 );
 
@@ -2199,6 +2229,206 @@ function PasswordResetEmail({
   );
 }
 
+// src/server/email/templates/WholesaleProformaInvoiceEmail.tsx
+import { Button as Button11, Section as Section13, Text as Text13 } from "@react-email/components";
+import { jsx as jsx13, jsxs as jsxs13 } from "react/jsx-runtime";
+function fmt3(amount) {
+  return `\xA3${Number(amount).toFixed(2)}`;
+}
+function WholesaleProformaInvoiceEmail({
+  invoiceNumber,
+  buyerName,
+  buyerEmail,
+  buyerNotes,
+  issuedAtFormatted,
+  validUntilFormatted,
+  totalUnits,
+  retailSubtotalGbp,
+  tierSavingsGbp,
+  grandTotalGbp,
+  resumeUrl,
+  items,
+  audience = "customer",
+  supportEmail = EMAIL_BRAND.supportEmail
+}) {
+  const isAdmin = audience === "admin";
+  return /* @__PURE__ */ jsxs13(
+    EmailLayout,
+    {
+      previewText: `Proforma Invoice ${invoiceNumber} \u2014 ${fmt3(grandTotalGbp)} (${totalUnits} units)`,
+      badge: isAdmin ? "Admin Copy \xB7 Wholesale Invoice Lead" : "Proforma Invoice",
+      heading: `Proforma Invoice \xB7 ${invoiceNumber}`,
+      subheading: `Issued ${issuedAtFormatted} \xB7 Valid until ${validUntilFormatted}`,
+      audience,
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsx13(Text13, { style: EMAIL_STYLES.paragraph, children: isAdmin ? `A buyer (${buyerName || "Wholesale Customer"} \xB7 ${buyerEmail}) requested a copy of Proforma Invoice ${invoiceNumber} and asked Shroom Bros UK to follow up.` : `Hello ${buyerName || "there"}, here is your Shroom Bros UK Proforma Invoice for your selected wholesale items. This is a price quote and order summary (not a payment receipt).` }),
+        /* @__PURE__ */ jsxs13(Section13, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.sectionLabel, children: [
+            "Selected Products (",
+            items.length,
+            " line",
+            items.length === 1 ? "" : "s",
+            " \xB7 ",
+            totalUnits,
+            " units)"
+          ] }),
+          /* @__PURE__ */ jsxs13(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { borderCollapse: "collapse", fontSize: "12px", color: EMAIL_BRAND.body },
+              children: [
+                /* @__PURE__ */ jsx13("thead", { children: /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13(
+                    "th",
+                    {
+                      align: "left",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Item & Variant"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx13(
+                    "th",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Line Total"
+                    }
+                  )
+                ] }) }),
+                /* @__PURE__ */ jsx13("tbody", { children: items.map((line, i) => /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsxs13(
+                    "td",
+                    {
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "9px 8px 9px 0"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx13("strong", { style: { color: EMAIL_BRAND.ink }, children: line.name }),
+                        /* @__PURE__ */ jsx13("br", {}),
+                        /* @__PURE__ */ jsxs13("span", { style: { color: EMAIL_BRAND.muted }, children: [
+                          "SKU: ",
+                          line.sku,
+                          " \xB7 ",
+                          line.variantLabel,
+                          " \xB7 Qty ",
+                          line.quantity,
+                          " \xD7",
+                          " ",
+                          fmt3(line.unitPriceGbp),
+                          line.discountPercent > 0 ? ` (${line.tierLabel}, -${line.discountPercent}%)` : ""
+                        ] })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx13(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "9px 0",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink,
+                        whiteSpace: "nowrap"
+                      },
+                      children: fmt3(line.lineTotalGbp)
+                    }
+                  )
+                ] }, `${line.sku}-${i}`)) })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsx13(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { marginTop: "12px", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: /* @__PURE__ */ jsxs13("tbody", { children: [
+                /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: EMAIL_BRAND.muted }, children: "Retail Subtotal" }),
+                  /* @__PURE__ */ jsx13("td", { align: "right", style: { padding: "3px 0" }, children: fmt3(retailSubtotalGbp) })
+                ] }),
+                tierSavingsGbp > 0 ? /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: "#047857", fontWeight: 700 }, children: "Wholesale Tier Savings" }),
+                  /* @__PURE__ */ jsxs13("td", { align: "right", style: { padding: "3px 0", color: "#047857", fontWeight: 700 }, children: [
+                    "-",
+                    fmt3(tierSavingsGbp)
+                  ] })
+                ] }) : null,
+                /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: EMAIL_BRAND.muted }, children: "Shipping" }),
+                  /* @__PURE__ */ jsx13("td", { align: "right", style: { padding: "3px 0" }, children: grandTotalGbp > 500 ? "Free UK Priority (over \xA3500)" : "Calculated at checkout" })
+                ] }),
+                /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13(
+                    "td",
+                    {
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink
+                      },
+                      children: "Estimated Total (GBP)"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx13(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "16px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.primary
+                      },
+                      children: fmt3(grandTotalGbp)
+                    }
+                  )
+                ] })
+              ] })
+            }
+          )
+        ] }),
+        buyerNotes ? /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.mutedParagraph, children: [
+          /* @__PURE__ */ jsx13("strong", { children: "Notes:" }),
+          " ",
+          buyerNotes
+        ] }) : null,
+        /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.mutedParagraph, children: [
+          "Prices valid until ",
+          /* @__PURE__ */ jsx13("strong", { children: validUntilFormatted }),
+          " (subject to stock availability). Pay with Cryptocurrency at checkout for an extra ",
+          /* @__PURE__ */ jsx13("strong", { children: "5% OFF" }),
+          "."
+        ] }),
+        /* @__PURE__ */ jsx13(Section13, { style: { marginTop: "16px" }, children: /* @__PURE__ */ jsx13(Button11, { href: resumeUrl, style: EMAIL_STYLES.primaryButton, children: "Resume Your Wholesale Order" }) })
+      ]
+    }
+  );
+}
+
 // src/server/email/emailService.ts
 var memoryOutboxStore = /* @__PURE__ */ new Map();
 async function renderTemplateToHtmlAndText(templateId, props) {
@@ -2231,6 +2461,12 @@ async function renderTemplateToHtmlAndText(templateId, props) {
     case "order-status-update":
       element = React.createElement(
         OrderStatusUpdateEmail,
+        props
+      );
+      break;
+    case "wholesale-proforma-invoice":
+      element = React.createElement(
+        WholesaleProformaInvoiceEmail,
         props
       );
       break;
@@ -2432,7 +2668,8 @@ async function dispatchTransactionalEmail(params, transportOptions) {
         subject: params.subject,
         html: rendered.html,
         text: rendered.text,
-        replyTo: params.replyTo
+        replyTo: params.replyTo,
+        attachments: params.attachments
       },
       { idempotencyKey: params.eventId }
     );
@@ -2718,6 +2955,48 @@ async function sendOrderStatusUpdateEmail(params, transportOptions) {
     },
     transportOptions
   );
+}
+async function sendWholesaleProformaInvoiceEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const attachments = params.pdfBuffer && params.pdfFilename ? [{ filename: params.pdfFilename, content: params.pdfBuffer }] : void 0;
+  const buyerDispatch = await dispatchTransactionalEmail(
+    {
+      eventId: `wholesale-invoice-buyer:${params.invoiceNumber}`,
+      recipient: params.buyerEmail,
+      subject: `Your proforma invoice ${params.invoiceNumber} from Shroom Bros UK`,
+      templateId: "wholesale-proforma-invoice",
+      replyTo: supportEmail,
+      attachments,
+      templateProps: {
+        ...params,
+        pdfBuffer: void 0,
+        audience: "customer",
+        supportEmail
+      }
+    },
+    transportOptions
+  );
+  let adminDispatch;
+  if (params.copyToStore) {
+    adminDispatch = await dispatchTransactionalEmail(
+      {
+        eventId: `wholesale-invoice-admin:${params.invoiceNumber}`,
+        recipient: supportEmail,
+        subject: `[Wholesale Invoice Lead] ${params.invoiceNumber} \u2014 \xA3${params.grandTotalGbp.toFixed(2)}`,
+        templateId: "wholesale-proforma-invoice",
+        replyTo: params.buyerEmail,
+        attachments,
+        templateProps: {
+          ...params,
+          pdfBuffer: void 0,
+          audience: "admin",
+          supportEmail
+        }
+      },
+      transportOptions
+    );
+  }
+  return { buyerDispatch, adminDispatch };
 }
 async function sendNewsletterConfirmationEmail(params, transportOptions) {
   const { supportEmail } = getEmailConfigStatus();
@@ -7726,6 +8005,582 @@ async function getSocialProofFeed() {
   return payload;
 }
 
+// src/server/repositories/wholesaleInvoicesRepository.ts
+import crypto5 from "crypto";
+import { and as and8, desc as desc7, eq as eq9, inArray as inArray5 } from "drizzle-orm";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+
+// src/shared/wholesale.ts
+var WHOLESALE_CONFIG = {
+  enabled: true,
+  moq: 6,
+  maxLineQty: 500,
+  tierCountingMode: "wholeCart",
+  stackWithSale: false,
+  invoiceValidityDays: 7,
+  invoicePrefix: "PI",
+  tiers: [
+    { id: "retail", label: "Retail", minQty: 1, maxQty: 5, discountPercent: 0 },
+    { id: "bulk-1", label: "Bulk 1", minQty: 6, maxQty: 11, discountPercent: 10 },
+    { id: "bulk-2", label: "Bulk 2", minQty: 12, maxQty: 24, discountPercent: 15 },
+    {
+      id: "bulk-3",
+      label: "Bulk 3",
+      badge: "Most Popular",
+      minQty: 25,
+      maxQty: 49,
+      discountPercent: 20
+    },
+    { id: "bulk-4", label: "Bulk 4", minQty: 50, maxQty: 99, discountPercent: 25 },
+    {
+      id: "bulk-5",
+      label: "Bulk 5",
+      badge: "Best Value",
+      minQty: 100,
+      maxQty: null,
+      discountPercent: 30
+    }
+  ]
+};
+function toPence(gbp) {
+  return Math.round(gbp * 100);
+}
+function fromPence(pence) {
+  return Math.round(pence) / 100;
+}
+function getTierForQty(qty) {
+  const safeQty = Math.max(1, Math.floor(qty));
+  for (let i = WHOLESALE_CONFIG.tiers.length - 1; i >= 0; i--) {
+    const tier = WHOLESALE_CONFIG.tiers[i];
+    if (safeQty >= tier.minQty) {
+      return tier;
+    }
+  }
+  return WHOLESALE_CONFIG.tiers[0];
+}
+function getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, effectiveTierQty) {
+  const tier = getTierForQty(effectiveTierQty);
+  const basePence = Math.max(0, toPence(basePriceGbp));
+  const salePence = typeof salePriceGbp === "number" && Number.isFinite(salePriceGbp) && salePriceGbp > 0 ? toPence(salePriceGbp) : null;
+  const effectiveRetailPence = salePence !== null && salePence < basePence ? salePence : basePence;
+  if (!WHOLESALE_CONFIG.enabled || tier.discountPercent <= 0) {
+    return {
+      unitPricePence: effectiveRetailPence,
+      regularUnitPricePence: effectiveRetailPence,
+      tier,
+      appliedDiscountPercent: 0
+    };
+  }
+  const discountBasePence = WHOLESALE_CONFIG.stackWithSale ? effectiveRetailPence : basePence;
+  const tieredPence = Math.round(discountBasePence * (100 - tier.discountPercent) / 100);
+  const finalUnitPence = Math.min(effectiveRetailPence, tieredPence);
+  const effectiveDiscountPct = effectiveRetailPence > 0 ? Math.round((effectiveRetailPence - finalUnitPence) / effectiveRetailPence * 100) : 0;
+  return {
+    unitPricePence: finalUnitPence,
+    regularUnitPricePence: effectiveRetailPence,
+    tier,
+    appliedDiscountPercent: effectiveDiscountPct > 0 ? tier.discountPercent : 0
+  };
+}
+function getLineTotalGbp(basePriceGbp, salePriceGbp, qty, effectiveTierQtyOverride) {
+  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
+  const tierQty = effectiveTierQtyOverride !== void 0 ? Math.max(safeQty, Math.floor(effectiveTierQtyOverride)) : safeQty;
+  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, tierQty);
+  const lineTotalPence = calc.unitPricePence * safeQty;
+  const regularLineTotalPence = calc.regularUnitPricePence * safeQty;
+  const savingsPence = Math.max(0, regularLineTotalPence - lineTotalPence);
+  return {
+    quantity: safeQty,
+    unitPriceGbp: fromPence(calc.unitPricePence),
+    regularUnitPriceGbp: fromPence(calc.regularUnitPricePence),
+    lineTotalGbp: fromPence(lineTotalPence),
+    regularLineTotalGbp: fromPence(regularLineTotalPence),
+    savingsGbp: fromPence(savingsPence),
+    discountPercent: calc.appliedDiscountPercent,
+    tierLabel: calc.tier.label
+  };
+}
+
+// src/server/repositories/wholesaleInvoicesRepository.ts
+function assertDb2() {
+  const db = getDb();
+  if (!db || !isDatabaseConfigured()) {
+    throw new Error("DATABASE_NOT_CONFIGURED");
+  }
+  return db;
+}
+function sanitizePdfText(input) {
+  return input.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/[^\x20-\x7E\xA3\xA0-\xFF]/g, "");
+}
+function wrapText(text2, maxChars) {
+  const clean = sanitizePdfText(text2).trim();
+  if (clean.length <= maxChars) return [clean];
+  const words = clean.split(/\s+/);
+  const lines = [];
+  let current = "";
+  for (const word of words) {
+    if ((current + " " + word).trim().length <= maxChars) {
+      current = (current + " " + word).trim();
+    } else {
+      if (current) lines.push(current);
+      current = word.slice(0, maxChars);
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+function toRecord(row) {
+  return {
+    id: row.id,
+    invoiceNumber: row.invoiceNumber,
+    resumeToken: row.resumeToken,
+    status: row.status,
+    buyerName: row.buyerName,
+    buyerCompany: row.buyerCompany,
+    buyerEmail: row.buyerEmail,
+    buyerPhone: row.buyerPhone,
+    buyerNotes: row.buyerNotes,
+    copyToStore: row.copyToStore,
+    totalUnits: row.totalUnits,
+    retailSubtotalGbp: Number(row.retailSubtotalGbp),
+    tierSavingsGbp: Number(row.tierSavingsGbp),
+    subtotalGbp: Number(row.subtotalGbp),
+    shippingLabel: row.shippingLabel,
+    grandTotalGbp: Number(row.grandTotalGbp),
+    currency: row.currency,
+    items: Array.isArray(row.items) ? row.items : [],
+    expiresAt: row.expiresAt.toISOString(),
+    createdAt: row.createdAt.toISOString()
+  };
+}
+async function createServerProformaInvoice(input) {
+  const db = assertDb2();
+  const validSelections = input.selections.map((s) => ({
+    productId: String(s.productId || "").trim(),
+    variantId: s.variantId ? String(s.variantId).trim() : void 0,
+    quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(0, Math.floor(Number(s.quantity || 0))))
+  })).filter((s) => s.productId.length > 0 && s.quantity > 0);
+  if (validSelections.length === 0) {
+    throw new Error("Select at least one product with a quantity above zero.");
+  }
+  const productIds = Array.from(new Set(validSelections.map((s) => s.productId)));
+  const [productRows, variantRows, categoryRows] = await Promise.all([
+    db.select().from(products).where(
+      and8(
+        inArray5(products.id, productIds),
+        eq9(products.workflowState, "PUBLISHED"),
+        eq9(products.archived, false)
+      )
+    ),
+    db.select().from(productVariants).where(and8(inArray5(productVariants.productId, productIds), eq9(productVariants.active, true))),
+    db.select({ id: productCategories.id, name: productCategories.name }).from(productCategories)
+  ]);
+  const productMap = new Map(productRows.map((p) => [p.id, p]));
+  const categoryMap = new Map(categoryRows.map((c) => [c.id, c.name]));
+  const variantsByProduct = /* @__PURE__ */ new Map();
+  for (const v of variantRows) {
+    const arr = variantsByProduct.get(v.productId) ?? [];
+    arr.push(v);
+    variantsByProduct.set(v.productId, arr);
+  }
+  const resolvedRaw = [];
+  for (const sel of validSelections) {
+    const product = productMap.get(sel.productId);
+    if (!product || product.enquiryOnly) continue;
+    const pVariants = variantsByProduct.get(product.id) ?? [];
+    const variant = (sel.variantId ? pVariants.find((v) => v.id === sel.variantId) : void 0) ?? pVariants[0];
+    if (!variant) continue;
+    resolvedRaw.push({ product, variant, quantity: sel.quantity });
+  }
+  if (resolvedRaw.length === 0) {
+    throw new Error("No eligible published products found in selection.");
+  }
+  const totalUnits = resolvedRaw.reduce((sum, r) => sum + r.quantity, 0);
+  if (totalUnits < WHOLESALE_CONFIG.moq) {
+    throw new Error(
+      `Minimum wholesale quantity is ${WHOLESALE_CONFIG.moq} total units (mix & match allowed).`
+    );
+  }
+  const effectiveTierQty = WHOLESALE_CONFIG.tierCountingMode === "wholeCart" ? totalUnits : void 0;
+  let retailSubtotalGbp = 0;
+  let subtotalGbp = 0;
+  let tierSavingsGbp = 0;
+  const lineItems = [];
+  for (const entry of resolvedRaw) {
+    const basePrice = Number(entry.variant.priceGbp ?? entry.product.priceGbp ?? 0);
+    const salePrice = entry.variant.salePriceGbp !== null ? Number(entry.variant.salePriceGbp) : entry.product.salePriceGbp !== null ? Number(entry.product.salePriceGbp) : null;
+    if (!Number.isFinite(basePrice) || basePrice <= 0) continue;
+    const calc = getLineTotalGbp(basePrice, salePrice, entry.quantity, effectiveTierQty);
+    retailSubtotalGbp += calc.regularLineTotalGbp;
+    subtotalGbp += calc.lineTotalGbp;
+    tierSavingsGbp += calc.savingsGbp;
+    lineItems.push({
+      productId: entry.product.id,
+      slug: entry.product.slug,
+      sku: entry.variant.sku || entry.product.sku,
+      name: entry.product.name,
+      category: categoryMap.get(entry.product.categoryId) ?? "Catalogue",
+      variantId: entry.variant.id,
+      variantLabel: entry.variant.label || "Standard",
+      optionName: entry.variant.optionName || "Size",
+      optionValue: entry.variant.optionValue || entry.variant.label || "Standard",
+      quantity: calc.quantity,
+      retailUnitPriceGbp: calc.regularUnitPriceGbp,
+      unitPriceGbp: calc.unitPriceGbp,
+      discountPercent: calc.discountPercent,
+      tierLabel: calc.tierLabel,
+      unitSavingsGbp: Math.round((calc.regularUnitPriceGbp - calc.unitPriceGbp) * 100) / 100,
+      lineTotalGbp: calc.lineTotalGbp
+    });
+  }
+  retailSubtotalGbp = Math.round(retailSubtotalGbp * 100) / 100;
+  subtotalGbp = Math.round(subtotalGbp * 100) / 100;
+  tierSavingsGbp = Math.round(tierSavingsGbp * 100) / 100;
+  const shippingLabel = subtotalGbp > 500 ? "Free Tracked UK Priority (orders over \xA3500)" : "Calculated at checkout";
+  const grandTotalGbp = subtotalGbp;
+  const now = /* @__PURE__ */ new Date();
+  const ymd = now.toISOString().slice(0, 10).replace(/-/g, "");
+  const randCode = crypto5.randomBytes(2).toString("hex").toUpperCase();
+  const invoiceNumber = `${WHOLESALE_CONFIG.invoicePrefix}-${ymd}-${randCode}`;
+  const resumeToken = crypto5.randomBytes(18).toString("base64url");
+  const expiresAt = new Date(
+    now.getTime() + WHOLESALE_CONFIG.invoiceValidityDays * 24 * 60 * 60 * 1e3
+  );
+  const [created] = await db.insert(wholesaleInvoices).values({
+    invoiceNumber,
+    resumeToken,
+    status: input.status ?? "GENERATED",
+    buyerName: (input.buyerName ?? "").trim(),
+    buyerCompany: (input.buyerCompany ?? "").trim(),
+    buyerEmail: (input.buyerEmail ?? "").trim().toLowerCase(),
+    buyerPhone: (input.buyerPhone ?? "").trim(),
+    buyerNotes: (input.buyerNotes ?? "").trim(),
+    copyToStore: Boolean(input.copyToStore),
+    totalUnits,
+    retailSubtotalGbp: retailSubtotalGbp.toFixed(2),
+    tierSavingsGbp: tierSavingsGbp.toFixed(2),
+    subtotalGbp: subtotalGbp.toFixed(2),
+    shippingLabel,
+    grandTotalGbp: grandTotalGbp.toFixed(2),
+    currency: "GBP",
+    items: lineItems,
+    expiresAt
+  }).returning();
+  return toRecord(created);
+}
+async function buildProformaInvoicePdf(record) {
+  const pdfDoc = await PDFDocument.create();
+  pdfDoc.setTitle(`Proforma Invoice ${record.invoiceNumber} - Shroom Bros UK`);
+  pdfDoc.setAuthor("Shroom Bros UK (shroombros.uk)");
+  pdfDoc.setSubject("Wholesale Proforma Invoice");
+  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const PAGE_W = 595.28;
+  const PAGE_H = 841.89;
+  const MARGIN = 42;
+  const PRIMARY = rgb(0.784, 0.071, 0.518);
+  const INK = rgb(0.098, 0.098, 0.098);
+  const MUTED = rgb(0.36, 0.38, 0.41);
+  const BORDER = rgb(0.88, 0.88, 0.9);
+  const SURFACE = rgb(0.973, 0.969, 0.98);
+  const EMERALD = rgb(0.016, 0.471, 0.341);
+  const issueDateStr = new Date(record.createdAt).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+  const validUntilStr = new Date(record.expiresAt).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+  const resumeUrl = `https://shroombros.uk/wholesale?invoice=${record.resumeToken}`;
+  const addTableHeader = (page2, y2) => {
+    page2.drawRectangle({
+      x: MARGIN,
+      y: y2 - 18,
+      width: PAGE_W - MARGIN * 2,
+      height: 22,
+      color: SURFACE,
+      borderColor: BORDER,
+      borderWidth: 0.75
+    });
+    const cols = [
+      { label: "#", x: MARGIN + 6 },
+      { label: "PRODUCT / SKU / SIZE", x: MARGIN + 26 },
+      { label: "QTY", x: 325 },
+      { label: "TIER UNIT", x: 368 },
+      { label: "SAVINGS", x: 432 },
+      { label: "LINE TOTAL", x: 492 }
+    ];
+    for (const col of cols) {
+      page2.drawText(col.label, {
+        x: col.x,
+        y: y2 - 11,
+        size: 7.5,
+        font: fontBold,
+        color: MUTED
+      });
+    }
+    return y2 - 28;
+  };
+  let page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+  let y = PAGE_H - MARGIN;
+  page.drawRectangle({
+    x: 0,
+    y: PAGE_H - 6,
+    width: PAGE_W,
+    height: 6,
+    color: PRIMARY
+  });
+  page.drawText("SHROOM BROS UK", {
+    x: MARGIN,
+    y: y - 14,
+    size: 18,
+    font: fontBold,
+    color: PRIMARY
+  });
+  page.drawText("https://shroombros.uk  |  support@shroombros.uk  |  United Kingdom", {
+    x: MARGIN,
+    y: y - 28,
+    size: 8.5,
+    font: fontRegular,
+    color: MUTED
+  });
+  page.drawText("PROFORMA INVOICE", {
+    x: PAGE_W - MARGIN - 165,
+    y: y - 14,
+    size: 14,
+    font: fontBold,
+    color: INK
+  });
+  page.drawText(sanitizePdfText(`Invoice No: ${record.invoiceNumber}`), {
+    x: PAGE_W - MARGIN - 165,
+    y: y - 28,
+    size: 8.5,
+    font: fontBold,
+    color: INK
+  });
+  page.drawText(sanitizePdfText(`Issued: ${issueDateStr}  |  Valid until: ${validUntilStr}`), {
+    x: PAGE_W - MARGIN - 165,
+    y: y - 40,
+    size: 8,
+    font: fontRegular,
+    color: MUTED
+  });
+  y -= 58;
+  page.drawLine({
+    start: { x: MARGIN, y },
+    end: { x: PAGE_W - MARGIN, y },
+    thickness: 0.75,
+    color: BORDER
+  });
+  y -= 18;
+  if (record.buyerName || record.buyerEmail || record.buyerCompany) {
+    page.drawText("PREPARED FOR:", { x: MARGIN, y, size: 7.5, font: fontBold, color: PRIMARY });
+    const buyerLine = [record.buyerName, record.buyerCompany, record.buyerEmail, record.buyerPhone].filter(Boolean).join("  |  ");
+    page.drawText(sanitizePdfText(buyerLine).slice(0, 95), {
+      x: MARGIN,
+      y: y - 13,
+      size: 9,
+      font: fontRegular,
+      color: INK
+    });
+    y -= 30;
+  }
+  y = addTableHeader(page, y);
+  for (let i = 0; i < record.items.length; i++) {
+    const item = record.items[i];
+    const nameLines = wrapText(item.name, 44);
+    const metaLine = sanitizePdfText(
+      `SKU: ${item.sku} | ${item.optionName}: ${item.variantLabel} | ${item.category}`
+    ).slice(0, 56);
+    const rowHeight = Math.max(26, nameLines.length * 11 + 14);
+    if (y - rowHeight < 120) {
+      page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+      y = PAGE_H - MARGIN;
+      y = addTableHeader(page, y);
+    }
+    page.drawText(String(i + 1), {
+      x: MARGIN + 6,
+      y: y - 4,
+      size: 8.5,
+      font: fontRegular,
+      color: MUTED
+    });
+    nameLines.forEach((line, lineIdx) => {
+      page.drawText(line, {
+        x: MARGIN + 26,
+        y: y - 4 - lineIdx * 11,
+        size: 8.5,
+        font: fontBold,
+        color: INK
+      });
+    });
+    page.drawText(metaLine, {
+      x: MARGIN + 26,
+      y: y - 4 - nameLines.length * 11,
+      size: 7.2,
+      font: fontRegular,
+      color: MUTED
+    });
+    page.drawText(String(item.quantity), {
+      x: 325,
+      y: y - 4,
+      size: 8.5,
+      font: fontBold,
+      color: INK
+    });
+    page.drawText(sanitizePdfText(`\xA3${item.unitPriceGbp.toFixed(2)}`), {
+      x: 368,
+      y: y - 4,
+      size: 8.5,
+      font: fontRegular,
+      color: INK
+    });
+    page.drawText(
+      item.discountPercent > 0 ? `${item.discountPercent}% OFF` : "Retail",
+      {
+        x: 432,
+        y: y - 4,
+        size: 8,
+        font: fontBold,
+        color: item.discountPercent > 0 ? EMERALD : MUTED
+      }
+    );
+    page.drawText(sanitizePdfText(`\xA3${item.lineTotalGbp.toFixed(2)}`), {
+      x: 492,
+      y: y - 4,
+      size: 8.5,
+      font: fontBold,
+      color: INK
+    });
+    y -= rowHeight;
+    page.drawLine({
+      start: { x: MARGIN, y: y + 4 },
+      end: { x: PAGE_W - MARGIN, y: y + 4 },
+      thickness: 0.5,
+      color: BORDER
+    });
+  }
+  if (y < 185) {
+    page = pdfDoc.addPage([PAGE_W, PAGE_H]);
+    y = PAGE_H - MARGIN - 20;
+  }
+  y -= 14;
+  const boxX = 320;
+  const boxW = PAGE_W - MARGIN - boxX;
+  page.drawRectangle({
+    x: boxX,
+    y: y - 82,
+    width: boxW,
+    height: 92,
+    color: SURFACE,
+    borderColor: BORDER,
+    borderWidth: 0.75
+  });
+  const drawTotalRow = (label, val, rowY, bold = false, color = INK) => {
+    page.drawText(label, {
+      x: boxX + 10,
+      y: rowY,
+      size: bold ? 10 : 8.5,
+      font: bold ? fontBold : fontRegular,
+      color: bold ? INK : MUTED
+    });
+    page.drawText(sanitizePdfText(val), {
+      x: PAGE_W - MARGIN - 72,
+      y: rowY,
+      size: bold ? 10.5 : 8.5,
+      font: fontBold,
+      color
+    });
+  };
+  drawTotalRow(`Retail Subtotal (${record.totalUnits} units)`, `\xA3${record.retailSubtotalGbp.toFixed(2)}`, y - 8);
+  drawTotalRow(
+    "Wholesale Tier Savings",
+    record.tierSavingsGbp > 0 ? `-\xA3${record.tierSavingsGbp.toFixed(2)}` : "\xA30.00",
+    y - 25,
+    false,
+    EMERALD
+  );
+  drawTotalRow(
+    "Shipping",
+    record.grandTotalGbp > 500 ? "Free UK" : "At checkout",
+    y - 42
+  );
+  page.drawLine({
+    start: { x: boxX + 10, y: y - 54 },
+    end: { x: PAGE_W - MARGIN - 10, y: y - 54 },
+    thickness: 0.75,
+    color: BORDER
+  });
+  drawTotalRow("Estimated Total (GBP)", `\xA3${record.grandTotalGbp.toFixed(2)}`, y - 70, true, PRIMARY);
+  page.drawText("TERMS & RESUME YOUR ORDER", {
+    x: MARGIN,
+    y: y - 8,
+    size: 8,
+    font: fontBold,
+    color: PRIMARY
+  });
+  const termLines = [
+    "This is a Proforma Invoice (quote only, not a receipt).",
+    `Valid until ${validUntilStr}; stock subject to availability.`,
+    "Pay via UK Bank Transfer or Crypto (extra 5% OFF).",
+    "Resume this exact selection online:",
+    resumeUrl
+  ];
+  termLines.forEach((line, idx) => {
+    page.drawText(sanitizePdfText(line).slice(0, 56), {
+      x: MARGIN,
+      y: y - 22 - idx * 11,
+      size: idx === 4 ? 7 : 7.5,
+      font: idx === 4 ? fontBold : fontRegular,
+      color: idx === 4 ? PRIMARY : MUTED
+    });
+  });
+  const pages = pdfDoc.getPages();
+  pages.forEach((p, idx) => {
+    p.drawText(
+      `Shroom Bros UK (shroombros.uk)  |  Support: support@shroombros.uk  |  Page ${idx + 1} of ${pages.length}`,
+      {
+        x: MARGIN,
+        y: 22,
+        size: 7.5,
+        font: fontRegular,
+        color: MUTED
+      }
+    );
+  });
+  return pdfDoc.save();
+}
+async function findProformaInvoiceByResumeToken(token) {
+  const db = assertDb2();
+  const clean = token.trim();
+  if (clean.length < 10 || clean.length > 80) return null;
+  const [row] = await db.select({
+    invoiceNumber: wholesaleInvoices.invoiceNumber,
+    expiresAt: wholesaleInvoices.expiresAt,
+    items: wholesaleInvoices.items
+  }).from(wholesaleInvoices).where(eq9(wholesaleInvoices.resumeToken, clean)).limit(1);
+  if (!row) return null;
+  const expired = row.expiresAt.getTime() < Date.now();
+  return {
+    invoiceNumber: row.invoiceNumber,
+    expired,
+    validUntil: row.expiresAt.toISOString(),
+    items: (Array.isArray(row.items) ? row.items : []).map((i) => ({
+      productId: i.productId,
+      variantId: i.variantId,
+      quantity: i.quantity
+    }))
+  };
+}
+async function listAdminWholesaleInvoices() {
+  const db = assertDb2();
+  const rows = await db.select().from(wholesaleInvoices).orderBy(desc7(wholesaleInvoices.createdAt)).limit(100);
+  return rows.map(toRecord);
+}
+
 // src/shared/seasonalPromo.ts
 var ACTIVE_SEASONAL_CAMPAIGN = {
   id: "winter-festive-2026",
@@ -7801,79 +8656,8 @@ function calculateSeasonalPromoDiscount(subtotalGbp, options) {
   };
 }
 
-// src/shared/wholesale.ts
-var WHOLESALE_CONFIG = {
-  enabled: true,
-  moq: 10,
-  maxLineQty: 500,
-  stackWithSale: false,
-  tiers: [
-    { id: "retail", label: "Retail", minQty: 1, maxQty: 9, discountPercent: 0 },
-    { id: "bulk-1", label: "Bulk Tier 1", minQty: 10, maxQty: 49, discountPercent: 5 },
-    { id: "bulk-2", label: "Bulk Tier 2", minQty: 50, maxQty: 99, discountPercent: 10 },
-    { id: "bulk-3", label: "Bulk Tier 3", minQty: 100, maxQty: null, discountPercent: 15 }
-  ]
-};
-function toPence(gbp) {
-  return Math.round(gbp * 100);
-}
-function fromPence(pence) {
-  return Math.round(pence) / 100;
-}
-function getTierForQty(qty) {
-  const safeQty = Math.max(1, Math.floor(qty));
-  for (let i = WHOLESALE_CONFIG.tiers.length - 1; i >= 0; i--) {
-    const tier = WHOLESALE_CONFIG.tiers[i];
-    if (safeQty >= tier.minQty) {
-      return tier;
-    }
-  }
-  return WHOLESALE_CONFIG.tiers[0];
-}
-function getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, qty) {
-  const tier = getTierForQty(qty);
-  const basePence = Math.max(0, toPence(basePriceGbp));
-  const salePence = typeof salePriceGbp === "number" && Number.isFinite(salePriceGbp) && salePriceGbp > 0 ? toPence(salePriceGbp) : null;
-  const effectiveRetailPence = salePence !== null && salePence < basePence ? salePence : basePence;
-  if (!WHOLESALE_CONFIG.enabled || tier.discountPercent <= 0) {
-    return {
-      unitPricePence: effectiveRetailPence,
-      regularUnitPricePence: effectiveRetailPence,
-      tier,
-      appliedDiscountPercent: 0
-    };
-  }
-  const discountBasePence = WHOLESALE_CONFIG.stackWithSale ? effectiveRetailPence : basePence;
-  const tieredPence = Math.round(discountBasePence * (100 - tier.discountPercent) / 100);
-  const finalUnitPence = Math.min(effectiveRetailPence, tieredPence);
-  const effectiveDiscountPct = effectiveRetailPence > 0 ? Math.round((effectiveRetailPence - finalUnitPence) / effectiveRetailPence * 100) : 0;
-  return {
-    unitPricePence: finalUnitPence,
-    regularUnitPricePence: effectiveRetailPence,
-    tier,
-    appliedDiscountPercent: effectiveDiscountPct > 0 ? tier.discountPercent : 0
-  };
-}
-function getLineTotalGbp(basePriceGbp, salePriceGbp, qty) {
-  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
-  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, safeQty);
-  const lineTotalPence = calc.unitPricePence * safeQty;
-  const regularLineTotalPence = calc.regularUnitPricePence * safeQty;
-  const savingsPence = Math.max(0, regularLineTotalPence - lineTotalPence);
-  return {
-    quantity: safeQty,
-    unitPriceGbp: fromPence(calc.unitPricePence),
-    regularUnitPriceGbp: fromPence(calc.regularUnitPricePence),
-    lineTotalGbp: fromPence(lineTotalPence),
-    regularLineTotalGbp: fromPence(regularLineTotalPence),
-    savingsGbp: fromPence(savingsPence),
-    discountPercent: calc.appliedDiscountPercent,
-    tierLabel: calc.tier.label
-  };
-}
-
 // src/server/repositories/governanceRepository.ts
-import { and as and8, desc as desc7, eq as eq9, ilike as ilike5, inArray as inArray5, or as or5 } from "drizzle-orm";
+import { and as and9, desc as desc8, eq as eq10, ilike as ilike5, inArray as inArray6, or as or5 } from "drizzle-orm";
 function assertDbConfigured2() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -7883,7 +8667,7 @@ function assertDbConfigured2() {
 }
 async function listStagingQueueFromDb() {
   const db = assertDbConfigured2();
-  const rows = await db.select().from(stagingImports).orderBy(desc7(stagingImports.importedAt)).limit(100);
+  const rows = await db.select().from(stagingImports).orderBy(desc8(stagingImports.importedAt)).limit(100);
   return rows.map((row) => ({
     stagingId: row.stagingCode,
     importBatchId: row.importBatchId,
@@ -7911,7 +8695,7 @@ async function listComplianceLedgerFromDb() {
     product: products,
     categoryName: productCategories.name,
     review: governanceReviews
-  }).from(products).innerJoin(productCategories, eq9(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).orderBy(desc7(products.updatedAt)).limit(100);
+  }).from(products).innerJoin(productCategories, eq10(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).orderBy(desc8(products.updatedAt)).limit(100);
   return rows.map(({ product, categoryName, review }) => ({
     productName: product.name,
     sku: product.sku,
@@ -7970,8 +8754,8 @@ async function stageImportRecordInDb(payload, actorUid) {
 }
 async function getAuditLogFromDb(productId) {
   const db = assertDbConfigured2();
-  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc7(governanceAuditLog.createdAt)).limit(100);
-  const rows = productId ? await db.select().from(governanceAuditLog).where(eq9(governanceAuditLog.productId, productId)).orderBy(desc7(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
+  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc8(governanceAuditLog.createdAt)).limit(100);
+  const rows = productId ? await db.select().from(governanceAuditLog).where(eq10(governanceAuditLog.productId, productId)).orderBy(desc8(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
   return rows.map((row) => ({
     eventId: row.id,
     actorUid: row.actorUserId ?? "system",
@@ -7991,7 +8775,7 @@ async function transitionProductWorkflowInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq9(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).where(eq9(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq10(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).where(eq10(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return {
@@ -8080,7 +8864,7 @@ async function transitionProductWorkflowInDb(params) {
       workflowState: params.targetState,
       seoNoIndex: params.targetState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq9(products.id, row.product.id));
+    }).where(eq10(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: params.targetState,
@@ -8089,7 +8873,7 @@ async function transitionProductWorkflowInDb(params) {
         reviewNotes: outcome.auditEvent.reason,
         reviewedAt: isApprovedDecision || params.targetState === "REJECTED" ? now : row.review.reviewedAt,
         updatedAt: now
-      }).where(eq9(governanceReviews.id, row.review.id));
+      }).where(eq10(governanceReviews.id, row.review.id));
     } else {
       await tx.insert(governanceReviews).values({
         productId: row.product.id,
@@ -8160,7 +8944,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq9(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).where(eq9(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq10(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).where(eq10(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return { ok: false, statusCode: 404, error: "Product record not found." };
@@ -8227,7 +9011,7 @@ async function editMaterialComplianceFieldsInDb(params) {
     });
     let nextCategoryId = row.product.categoryId;
     if (params.updates.category && params.updates.category !== row.categoryName) {
-      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq9(productCategories.name, params.updates.category)).limit(1);
+      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq10(productCategories.name, params.updates.category)).limit(1);
       if (!catRows[0]) {
         return { ok: false, statusCode: 400, error: "Invalid product category." };
       }
@@ -8244,7 +9028,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       workflowState: nextState,
       seoNoIndex: nextState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq9(products.id, row.product.id));
+    }).where(eq10(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: nextState,
@@ -8252,7 +9036,7 @@ async function editMaterialComplianceFieldsInDb(params) {
         lastMaterialEditAt: now,
         reviewNotes: updatedRecord.complianceReview.reviewNotes ?? row.review.reviewNotes,
         updatedAt: now
-      }).where(eq9(governanceReviews.id, row.review.id));
+      }).where(eq10(governanceReviews.id, row.review.id));
     }
     let persistedAudit = null;
     if (auditEvent) {
@@ -8326,16 +9110,16 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     };
   }
   return db.transaction(async (tx) => {
-    const conditions = [eq9(products.archived, false)];
+    const conditions = [eq10(products.archived, false)];
     if (params.productIds && params.productIds.length > 0) {
-      conditions.push(inArray5(products.id, params.productIds));
+      conditions.push(inArray6(products.id, params.productIds));
     } else if (params.selectAllMatching) {
       const { q, status, categoryId } = params.selectAllMatching;
       if (categoryId && categoryId !== "ALL") {
-        conditions.push(eq9(products.categoryId, categoryId));
+        conditions.push(eq10(products.categoryId, categoryId));
       }
       if (status && status !== "ALL") {
-        conditions.push(eq9(products.workflowState, status));
+        conditions.push(eq10(products.workflowState, status));
       }
       if (q && q.trim().length > 0) {
         const pattern = `%${q.trim()}%`;
@@ -8355,7 +9139,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     const candidates = await tx.select({
       product: products,
       review: governanceReviews
-    }).from(products).leftJoin(governanceReviews, eq9(governanceReviews.productId, products.id)).where(and8(...conditions));
+    }).from(products).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).where(and9(...conditions));
     if (candidates.length === 0) {
       return {
         ok: true,
@@ -8409,7 +9193,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
       workflowState: params.targetState,
       seoNoIndex: params.targetState !== "PUBLISHED",
       updatedAt: now
-    }).where(inArray5(products.id, eligibleIds));
+    }).where(inArray6(products.id, eligibleIds));
     const existingReviewProductIds = eligible.filter((r) => Boolean(r.review)).map((r) => r.product.id);
     const missingReviewRows = eligible.filter((r) => !r.review);
     if (existingReviewProductIds.length > 0) {
@@ -8427,7 +9211,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
         } : {},
         reviewNotes: cleanReason,
         updatedAt: now
-      }).where(inArray5(governanceReviews.productId, existingReviewProductIds));
+      }).where(inArray6(governanceReviews.productId, existingReviewProductIds));
     }
     if (missingReviewRows.length > 0) {
       await tx.insert(governanceReviews).values(
@@ -9301,8 +10085,8 @@ async function discoverLiveUkEuProducts(options) {
 }
 
 // src/server/repositories/acquisitionRepository.ts
-import crypto6 from "crypto";
-import { and as and9, asc as asc4, desc as desc8, eq as eq10, ilike as ilike6, inArray as inArray6, or as or6, sql as sql7 } from "drizzle-orm";
+import crypto7 from "crypto";
+import { and as and10, asc as asc4, desc as desc9, eq as eq11, ilike as ilike6, inArray as inArray7, or as or6, sql as sql7 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
 function evaluateProductCompleteness(input) {
@@ -9551,7 +10335,7 @@ function detectDuplicatesInBatch(incoming, existingRecords) {
 }
 
 // src/acquisition/normalizer.ts
-import crypto5 from "crypto";
+import crypto6 from "crypto";
 
 // src/acquisition/eligibility.ts
 var RESTRICTED_TERMS = [
@@ -9801,7 +10585,7 @@ function normalizeAcquisitionRecord(raw) {
     rawSourceMetadata: isRestrictedExcluded ? {} : raw.rawSourceMetadata ?? {},
     isRestrictedExcluded
   });
-  const contentHash = crypto5.createHash("sha256").update(canonicalHashPayload).digest("hex");
+  const contentHash = crypto6.createHash("sha256").update(canonicalHashPayload).digest("hex");
   return {
     ok: true,
     errors: [],
@@ -9884,12 +10668,12 @@ function assertDbConfigured3() {
 }
 function makeBatchCode() {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
-  const rand = crypto6.randomBytes(2).toString("hex").toUpperCase();
+  const rand = crypto7.randomBytes(2).toString("hex").toUpperCase();
   return `IMP-${stamp}-${rand}`;
 }
 function makeStagingCode(sku) {
   const clean = sku.replace(/[^A-Z0-9-]/g, "").slice(0, 18);
-  const rand = crypto6.randomBytes(3).toString("hex").toUpperCase();
+  const rand = crypto7.randomBytes(3).toString("hex").toUpperCase();
   return `STG4-${clean}-${rand}`;
 }
 async function getAcquisitionOverview() {
@@ -9919,20 +10703,20 @@ async function getAcquisitionOverview() {
       totalVariants: sql7`count(*)::int`
     }).from(stagedCatalogueVariants),
     db.select().from(productCategories),
-    db.select({ count: sql7`count(*)::int` }).from(stagedDuplicateCandidates).where(eq10(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
+    db.select({ count: sql7`count(*)::int` }).from(stagedDuplicateCandidates).where(eq11(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and9(
-        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray6(stagedCatalogueProducts.complianceStatus, [
+      and10(
+        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+        inArray7(stagedCatalogueProducts.complianceStatus, [
           "PENDING_REVIEW",
           "NEEDS_LEGAL_EVIDENCE"
         ])
       )
     ),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and9(
-        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray6(stagedCatalogueProducts.rightsReviewStatus, [
+      and10(
+        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+        inArray7(stagedCatalogueProducts.rightsReviewStatus, [
           "REQUIRES_VERIFICATION",
           "MISSING_EVIDENCE",
           "RESTRICTED"
@@ -9940,20 +10724,20 @@ async function getAcquisitionOverview() {
       )
     ),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and9(
-        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
-        inArray6(stagedCatalogueProducts.pricingReviewStatus, [
+      and10(
+        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+        inArray7(stagedCatalogueProducts.pricingReviewStatus, [
           "MISSING_PRICE",
           "PENDING_REVIEW"
         ])
       )
     ),
     db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and9(
-        eq10(stagedCatalogueProducts.isRestrictedExcluded, false),
-        eq10(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
-        eq10(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
-        eq10(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
+      and10(
+        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+        eq11(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
+        eq11(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
+        eq11(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
       )
     )
   ]);
@@ -10171,7 +10955,7 @@ async function runAcquisitionImportBatch(params) {
         if (supplierCache.has(supSlug)) {
           supplierId = supplierCache.get(supSlug);
         } else {
-          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq10(catalogueSuppliers.slug, supSlug)).limit(1);
+          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq11(catalogueSuppliers.slug, supSlug)).limit(1);
           if (existingSup) {
             supplierId = existingSup.id;
           } else {
@@ -10271,9 +11055,9 @@ async function runAcquisitionImportBatch(params) {
           rawSourceMetadata: norm.rawSourceMetadata,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq10(stagedCatalogueProducts.id, existing.id));
-        await tx.delete(stagedCatalogueVariants).where(eq10(stagedCatalogueVariants.stagedProductId, existing.id));
-        await tx.delete(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, existing.id));
+        }).where(eq11(stagedCatalogueProducts.id, existing.id));
+        await tx.delete(stagedCatalogueVariants).where(eq11(stagedCatalogueVariants.stagedProductId, existing.id));
+        await tx.delete(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, existing.id));
         stagedProductId = existing.id;
       } else {
         recordsCreated++;
@@ -10391,13 +11175,13 @@ async function runAcquisitionImportBatch(params) {
           if (!peer.id || peer.id === stagedProductId) continue;
           const [existingPair] = await tx.select().from(stagedDuplicateCandidates).where(
             or6(
-              and9(
-                eq10(stagedDuplicateCandidates.primaryStagedId, peer.id),
-                eq10(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
+              and10(
+                eq11(stagedDuplicateCandidates.primaryStagedId, peer.id),
+                eq11(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
               ),
-              and9(
-                eq10(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
-                eq10(stagedDuplicateCandidates.candidateStagedId, peer.id)
+              and10(
+                eq11(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
+                eq11(stagedDuplicateCandidates.candidateStagedId, peer.id)
               )
             )
           ).limit(1);
@@ -10470,7 +11254,7 @@ async function runAcquisitionImportBatch(params) {
       reviewStatus: publishedProductIds.length > 0 ? "CLEARED_MERCH_PUBLISHED" : "PENDING_REVIEW",
       importMetrics: finalMetrics,
       completedAt: /* @__PURE__ */ new Date()
-    }).where(eq10(catalogueImportBatches.id, batchRow.id));
+    }).where(eq11(catalogueImportBatches.id, batchRow.id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_BATCH",
       entityLabel: `${batchCode} (${params.sourceName})`,
@@ -10522,10 +11306,10 @@ async function listStagedCatalogueProducts(params) {
   const offset = (params.page - 1) * params.limit;
   const conditions = [];
   if (params.completeness && params.completeness !== "ALL") {
-    conditions.push(eq10(stagedCatalogueProducts.completenessStatus, params.completeness));
+    conditions.push(eq11(stagedCatalogueProducts.completenessStatus, params.completeness));
   }
   if (params.complianceStatus && params.complianceStatus !== "ALL") {
-    conditions.push(eq10(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
+    conditions.push(eq11(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
   }
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
@@ -10537,16 +11321,16 @@ async function listStagedCatalogueProducts(params) {
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and9(...conditions) : void 0;
+  const whereClause = conditions.length > 0 ? and10(...conditions) : void 0;
   const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
-  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc8(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
+  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc9(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
   if (rows.length === 0) {
     return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
   }
   const ids = rows.map((r) => r.id);
   const [variants, images] = await Promise.all([
-    db.select().from(stagedCatalogueVariants).where(inArray6(stagedCatalogueVariants.stagedProductId, ids)).orderBy(asc4(stagedCatalogueVariants.sortOrder)),
-    db.select().from(stagedCatalogueImages).where(inArray6(stagedCatalogueImages.stagedProductId, ids)).orderBy(asc4(stagedCatalogueImages.displayOrder))
+    db.select().from(stagedCatalogueVariants).where(inArray7(stagedCatalogueVariants.stagedProductId, ids)).orderBy(asc4(stagedCatalogueVariants.sortOrder)),
+    db.select().from(stagedCatalogueImages).where(inArray7(stagedCatalogueImages.stagedProductId, ids)).orderBy(asc4(stagedCatalogueImages.displayOrder))
   ]);
   const variantsMap = /* @__PURE__ */ new Map();
   for (const v of variants) {
@@ -10591,7 +11375,7 @@ async function listStagedCatalogueProducts(params) {
 async function updateStagedCatalogueProduct(id, updates, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq10(stagedCatalogueProducts.id, id)).limit(1);
+    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq11(stagedCatalogueProducts.id, id)).limit(1);
     if (!row) {
       return { ok: false, statusCode: 404, error: "Staged product record not found." };
     }
@@ -10603,22 +11387,22 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       };
     }
     const now = /* @__PURE__ */ new Date();
-    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, id));
-    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq10(stagedCatalogueVariants.stagedProductId, id));
+    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, id));
+    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq11(stagedCatalogueVariants.stagedProductId, id));
     if (updates.imageRightsUpdates && updates.imageRightsUpdates.length > 0) {
       for (const imgUpd of updates.imageRightsUpdates) {
         await tx.update(stagedCatalogueImages).set({
           usageRightsStatus: imgUpd.usageRightsStatus,
           rightsEvidence: imgUpd.rightsEvidence
         }).where(
-          and9(
-            eq10(stagedCatalogueImages.id, imgUpd.imageId),
-            eq10(stagedCatalogueImages.stagedProductId, id)
+          and10(
+            eq11(stagedCatalogueImages.id, imgUpd.imageId),
+            eq11(stagedCatalogueImages.stagedProductId, id)
           )
         );
       }
     }
-    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, id));
+    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, id));
     const nextStorefrontDesc = updates.storefrontDescription ?? row.storefrontDescription;
     const nextShortDesc = updates.shortDescription ?? row.shortDescription;
     const nextFullDesc = nextStorefrontDesc || row.fullDescription;
@@ -10719,7 +11503,7 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       publicationBlocked: true,
       changeHistory: nextHistory,
       updatedAt: now
-    }).where(eq10(stagedCatalogueProducts.id, id));
+    }).where(eq11(stagedCatalogueProducts.id, id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_STAGED_PRODUCT",
       entityLabel: `${row.productName} (${row.proposedSku})`,
@@ -10757,17 +11541,17 @@ async function listStagedVariantsReview(params) {
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and9(...conditions) : void 0;
+  const whereClause = conditions.length > 0 ? and10(...conditions) : void 0;
   const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq10(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq11(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause);
   const rows = await db.select({
     variant: stagedCatalogueVariants,
     parent: stagedCatalogueProducts
   }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq10(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq11(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause).orderBy(asc4(stagedCatalogueProducts.productName), asc4(stagedCatalogueVariants.sortOrder)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
@@ -10805,13 +11589,13 @@ async function listStagedVariantsReview(params) {
 async function listDuplicateCandidates(statusFilter = "ALL") {
   const db = assertDbConfigured3();
   const rows = await db.select().from(stagedDuplicateCandidates).where(
-    statusFilter !== "ALL" ? eq10(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
-  ).orderBy(desc8(stagedDuplicateCandidates.confidenceScore), desc8(stagedDuplicateCandidates.createdAt));
+    statusFilter !== "ALL" ? eq11(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
+  ).orderBy(desc9(stagedDuplicateCandidates.confidenceScore), desc9(stagedDuplicateCandidates.createdAt));
   if (rows.length === 0) return { items: [] };
   const productIds = Array.from(
     new Set(rows.flatMap((r) => [r.primaryStagedId, r.candidateStagedId]))
   );
-  const productsRows = await db.select().from(stagedCatalogueProducts).where(inArray6(stagedCatalogueProducts.id, productIds));
+  const productsRows = await db.select().from(stagedCatalogueProducts).where(inArray7(stagedCatalogueProducts.id, productIds));
   const productMap = new Map(productsRows.map((p) => [p.id, p]));
   return {
     items: rows.map((r) => {
@@ -10854,7 +11638,7 @@ async function listDuplicateCandidates(statusFilter = "ALL") {
 async function resolveDuplicateCandidate(id, decision, notes, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq10(stagedDuplicateCandidates.id, id)).limit(1);
+    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq11(stagedDuplicateCandidates.id, id)).limit(1);
     if (!dup) {
       return { ok: false, statusCode: 404, error: "Duplicate candidate record not found." };
     }
@@ -10866,9 +11650,9 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
       resolutionNotes: notes,
       resolvedAt: now,
       updatedAt: now
-    }).where(eq10(stagedDuplicateCandidates.id, id));
+    }).where(eq11(stagedDuplicateCandidates.id, id));
     if (decision === "MERGED") {
-      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq10(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
+      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq11(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
       if (candidate) {
         const nextHistory = [
           ...candidate.changeHistory ?? [],
@@ -10885,7 +11669,7 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
           additionalNotes: `Merged into primary staged record (${dup.primaryStagedId}): ${notes}`,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq10(stagedCatalogueProducts.id, candidate.id));
+        }).where(eq11(stagedCatalogueProducts.id, candidate.id));
       }
     }
     await tx.insert(governanceAuditLog).values({
@@ -10958,7 +11742,7 @@ async function listImportBatches(params) {
   const db = assertDbConfigured3();
   const offset = (params.page - 1) * params.limit;
   const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(catalogueImportBatches);
-  const rows = await db.select().from(catalogueImportBatches).orderBy(desc8(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
+  const rows = await db.select().from(catalogueImportBatches).orderBy(desc9(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
     page: params.page,
@@ -10971,7 +11755,7 @@ async function listImportBatches(params) {
   };
 }
 async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImmediately) {
-  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq10(stagedCatalogueProducts.id, stagedId)).limit(1);
+  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq11(stagedCatalogueProducts.id, stagedId)).limit(1);
   if (!staged) {
     return { ok: false, statusCode: 404, error: "Staged product record not found." };
   }
@@ -11000,11 +11784,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     return { ok: true, statusCode: 200, productId: staged.promotedProductId };
   }
   const openDuplicates = await tx.select({ id: stagedDuplicateCandidates.id }).from(stagedDuplicateCandidates).where(
-    and9(
-      eq10(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
+    and10(
+      eq11(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
       or6(
-        eq10(stagedDuplicateCandidates.primaryStagedId, staged.id),
-        eq10(stagedDuplicateCandidates.candidateStagedId, staged.id)
+        eq11(stagedDuplicateCandidates.primaryStagedId, staged.id),
+        eq11(stagedDuplicateCandidates.candidateStagedId, staged.id)
       )
     )
   ).limit(1);
@@ -11016,7 +11800,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     };
   }
   const catSlug = slugifyValue(staged.primaryCategory);
-  let [cat] = await tx.select().from(productCategories).where(eq10(productCategories.slug, catSlug)).limit(1);
+  let [cat] = await tx.select().from(productCategories).where(eq11(productCategories.slug, catSlug)).limit(1);
   if (!cat) {
     const [createdCat] = await tx.insert(productCategories).values({
       slug: catSlug,
@@ -11028,13 +11812,13 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   }
   let targetSlug = staged.proposedSlug;
   let targetSku = staged.proposedSku;
-  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq10(products.slug, targetSlug)).limit(1);
+  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq11(products.slug, targetSlug)).limit(1);
   if (slugCollision) {
-    targetSlug = `${targetSlug.slice(0, 95)}-${crypto6.randomBytes(2).toString("hex")}`;
+    targetSlug = `${targetSlug.slice(0, 95)}-${crypto7.randomBytes(2).toString("hex")}`;
   }
-  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq10(products.sku, targetSku)).limit(1);
+  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq11(products.sku, targetSku)).limit(1);
   if (skuCollision) {
-    targetSku = `${targetSku.slice(0, 28)}-${crypto6.randomBytes(2).toString("hex").toUpperCase()}`;
+    targetSku = `${targetSku.slice(0, 28)}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`;
   }
   const now = /* @__PURE__ */ new Date();
   const hasNumericPrice = staged.proposedGbpPrice !== null;
@@ -11074,14 +11858,14 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     featured: false,
     publicComplianceNotice: publishImmediately ? "Verified non-ingestible UK retail merchandise." : "Pending mandatory human UK retail compliance approval."
   }).returning();
-  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq10(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
+  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq11(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
   if (stagedVars.length > 0) {
     for (const v of stagedVars) {
       const optionEntries = Object.entries(v.optionValues);
       let varSku = v.sku;
-      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq10(productVariants.sku, varSku)).limit(1);
+      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq11(productVariants.sku, varSku)).limit(1);
       if (varSkuCollision) {
-        varSku = `${varSku.slice(0, 28)}-${crypto6.randomBytes(2).toString("hex").toUpperCase()}`;
+        varSku = `${varSku.slice(0, 28)}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`;
       }
       const varPriceRaw = v.priceGbp ?? staged.proposedGbpPrice;
       const [insertedVar] = await tx.insert(productVariants).values({
@@ -11108,7 +11892,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
       });
     }
   }
-  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq10(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
+  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
   if (stagedImgs.length > 0) {
     const validImgs = stagedImgs.filter((img) => Boolean(img.imageUrl));
     if (validImgs.length > 0) {
@@ -11139,7 +11923,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   await tx.update(stagedCatalogueProducts).set({
     promotedProductId: createdProduct.id,
     updatedAt: now
-  }).where(eq10(stagedCatalogueProducts.id, staged.id));
+  }).where(eq11(stagedCatalogueProducts.id, staged.id));
   await tx.insert(governanceAuditLog).values({
     entityType: "PRODUCT",
     entityLabel: `${createdProduct.name} (${createdProduct.sku})`,
@@ -12851,6 +13635,10 @@ function createApp(options) {
       let hasBulkTierDiscount = false;
       const lines = [];
       const orderItems = [];
+      const wholeCartQty = WHOLESALE_CONFIG.tierCountingMode === "wholeCart" ? rawItems.reduce(
+        (sum, it) => sum + Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(it.quantity ?? 1)))),
+        0
+      ) : void 0;
       for (const item of rawItems) {
         const qty = Math.max(
           1,
@@ -12859,7 +13647,7 @@ function createApp(options) {
         const rawBase = Number(item.basePriceGbp ?? item.unitPriceGbp ?? 0);
         const rawSale = item.salePriceGbp !== void 0 && item.salePriceGbp !== null ? Number(item.salePriceGbp) : null;
         if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
-        const tiered = getLineTotalGbp(rawBase, rawSale, qty);
+        const tiered = getLineTotalGbp(rawBase, rawSale, qty, wholeCartQty);
         if (tiered.discountPercent > 0) hasBulkTierDiscount = true;
         subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? "Product");
@@ -13086,6 +13874,131 @@ function createApp(options) {
       }
     }
   );
+  app.post("/api/wholesale/invoice/pdf", publicFormRateLimiter, async (req, res, next) => {
+    try {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      const body = req.body ?? {};
+      const selections = Array.isArray(body.selections) ? body.selections : [];
+      const record = await createServerProformaInvoice({
+        selections,
+        buyerName: typeof body.buyerName === "string" ? body.buyerName : "",
+        buyerCompany: typeof body.buyerCompany === "string" ? body.buyerCompany : "",
+        buyerEmail: typeof body.buyerEmail === "string" ? body.buyerEmail : "",
+        buyerPhone: typeof body.buyerPhone === "string" ? body.buyerPhone : "",
+        buyerNotes: typeof body.buyerNotes === "string" ? body.buyerNotes : "",
+        status: "GENERATED"
+      });
+      const pdfBytes = await buildProformaInvoicePdf(record);
+      const dateStamp = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      const fileName = `Invoice-ShroomBrosUK-${record.invoiceNumber}-${dateStamp}.pdf`;
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="${fileName}"`);
+      res.setHeader("X-Invoice-Number", record.invoiceNumber);
+      res.status(200).send(Buffer.from(pdfBytes));
+    } catch (err) {
+      if (err instanceof Error && (err.message.includes("Select at least") || err.message.includes("Minimum wholesale") || err.message.includes("No eligible"))) {
+        res.status(400).json({ error: err.message });
+        return;
+      }
+      next(err);
+    }
+  });
+  app.post("/api/wholesale/invoice/email", publicFormRateLimiter, async (req, res, next) => {
+    try {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      const body = req.body ?? {};
+      if (typeof body.website === "string" && body.website.trim().length > 0) {
+        res.status(200).json({ sent: true, message: "Proforma invoice sent." });
+        return;
+      }
+      const buyerEmail = typeof body.buyerEmail === "string" ? body.buyerEmail.trim().toLowerCase() : "";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyerEmail) || buyerEmail.length > 254) {
+        res.status(400).json({ error: "Please enter a valid email address." });
+        return;
+      }
+      const selections = Array.isArray(body.selections) ? body.selections : [];
+      const copyToStore = Boolean(body.copyToStore);
+      const record = await createServerProformaInvoice({
+        selections,
+        buyerName: typeof body.buyerName === "string" ? body.buyerName : "",
+        buyerCompany: typeof body.buyerCompany === "string" ? body.buyerCompany : "",
+        buyerEmail,
+        buyerNotes: typeof body.buyerNotes === "string" ? body.buyerNotes : "",
+        copyToStore,
+        status: "EMAILED"
+      });
+      const pdfBytes = await buildProformaInvoicePdf(record);
+      const dateStamp = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+      const pdfFilename = `Invoice-ShroomBrosUK-${record.invoiceNumber}-${dateStamp}.pdf`;
+      const issuedAtFormatted = new Date(record.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+      const validUntilFormatted = new Date(record.expiresAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+      const resumeUrl = `https://shroombros.uk/wholesale?invoice=${record.resumeToken}`;
+      const dispatch = await sendWholesaleProformaInvoiceEmail({
+        invoiceNumber: record.invoiceNumber,
+        buyerName: record.buyerName,
+        buyerEmail: record.buyerEmail,
+        buyerNotes: record.buyerNotes,
+        issuedAtFormatted,
+        validUntilFormatted,
+        totalUnits: record.totalUnits,
+        retailSubtotalGbp: record.retailSubtotalGbp,
+        tierSavingsGbp: record.tierSavingsGbp,
+        grandTotalGbp: record.grandTotalGbp,
+        resumeUrl,
+        items: record.items,
+        pdfBuffer: Buffer.from(pdfBytes),
+        pdfFilename,
+        copyToStore
+      });
+      res.status(200).json({
+        sent: true,
+        invoiceNumber: record.invoiceNumber,
+        resumeUrl,
+        deliveryStatus: dispatch.buyerDispatch.deliveryStatus,
+        message: `Proforma invoice ${record.invoiceNumber} has been prepared for ${buyerEmail}.`
+      });
+    } catch (err) {
+      if (err instanceof Error && (err.message.includes("Select at least") || err.message.includes("Minimum wholesale") || err.message.includes("No eligible"))) {
+        res.status(400).json({ error: err.message });
+        return;
+      }
+      next(err);
+    }
+  });
+  app.get("/api/wholesale/invoice/resume/:token", publicFormRateLimiter, async (req, res, next) => {
+    try {
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      const token = Array.isArray(req.params.token) ? req.params.token[0] ?? "" : req.params.token ?? "";
+      const found = await findProformaInvoiceByResumeToken(token);
+      if (!found) {
+        res.status(404).json({ error: "Proforma invoice link not found or invalid." });
+        return;
+      }
+      res.status(200).json(found);
+    } catch (err) {
+      next(err);
+    }
+  });
+  app.get(
+    "/api/admin/wholesale-invoices",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
+    async (_req, res, next) => {
+      try {
+        const items = await listAdminWholesaleInvoices();
+        res.status(200).json({ items });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
   app.get(
     "/api/admin/wholesale-inquiries",
     requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
@@ -13096,7 +14009,7 @@ function createApp(options) {
           res.status(503).json({ error: "DATABASE_NOT_CONFIGURED" });
           return;
         }
-        const rows = await db.select().from(contactSubmissions).where(eq11(contactSubmissions.topic, "Wholesale & Bulk Inquiry")).orderBy(desc9(contactSubmissions.createdAt)).limit(100);
+        const rows = await db.select().from(contactSubmissions).where(eq12(contactSubmissions.topic, "Wholesale & Bulk Inquiry")).orderBy(desc10(contactSubmissions.createdAt)).limit(100);
         res.status(200).json({
           items: rows.map((r) => ({
             id: r.id,

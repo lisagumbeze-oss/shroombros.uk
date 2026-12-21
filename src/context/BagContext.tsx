@@ -43,23 +43,36 @@ interface BagContextValue {
 
 const BagContext = createContext<BagContextValue | null>(null);
 
-function computeLineItem(
-  base: Omit<
-    BagLineItem,
-    'unitPriceGbp' | 'regularUnitPriceGbp' | 'discountPercent' | 'tierLabel' | 'savingsGbp'
+function recalculateCartLines(
+  rawLines: Array<
+    Omit<
+      BagLineItem,
+      'unitPriceGbp' | 'regularUnitPriceGbp' | 'discountPercent' | 'tierLabel' | 'savingsGbp'
+    >
   >
-): BagLineItem {
-  const safeQty = Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(1, Math.floor(base.quantity)));
-  const calc = getLineTotalGbp(base.basePriceGbp, base.salePriceGbp, safeQty);
-  return {
-    ...base,
-    quantity: safeQty,
-    unitPriceGbp: calc.unitPriceGbp,
-    regularUnitPriceGbp: calc.regularUnitPriceGbp,
-    discountPercent: calc.discountPercent,
-    tierLabel: calc.tierLabel,
-    savingsGbp: calc.savingsGbp,
-  };
+): BagLineItem[] {
+  const wholeCartQty =
+    WHOLESALE_CONFIG.tierCountingMode === 'wholeCart'
+      ? rawLines.reduce(
+          (sum, item) =>
+            sum + Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(1, Math.floor(item.quantity))),
+          0
+        )
+      : undefined;
+
+  return rawLines.map((base) => {
+    const safeQty = Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(1, Math.floor(base.quantity)));
+    const calc = getLineTotalGbp(base.basePriceGbp, base.salePriceGbp, safeQty, wholeCartQty);
+    return {
+      ...base,
+      quantity: safeQty,
+      unitPriceGbp: calc.unitPriceGbp,
+      regularUnitPriceGbp: calc.regularUnitPriceGbp,
+      discountPercent: calc.discountPercent,
+      tierLabel: calc.tierLabel,
+      savingsGbp: calc.savingsGbp,
+    };
+  });
 }
 
 export function BagProvider({ children }: { children: React.ReactNode }) {
@@ -80,31 +93,32 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
       setItems((prev) => {
         const existingIndex = prev.findIndex((item) => item.sku === variant.sku);
-        if (existingIndex >= 0) {
-          return prev.map((item, idx) =>
-            idx === existingIndex
-              ? computeLineItem({
-                  ...item,
-                  quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, item.quantity + quantity),
-                })
-              : item
-          );
-        }
-        return [
-          ...prev,
-          computeLineItem({
-            productId: product.id,
-            slug: product.slug,
-            name: product.name,
-            sku: variant.sku,
-            variantLabel: variant.label,
-            basePriceGbp: basePrice,
-            salePriceGbp: salePrice,
-            imageUrl: primaryImage?.url ?? '',
-            imageAlt: primaryImage?.alt ?? product.name,
-            quantity,
-          }),
-        ];
+        const updated =
+          existingIndex >= 0
+            ? prev.map((item, idx) =>
+                idx === existingIndex
+                  ? {
+                      ...item,
+                      quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, item.quantity + quantity),
+                    }
+                  : item
+              )
+            : [
+                ...prev,
+                {
+                  productId: product.id,
+                  slug: product.slug,
+                  name: product.name,
+                  sku: variant.sku,
+                  variantLabel: variant.label,
+                  basePriceGbp: basePrice,
+                  salePriceGbp: salePrice,
+                  imageUrl: primaryImage?.url ?? '',
+                  imageAlt: primaryImage?.alt ?? product.name,
+                  quantity,
+                },
+              ];
+        return recalculateCartLines(updated);
       });
       setIsBagOpen(true);
     },
@@ -115,7 +129,12 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
     (entries: Array<{ product: PublicProduct; variant: ProductVariant; quantity: number }>) => {
       if (entries.length === 0) return;
       setItems((prev) => {
-        let next = [...prev];
+        const next: Array<
+          Omit<
+            BagLineItem,
+            'unitPriceGbp' | 'regularUnitPriceGbp' | 'discountPercent' | 'tierLabel' | 'savingsGbp'
+          >
+        > = [...prev];
         for (const { product, variant, quantity } of entries) {
           if (quantity <= 0) continue;
           const basePrice =
@@ -126,28 +145,26 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
           const existingIdx = next.findIndex((i) => i.sku === variant.sku);
           if (existingIdx >= 0) {
             const cur = next[existingIdx];
-            next[existingIdx] = computeLineItem({
+            next[existingIdx] = {
               ...cur,
               quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, cur.quantity + quantity),
-            });
+            };
           } else {
-            next.push(
-              computeLineItem({
-                productId: product.id,
-                slug: product.slug,
-                name: product.name,
-                sku: variant.sku,
-                variantLabel: variant.label,
-                basePriceGbp: basePrice,
-                salePriceGbp: salePrice,
-                imageUrl: primaryImage?.url ?? '',
-                imageAlt: primaryImage?.alt ?? product.name,
-                quantity,
-              })
-            );
+            next.push({
+              productId: product.id,
+              slug: product.slug,
+              name: product.name,
+              sku: variant.sku,
+              variantLabel: variant.label,
+              basePriceGbp: basePrice,
+              salePriceGbp: salePrice,
+              imageUrl: primaryImage?.url ?? '',
+              imageAlt: primaryImage?.alt ?? product.name,
+              quantity,
+            });
           }
         }
-        return next;
+        return recalculateCartLines(next);
       });
       setIsBagOpen(true);
     },
@@ -156,18 +173,18 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
 
   const updateQuantity = useCallback((sku: string, quantity: number) => {
     if (quantity <= 0) {
-      setItems((prev) => prev.filter((item) => item.sku !== sku));
+      setItems((prev) => recalculateCartLines(prev.filter((item) => item.sku !== sku)));
       return;
     }
     setItems((prev) =>
-      prev.map((item) =>
-        item.sku === sku ? computeLineItem({ ...item, quantity }) : item
+      recalculateCartLines(
+        prev.map((item) => (item.sku === sku ? { ...item, quantity } : item))
       )
     );
   }, []);
 
   const removeItem = useCallback((sku: string) => {
-    setItems((prev) => prev.filter((item) => item.sku !== sku));
+    setItems((prev) => recalculateCartLines(prev.filter((item) => item.sku !== sku)));
   }, []);
 
   const clearBag = useCallback(() => setItems([]), []);

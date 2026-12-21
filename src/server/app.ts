@@ -21,6 +21,7 @@ import {
   listOutboxRecords,
   retryFailedOutboxEmails,
   sendOrderEmails,
+  sendWholesaleProformaInvoiceEmail,
 } from './email/emailService.ts';
 import { getEmailConfigStatus } from './email/resendClient.ts';
 import { validateServerEnv } from './env.ts';
@@ -73,6 +74,12 @@ import {
   type OrderStatus,
 } from './repositories/ordersRepository.ts';
 import { getSocialProofFeed } from './repositories/socialProofRepository.ts';
+import {
+  buildProformaInvoicePdf,
+  createServerProformaInvoice,
+  findProformaInvoiceByResumeToken,
+  listAdminWholesaleInvoices,
+} from './repositories/wholesaleInvoicesRepository.ts';
 import { calculateSeasonalPromoDiscount } from '../shared/seasonalPromo.ts';
 import { getLineTotalGbp, WHOLESALE_CONFIG } from '../shared/wholesale.ts';
 import {
@@ -2022,6 +2029,16 @@ export function createApp(options?: CreateAppOptions): Express {
         quantity: number;
         unitPriceGbp: number;
       }> = [];
+      const wholeCartQty =
+        WHOLESALE_CONFIG.tierCountingMode === 'wholeCart'
+          ? (rawItems as Array<Record<string, unknown>>).reduce(
+              (sum, it) =>
+                sum +
+                Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(it.quantity ?? 1)))),
+              0
+            )
+          : undefined;
+
       for (const item of rawItems as Array<Record<string, unknown>>) {
         const qty = Math.max(
           1,
@@ -2033,8 +2050,8 @@ export function createApp(options?: CreateAppOptions): Express {
             ? Number(item.salePriceGbp)
             : null;
         if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
-        // Recompute authoritative tiered unit price on the server
-        const tiered = getLineTotalGbp(rawBase, rawSale, qty);
+        // Recompute authoritative tiered unit price on the server (with whole-cart mix & match)
+        const tiered = getLineTotalGbp(rawBase, rawSale, qty, wholeCartQty);
         if (tiered.discountPercent > 0) hasBulkTierDiscount = true;
         subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? 'Product');
@@ -2291,6 +2308,140 @@ export function createApp(options?: CreateAppOptions): Express {
           return;
         }
         res.status(200).json({ deleted: true });
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // --- Wholesale Proforma Invoice Endpoints (noindex, server-computed only) ---
+
+  app.post('/api/wholesale/invoice/pdf', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const selections = Array.isArray(body.selections) ? body.selections : [];
+      const record = await createServerProformaInvoice({
+        selections: selections as Array<{ productId: string; variantId?: string; quantity: number }>,
+        buyerName: typeof body.buyerName === 'string' ? body.buyerName : '',
+        buyerCompany: typeof body.buyerCompany === 'string' ? body.buyerCompany : '',
+        buyerEmail: typeof body.buyerEmail === 'string' ? body.buyerEmail : '',
+        buyerPhone: typeof body.buyerPhone === 'string' ? body.buyerPhone : '',
+        buyerNotes: typeof body.buyerNotes === 'string' ? body.buyerNotes : '',
+        status: 'GENERATED',
+      });
+      const pdfBytes = await buildProformaInvoicePdf(record);
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const fileName = `Invoice-ShroomBrosUK-${record.invoiceNumber}-${dateStamp}.pdf`;
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+      res.setHeader('X-Invoice-Number', record.invoiceNumber);
+      res.status(200).send(Buffer.from(pdfBytes));
+    } catch (err) {
+      if (err instanceof Error && (err.message.includes('Select at least') || err.message.includes('Minimum wholesale') || err.message.includes('No eligible'))) {
+        res.status(400).json({ error: err.message });
+        return;
+      }
+      next(err);
+    }
+  });
+
+  app.post('/api/wholesale/invoice/email', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      // Honeypot check
+      if (typeof body.website === 'string' && body.website.trim().length > 0) {
+        res.status(200).json({ sent: true, message: 'Proforma invoice sent.' });
+        return;
+      }
+      const buyerEmail = typeof body.buyerEmail === 'string' ? body.buyerEmail.trim().toLowerCase() : '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(buyerEmail) || buyerEmail.length > 254) {
+        res.status(400).json({ error: 'Please enter a valid email address.' });
+        return;
+      }
+      const selections = Array.isArray(body.selections) ? body.selections : [];
+      const copyToStore = Boolean(body.copyToStore);
+      const record = await createServerProformaInvoice({
+        selections: selections as Array<{ productId: string; variantId?: string; quantity: number }>,
+        buyerName: typeof body.buyerName === 'string' ? body.buyerName : '',
+        buyerCompany: typeof body.buyerCompany === 'string' ? body.buyerCompany : '',
+        buyerEmail,
+        buyerNotes: typeof body.buyerNotes === 'string' ? body.buyerNotes : '',
+        copyToStore,
+        status: 'EMAILED',
+      });
+      const pdfBytes = await buildProformaInvoicePdf(record);
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      const pdfFilename = `Invoice-ShroomBrosUK-${record.invoiceNumber}-${dateStamp}.pdf`;
+      const issuedAtFormatted = new Date(record.createdAt).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+      const validUntilFormatted = new Date(record.expiresAt).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      });
+      const resumeUrl = `https://shroombros.uk/wholesale?invoice=${record.resumeToken}`;
+
+      const dispatch = await sendWholesaleProformaInvoiceEmail({
+        invoiceNumber: record.invoiceNumber,
+        buyerName: record.buyerName,
+        buyerEmail: record.buyerEmail,
+        buyerNotes: record.buyerNotes,
+        issuedAtFormatted,
+        validUntilFormatted,
+        totalUnits: record.totalUnits,
+        retailSubtotalGbp: record.retailSubtotalGbp,
+        tierSavingsGbp: record.tierSavingsGbp,
+        grandTotalGbp: record.grandTotalGbp,
+        resumeUrl,
+        items: record.items,
+        pdfBuffer: Buffer.from(pdfBytes),
+        pdfFilename,
+        copyToStore,
+      });
+
+      res.status(200).json({
+        sent: true,
+        invoiceNumber: record.invoiceNumber,
+        resumeUrl,
+        deliveryStatus: dispatch.buyerDispatch.deliveryStatus,
+        message: `Proforma invoice ${record.invoiceNumber} has been prepared for ${buyerEmail}.`,
+      });
+    } catch (err) {
+      if (err instanceof Error && (err.message.includes('Select at least') || err.message.includes('Minimum wholesale') || err.message.includes('No eligible'))) {
+        res.status(400).json({ error: err.message });
+        return;
+      }
+      next(err);
+    }
+  });
+
+  app.get('/api/wholesale/invoice/resume/:token', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      const token = Array.isArray(req.params.token) ? req.params.token[0] ?? '' : req.params.token ?? '';
+      const found = await findProformaInvoiceByResumeToken(token);
+      if (!found) {
+        res.status(404).json({ error: 'Proforma invoice link not found or invalid.' });
+        return;
+      }
+      res.status(200).json(found);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.get(
+    '/api/admin/wholesale-invoices',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER'], resolver),
+    async (_req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const items = await listAdminWholesaleInvoices();
+        res.status(200).json({ items });
       } catch (err) {
         next(err);
       }

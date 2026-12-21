@@ -1,15 +1,20 @@
 /**
- * Shroom Bros UK — Centralized Wholesale & Bulk Tier Pricing Engine
+ * Shroom Bros UK — Centralized Wholesale & Bulk Tier Pricing Engine (v2)
  *
  * Single source of truth used by BOTH client UI (Shop, Product Detail, Bag,
- * Wholesale Builder, Checkout) and server (POST /api/orders).
+ * Wholesale Builder, Checkout) and server (POST /api/orders, Proforma Invoices).
  *
- * Uses integer pence math to avoid floating-point rounding drift.
+ * Features:
+ * - 6-tier calibrated ladder (MOQ 6 units, up to 30% OFF at 100+ units)
+ * - Mix-and-match whole-cart unit counting (tierCountingMode: 'wholeCart')
+ * - Integer pence math (zero floating-point drift)
+ * - Best-of sale interaction (stackWithSale: false by default)
  */
 
 export interface WholesaleTier {
-  id: 'retail' | 'bulk-1' | 'bulk-2' | 'bulk-3';
+  id: 'retail' | 'bulk-1' | 'bulk-2' | 'bulk-3' | 'bulk-4' | 'bulk-5';
   label: string;
+  badge?: 'Most Popular' | 'Best Value';
   minQty: number;
   maxQty: number | null;
   discountPercent: number;
@@ -17,14 +22,33 @@ export interface WholesaleTier {
 
 export const WHOLESALE_CONFIG = {
   enabled: true,
-  moq: 10,
+  moq: 6,
   maxLineQty: 500,
+  tierCountingMode: 'wholeCart' as 'perProduct' | 'perCategory' | 'wholeCart',
   stackWithSale: false,
+  invoiceValidityDays: 7,
+  invoicePrefix: 'PI',
   tiers: [
-    { id: 'retail', label: 'Retail', minQty: 1, maxQty: 9, discountPercent: 0 },
-    { id: 'bulk-1', label: 'Bulk Tier 1', minQty: 10, maxQty: 49, discountPercent: 5 },
-    { id: 'bulk-2', label: 'Bulk Tier 2', minQty: 50, maxQty: 99, discountPercent: 10 },
-    { id: 'bulk-3', label: 'Bulk Tier 3', minQty: 100, maxQty: null, discountPercent: 15 },
+    { id: 'retail', label: 'Retail', minQty: 1, maxQty: 5, discountPercent: 0 },
+    { id: 'bulk-1', label: 'Bulk 1', minQty: 6, maxQty: 11, discountPercent: 10 },
+    { id: 'bulk-2', label: 'Bulk 2', minQty: 12, maxQty: 24, discountPercent: 15 },
+    {
+      id: 'bulk-3',
+      label: 'Bulk 3',
+      badge: 'Most Popular',
+      minQty: 25,
+      maxQty: 49,
+      discountPercent: 20,
+    },
+    { id: 'bulk-4', label: 'Bulk 4', minQty: 50, maxQty: 99, discountPercent: 25 },
+    {
+      id: 'bulk-5',
+      label: 'Bulk 5',
+      badge: 'Best Value',
+      minQty: 100,
+      maxQty: null,
+      discountPercent: 30,
+    },
   ] as readonly WholesaleTier[],
 } as const;
 
@@ -38,6 +62,11 @@ export function fromPence(pence: number): number {
 
 export function getTiers(): readonly WholesaleTier[] {
   return WHOLESALE_CONFIG.tiers;
+}
+
+export function getTopTierDiscountPercent(): number {
+  const last = WHOLESALE_CONFIG.tiers[WHOLESALE_CONFIG.tiers.length - 1];
+  return last ? last.discountPercent : 0;
 }
 
 export function getTierForQty(qty: number): WholesaleTier {
@@ -55,7 +84,7 @@ export function getNextTier(qty: number): {
   needed: number;
   nextTier: WholesaleTier;
 } | null {
-  const safeQty = Math.max(1, Math.floor(qty));
+  const safeQty = Math.max(0, Math.floor(qty));
   for (const tier of WHOLESALE_CONFIG.tiers) {
     if (tier.minQty > safeQty && tier.discountPercent > 0) {
       return {
@@ -70,14 +99,14 @@ export function getNextTier(qty: number): {
 export function getWholesaleUnitPricePence(
   basePriceGbp: number,
   salePriceGbp: number | null | undefined,
-  qty: number
+  effectiveTierQty: number
 ): {
   unitPricePence: number;
   regularUnitPricePence: number;
   tier: WholesaleTier;
   appliedDiscountPercent: number;
 } {
-  const tier = getTierForQty(qty);
+  const tier = getTierForQty(effectiveTierQty);
   const basePence = Math.max(0, toPence(basePriceGbp));
   const salePence =
     typeof salePriceGbp === 'number' && Number.isFinite(salePriceGbp) && salePriceGbp > 0
@@ -98,7 +127,7 @@ export function getWholesaleUnitPricePence(
   const discountBasePence = WHOLESALE_CONFIG.stackWithSale ? effectiveRetailPence : basePence;
   const tieredPence = Math.round((discountBasePence * (100 - tier.discountPercent)) / 100);
 
-  // Never charge more than the existing sale price
+  // Best-of rule: never charge more than existing sale price
   const finalUnitPence = Math.min(effectiveRetailPence, tieredPence);
   const effectiveDiscountPct =
     effectiveRetailPence > 0
@@ -116,7 +145,8 @@ export function getWholesaleUnitPricePence(
 export function getLineTotalGbp(
   basePriceGbp: number,
   salePriceGbp: number | null | undefined,
-  qty: number
+  qty: number,
+  effectiveTierQtyOverride?: number
 ): {
   quantity: number;
   unitPriceGbp: number;
@@ -128,7 +158,11 @@ export function getLineTotalGbp(
   tierLabel: string;
 } {
   const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
-  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, safeQty);
+  const tierQty =
+    effectiveTierQtyOverride !== undefined
+      ? Math.max(safeQty, Math.floor(effectiveTierQtyOverride))
+      : safeQty;
+  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, tierQty);
   const lineTotalPence = calc.unitPricePence * safeQty;
   const regularLineTotalPence = calc.regularUnitPricePence * safeQty;
   const savingsPence = Math.max(0, regularLineTotalPence - lineTotalPence);

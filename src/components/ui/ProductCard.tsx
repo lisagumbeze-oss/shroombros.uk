@@ -5,7 +5,7 @@ import { useRouter } from '../../context/RouterContext';
 import { SITE_CONFIG } from '../../services/config';
 import { formatGbpOrEnquiry, getProductPriceDisplay } from '../../shared/compliance';
 import type { PublicProduct } from '../../shared/types';
-import { getLowestBulkUnitPriceGbp } from '../../shared/wholesale';
+import { getLowestBulkUnitPriceGbp, getTopTierDiscountPercent } from '../../shared/wholesale';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ProductCardProps {
@@ -76,7 +76,7 @@ export function ProductCard({ product, showWholesalePricing = false }: ProductCa
         )}
         {canQuickAdd && (
           <span className="absolute top-2.5 right-2.5 z-10 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-white uppercase">
-            Bulk -15%
+            Bulk -{getTopTierDiscountPercent()}%
           </span>
         )}
         {primaryImage?.url ? (

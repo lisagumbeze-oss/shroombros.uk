@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, MessagesSquare } from 'lucide-react';
 import { SITE_CONFIG } from '../../services/config';
+import { getTopTierDiscountPercent } from '../../shared/wholesale';
 
 function AnnouncementItems({ duplicate = false }: { duplicate?: boolean }) {
   return (
@@ -46,7 +47,7 @@ function AnnouncementItems({ duplicate = false }: { duplicate?: boolean }) {
         <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2aded7] text-[#c81284]">
           <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
         </span>
-        <span>Bulk orders? Save up to 15%</span>
+        <span>Bulk orders? Save up to {getTopTierDiscountPercent()}%</span>
       </a>
 
       <span className="inline-flex items-center gap-2">

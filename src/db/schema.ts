@@ -1011,3 +1011,56 @@ export const orders = pgTable(
     index('idx_orders_customer_email').on(table.customerEmail),
   ]
 );
+
+// --- 17: Wholesale Proforma Invoices ---
+
+export interface WholesaleInvoiceLineItem {
+  productId: string;
+  slug: string;
+  sku: string;
+  name: string;
+  category: string;
+  variantId: string;
+  variantLabel: string;
+  optionName: string;
+  optionValue: string;
+  quantity: number;
+  retailUnitPriceGbp: number;
+  unitPriceGbp: number;
+  discountPercent: number;
+  tierLabel: string;
+  unitSavingsGbp: number;
+  lineTotalGbp: number;
+}
+
+export const wholesaleInvoices = pgTable(
+  'wholesale_invoices',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    invoiceNumber: text('invoice_number').notNull().unique(),
+    resumeToken: text('resume_token').notNull().unique(),
+    status: text('status').notNull().default('GENERATED'),
+    buyerName: text('buyer_name').notNull().default(''),
+    buyerCompany: text('buyer_company').notNull().default(''),
+    buyerEmail: text('buyer_email').notNull().default(''),
+    buyerPhone: text('buyer_phone').notNull().default(''),
+    buyerNotes: text('buyer_notes').notNull().default(''),
+    copyToStore: boolean('copy_to_store').notNull().default(false),
+    totalUnits: integer('total_units').notNull().default(0),
+    retailSubtotalGbp: numeric('retail_subtotal_gbp', { precision: 10, scale: 2 }).notNull(),
+    tierSavingsGbp: numeric('tier_savings_gbp', { precision: 10, scale: 2 }).notNull().default('0.00'),
+    subtotalGbp: numeric('subtotal_gbp', { precision: 10, scale: 2 }).notNull(),
+    shippingLabel: text('shipping_label').notNull().default('Calculated at checkout'),
+    grandTotalGbp: numeric('grand_total_gbp', { precision: 10, scale: 2 }).notNull(),
+    currency: text('currency').notNull().default('GBP'),
+    items: jsonb('items').$type<WholesaleInvoiceLineItem[]>().notNull().default([]),
+    expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('idx_wholesale_invoices_created_at').on(table.createdAt),
+    index('idx_wholesale_invoices_status').on(table.status),
+  ]
+);

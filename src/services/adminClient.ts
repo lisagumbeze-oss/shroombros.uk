@@ -1218,4 +1218,31 @@ export async function fetchAdminWholesaleInquiries(): Promise<AdminWholesaleInqu
   return apiRequest('/api/admin/wholesale-inquiries');
 }
 
+export interface AdminWholesaleInvoiceItem {
+  id: string;
+  invoiceNumber: string;
+  status: string;
+  buyerEmail: string | null;
+  buyerName: string | null;
+  buyerNotes: string | null;
+  totalUnits: number;
+  appliedTierLabel: string;
+  appliedDiscountPercent: number;
+  retailSubtotalGbp: number;
+  bulkSavingsGbp: number;
+  grandTotalGbp: number;
+  sentCopyToStore: boolean;
+  resumeToken: string;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface AdminWholesaleInvoicesResponse {
+  items: AdminWholesaleInvoiceItem[];
+}
+
+export async function fetchAdminWholesaleInvoices(): Promise<AdminWholesaleInvoicesResponse> {
+  return apiRequest('/api/admin/wholesale-invoices');
+}
+
 
