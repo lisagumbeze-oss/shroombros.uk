@@ -83,6 +83,11 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="/how-to-pay-with-crypto" onClick={linkHandler('/how-to-pay-with-crypto')} className="inline-block py-1 font-semibold text-emerald-700 hover:text-forest">
+                  Buy Crypto (5% OFF Guide)
+                </a>
+              </li>
+              <li>
                 <a href="/privacy-policy" onClick={linkHandler('/privacy-policy')} className="inline-block py-1 hover:text-forest">
                   Privacy Policy
                 </a>

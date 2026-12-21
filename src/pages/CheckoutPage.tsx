@@ -547,8 +547,8 @@ export function CheckoutPage() {
                   <label
                     key={opt.id}
                     className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-all ${selected
-                        ? 'border-forest bg-[#fdf3f9]/60 ring-1 ring-forest/25'
-                        : 'border-[#eaeaec] bg-white hover:border-forest/40'
+                      ? 'border-forest bg-[#fdf3f9]/60 ring-1 ring-forest/25'
+                      : 'border-[#eaeaec] bg-white hover:border-forest/40'
                       }`}
                   >
                     <input
@@ -572,6 +572,18 @@ export function CheckoutPage() {
                       <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
                         {opt.subtitle}
                       </p>
+                      {opt.id === 'crypto' && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            navigate('/how-to-pay-with-crypto');
+                          }}
+                          className="mt-1.5 inline-flex items-center text-[11px] font-bold text-forest underline underline-offset-2 hover:text-forest-deep"
+                        >
+                          New to Crypto? View MoonPay / Coinbase payment guide →
+                        </button>
+                      )}
                     </div>
                   </label>
                 );

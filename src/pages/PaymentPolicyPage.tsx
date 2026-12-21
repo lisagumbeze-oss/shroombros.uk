@@ -71,6 +71,13 @@ export function PaymentPolicyPage() {
               <span>Fast, private settlement with wallet details sent upon order confirmation.</span>
             </li>
           </ul>
+          <button
+            type="button"
+            onClick={() => navigate('/how-to-pay-with-crypto')}
+            className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 underline underline-offset-4 hover:text-forest"
+          >
+            View Step-by-Step MoonPay / Bitcoin.com / Coinbase Guide →
+          </button>
         </section>
 
         <section className="rounded-2xl border border-[#eaeaec] bg-[#f8f7fa] p-6 sm:p-7">

@@ -20,6 +20,7 @@ import { ContactPage } from './pages/ContactPage';
 import { DeliveryReturnsPage } from './pages/DeliveryReturnsPage';
 import { FaqPage } from './pages/FaqPage';
 import { HomePage } from './pages/HomePage';
+import { HowToPayCryptoPage } from './pages/HowToPayCryptoPage';
 import { OfficialWebsitePage } from './pages/OfficialWebsitePage';
 import { PaymentPolicyPage } from './pages/PaymentPolicyPage';
 import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
@@ -67,6 +68,13 @@ function StorefrontRoutes() {
   }
   if (currentPath === '/payment-policy') {
     return <PaymentPolicyPage />;
+  }
+  if (
+    currentPath === '/how-to-pay-with-crypto' ||
+    currentPath === '/how-to-pay-with-moonpay' ||
+    currentPath === '/buy-crypto'
+  ) {
+    return <HowToPayCryptoPage />;
   }
   if (
     currentPath === '/track-your-order' ||
