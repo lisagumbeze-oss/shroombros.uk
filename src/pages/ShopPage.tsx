@@ -62,13 +62,24 @@ export function ShopPage() {
     };
   }, []);
 
-  const categoryOptions = useMemo(() => {
-    const merged = new Set<string>(BASE_CATEGORY_OPTIONS);
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
     for (const p of products) {
-      if (p.category) merged.add(p.category);
+      if (p.category) {
+        counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }, [products]);
+
+  const categoryOptions = useMemo(() => {
+    const dynamic = Array.from(categoryCounts.keys()).sort((a, b) => a.localeCompare(b));
+    const merged = new Set<string>(['All', ...dynamic]);
+    for (const base of BASE_CATEGORY_OPTIONS) {
+      if (base === 'All' || categoryCounts.has(base)) merged.add(base);
     }
     return Array.from(merged);
-  }, [products]);
+  }, [categoryCounts]);
 
   const visibleProducts = useMemo(() => {
     const cleanQuery = searchQuery.trim().toLowerCase();
@@ -162,29 +173,39 @@ export function ShopPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div
-          className="flex flex-wrap items-center gap-1.5"
-          role="group"
-          aria-label="Filter by product category"
-        >
-          {categoryOptions.map((category) => {
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setSelectedCategory(category)}
-                className={`min-h-[44px] whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-medium transition-colors sm:min-h-[40px] ${
-                  active
-                    ? 'bg-forest text-cream'
-                    : 'border border-charcoal/15 bg-paper text-charcoal-muted hover:border-forest/40 hover:text-charcoal'
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
+      <div className="mt-8 flex flex-col gap-3 rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-1 flex-wrap items-center gap-3">
+          <div className="w-full sm:w-64">
+            <label htmlFor="category-filter" className="sr-only">
+              Filter by product category
+            </label>
+            <select
+              id="category-filter"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="min-h-[44px] w-full rounded-md border border-[#d6d6dc] bg-white px-3.5 text-sm font-medium text-charcoal focus:border-forest focus:outline-none sm:min-h-[40px]"
+            >
+              {categoryOptions.map((category) => {
+                const count =
+                  category === 'All' ? products.length : (categoryCounts.get(category) ?? 0);
+                return (
+                  <option key={category} value={category}>
+                    {category === 'All' ? `All Categories (${count})` : `${category} (${count})`}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
+
+          {selectedCategory !== 'All' && (
+            <button
+              type="button"
+              onClick={() => setSelectedCategory('All')}
+              className="text-xs font-semibold text-forest underline underline-offset-4 hover:text-forest-deep"
+            >
+              Clear category
+            </button>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
