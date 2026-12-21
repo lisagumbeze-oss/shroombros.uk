@@ -54,7 +54,13 @@ function StorefrontRoutes() {
     return <CheckoutPage />;
   }
   if (currentPath.startsWith('/shop/')) {
-    const slug = currentPath.slice('/shop/'.length);
+    const slug = currentPath.slice('/shop/'.length).replace(/\/+$/, '');
+    if (slug) {
+      return <ProductDetailPage slug={slug} />;
+    }
+  }
+  if (currentPath.startsWith('/product/')) {
+    const slug = currentPath.slice('/product/'.length).replace(/\/+$/, '');
     if (slug) {
       return <ProductDetailPage slug={slug} />;
     }
@@ -63,10 +69,20 @@ function StorefrontRoutes() {
     return <BlogPage />;
   }
   if (currentPath.startsWith('/blog/')) {
-    const slug = currentPath.slice('/blog/'.length);
+    const slug = currentPath.slice('/blog/'.length).replace(/\/+$/, '');
     if (slug) {
       return <BlogPostPage slug={slug} />;
     }
+  }
+  const cleanRootSlug = currentPath.replace(/^\/+|\/+$/g, '');
+  if (
+    cleanRootSlug === 'is-it-safe-to-mix-alcohol-with-psilocybin' ||
+    cleanRootSlug === 'blue-meanie-magic-mushrooms-everything-you-need-to-know' ||
+    cleanRootSlug === 'where-to-buy-dmt-vapes' ||
+    cleanRootSlug === 'golden-teacher-magic-mushrooms-everything-you-need-to-know' ||
+    cleanRootSlug === 'microdosing-magic-mushrooms'
+  ) {
+    return <BlogPostPage slug={cleanRootSlug} />;
   }
   if (currentPath === '/about' || currentPath === '/about-us') {
     return <AboutPage />;

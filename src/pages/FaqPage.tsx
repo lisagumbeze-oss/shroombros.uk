@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown, Sparkles } from 'lucide-react';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { setDynamicJsonLd } from '../lib/seo';
 import { SITE_CONFIG } from '../services/config';
 
 const FAQ_ITEMS = [
   {
     q: 'What is the minimum order value and shipping cost?',
-    a: `The minimum order value on Shroom Bros UK is £${SITE_CONFIG.minimumOrderGbp}.00 (GBP). UK Tracked Priority Shipping is £9.99 (and FREE on UK orders over £500). European Tracked Shipping is £19.99 and International Tracked Shipping is £29.99.`,
+    a: `The minimum order value on Shroom Bros UK is £${SITE_CONFIG.minimumOrderGbp}.00 (GBP). UK Tracked Priority Shipping is £9.99 (and FREE on UK orders over £500). European Tracked Shipping (Germany, Netherlands, Spain & EU) is £19.99 and International Tracked Shipping (USA, Canada, Australia & Worldwide) is £29.99.`,
+  },
+  {
+    q: 'Where can I buy magic mushrooms and shroom chocolate bars online with international delivery?',
+    a: 'You can order dried magic mushrooms (including Penis Envy, Blue Meanies, Makilla Gorilla, Albino MVP, and Golden Teachers), dark & milk shroom chocolate bars, gummies, microdosing capsules, and DMT vapes directly from Shroom Bros UK. We dispatch discreet tracked parcels across the UK, Europe (Germany, Netherlands, Spain), the USA, Canada, and Australia.',
   },
   {
     q: 'What payment methods do you accept?',
@@ -21,6 +26,14 @@ const FAQ_ITEMS = [
     a: 'Orders confirmed before 11am ship the same working day. Estimated delivery is 1–3 business days across the UK, 3–7 business days across Europe, and 5–12 business days internationally.',
   },
   {
+    q: 'Is it safe to mix alcohol with psilocybin mushrooms?',
+    a: 'Mixing alcohol with psilocybin mushrooms is generally discouraged because alcohol can dull mental clarity, increase nausea or dehydration, and make effects less predictable. Read our full guide "Is It Safe to Mix Alcohol With Psilocybin?" on the Shroom Bros UK Blog for harm-reduction details.',
+  },
+  {
+    q: 'What are Blue Meanie magic mushrooms and why do they bruise blue?',
+    a: 'Blue Meanie magic mushrooms are renowned for their high potency and distinctive blue bruising caused by the natural oxidation of psilocin when handled. Explore our Blue Meanie guide in the blog or browse our freeze-dried Blue Meanie strains in the Shop.',
+  },
+  {
     q: 'How can I track my order?',
     a: 'Once your order is placed, you receive a unique order reference (SB-UK-...) by email. You can check your live order status and courier tracking number anytime on our Track Your Order page, and we also email you automatically whenever your order status updates.',
   },
@@ -32,6 +45,22 @@ const FAQ_ITEMS = [
 
 export function FaqPage() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  useEffect(() => {
+    setDynamicJsonLd('faq', {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    });
+    return () => setDynamicJsonLd('faq', null);
+  }, []);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">

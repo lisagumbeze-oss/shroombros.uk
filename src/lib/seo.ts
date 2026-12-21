@@ -11,39 +11,39 @@ export interface RouteSeoConfig {
 
 const ROUTE_SEO_MAP: Record<string, Omit<RouteSeoConfig, 'canonicalPath'>> = {
   '/': {
-    title: 'Buy Magic Mushrooms UK | Shroom Chocolate, Gummies & Shop — Shroom Bros UK',
+    title: 'Buy Magic Mushrooms Online UK & Worldwide | Shroom Chocolate & Gummies — Shroom Bros UK',
     description:
-      "UK's #1 magic mushroom shop. Buy dried magic mushrooms, shroom chocolate bars, gummies & microdose capsules online with discreet tracked UK delivery & 5% OFF Crypto.",
+      'Shroom Bros UK (#1 magic mushroom shop). Buy dried magic mushrooms, shroom chocolate bars, gummies, microdose capsules & DMT vapes online. Discreet tracked UK, EU, US, Canada & Australia delivery + 5% OFF Crypto.',
   },
   '/shop': {
-    title: 'Shop Magic Mushrooms, Shroom Chocolates & Gummies UK | Shroom Bros UK',
+    title: 'Shop Magic Mushrooms, Shroom Chocolates & Psychedelic Edibles Online | Shroom Bros UK',
     description:
-      'Browse 220+ curated magic mushrooms, shroom chocolate bars, gummies, and wavy capsules at Shroom Bros UK. Min. order £100, 5% OFF Crypto & Free UK shipping over £500.',
+      'Order from 220+ dried magic mushrooms, dark & milk shroom chocolate bars, gummies, and microdosing capsules online. Tracked UK, Europe, US, Canada & Australia shipping + 5% OFF Crypto.',
   },
   '/product-category/shroom-chocolates': {
-    title: 'Magic Mushroom Chocolate Bars UK | Shroom Chocolate — Shroom Bros UK',
+    title: 'Magic Mushroom Chocolate Bars | Dark & Milk Shroom Chocolate Online — Shroom Bros UK',
     description:
-      'Shop artisan magic mushroom chocolate bars and shroom chocolates online in the UK. Discreet tracked UK delivery (Free over £500), bulk discounts up to 30% & 5% OFF Crypto.',
+      'Buy artisan magic mushroom chocolate bars and dark chocolate magic mushrooms online. Discreet tracked UK, EU (Germany, Netherlands, Spain), US, Canada & Australia shipping, up to 30% bulk savings & 5% OFF Crypto.',
   },
   '/product-category/shroom-gummies': {
-    title: 'Magic Mushroom Gummies & Shroom Edibles UK | Shroom Bros UK',
+    title: 'Magic Mushroom Gummies & Shroom Edibles Online | Shroom Bros UK',
     description:
-      'Buy fruit-infused magic mushroom gummies and shroom edibles online in the UK. Air-tight sealed, discreet tracked delivery, bulk discounts up to 30% & 5% OFF Crypto.',
+      'Buy fruit-infused magic mushroom gummies and shroom edibles online. Air-tight sealed, discreet tracked UK & worldwide delivery, bulk discounts up to 30% & 5% OFF Crypto.',
   },
   '/product-category/magic-mushrooms': {
-    title: 'Buy Dried Magic Mushrooms UK | Golden Teachers & Strains — Shroom Bros UK',
+    title: 'Buy Dried Magic Mushrooms Online | Penis Envy, Blue Meanies & Golden Teachers — Shroom Bros UK',
     description:
-      'Shop dried magic mushrooms online in the UK including Golden Teachers, Blue Meanies, Jedi Mind Fuck & Penis Envy. Discreet tracked UK dispatch & 5% OFF Crypto.',
+      'Order dried psilocybin magic mushrooms online including Penis Envy, Blue Meanies, Makilla Gorilla, Albino MVP & Golden Teachers. Tracked UK, EU & international shipping + 5% OFF Crypto.',
   },
   '/product-category/shroom-capsules': {
-    title: 'Microdose Shroom Capsules & Wavy Capsules UK | Shroom Bros UK',
+    title: 'Buy Microdosing Shroom Capsules & Wavy Capsules Online | Shroom Bros UK',
     description:
-      'Shop precision-dosed microdose shroom capsules and wavy capsules online in the UK. Fast discreet delivery, bulk discounts up to 30% & 5% OFF Crypto.',
+      'Shop precision-dosed microdosing mushrooms and wavy capsules online. Fast discreet UK & worldwide delivery, bulk discounts up to 30% & 5% OFF Crypto.',
   },
   '/product-category/dmt-vape': {
-    title: 'DMT Vape Pens & Cartridges UK | Shroom Bros UK',
+    title: 'Buy DMT Vape Pens & Cartridges Online | UK & Worldwide — Shroom Bros UK',
     description:
-      'Browse DMT vape pens, batteries, and cartridges at Shroom Bros UK. Discreet tracked UK, European & Worldwide shipping with 5% OFF Crypto.',
+      'Buy DMT vape pens, batteries, and cartridges online at Shroom Bros UK. Discreet tracked UK, European & Worldwide shipping (US, Canada, Australia) with automatic 5% OFF Crypto.',
   },
   '/product-category/merch': {
     title: 'Official Shroom Bros UK Merch & Shroom Shop Apparel',
@@ -91,9 +91,9 @@ const ROUTE_SEO_MAP: Record<string, Omit<RouteSeoConfig, 'canonicalPath'>> = {
       'Accepted payment methods at Shroom Bros UK: UK Bank Transfer (Faster Payments) and Cryptocurrency (BTC, ETH, LTC, Monero) with automatic 5% discount.',
   },
   '/shipping-policy': {
-    title: 'Shipping Policy — UK, European & International Delivery | Shroom Bros UK',
+    title: 'Shipping Policy — UK, Europe (DE/NL/ES) & Worldwide (US/CA/AU) | Shroom Bros UK',
     description:
-      'Discreet tracked UK shipping (£9.99, Free over £500), European shipping (£19.99), and International shipping (£29.99). Same-day dispatch before 11am.',
+      'Discreet tracked UK shipping (£9.99, Free over £500), European shipping to Germany, Netherlands, Spain & EU (£19.99), and International shipping to US, Canada & Australia (£29.99).',
   },
   '/returns-and-refund': {
     title: 'Returns & Refund Policy | Shroom Bros UK',
