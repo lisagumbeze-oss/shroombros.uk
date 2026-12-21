@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -32,26 +32,10 @@ interface HomeBlogPreview {
 }
 
 const TRUST_FEATURES = [
-  {
-    icon: Truck,
-    title: 'Free shipping',
-    subtitle: 'Free UK delivery on qualifying orders',
-  },
-  {
-    icon: Package,
-    title: 'Discreet packing',
-    subtitle: 'Unmarked tear-proof sealed parcels',
-  },
-  {
-    icon: Clock,
-    title: 'Daily Dispatch',
-    subtitle: 'Orders before 11am ship same day',
-  },
-  {
-    icon: Lock,
-    title: 'Secure payments',
-    subtitle: 'Card, Bank Transfer & Apple Pay',
-  },
+  { icon: Truck, title: 'Free shipping' },
+  { icon: Package, title: 'Discreet packing' },
+  { icon: Clock, title: 'Daily Dispatch' },
+  { icon: Lock, title: 'Secure payments' },
 ] as const;
 
 const TESTIMONIALS = [
@@ -89,22 +73,22 @@ const HOW_IT_WORKS = [
   {
     step: '01',
     title: 'Choose your products',
-    desc: 'Browse our online storefront and add your favourite merchandise & goods to your bag (£100 minimum order).',
+    desc: `Browse our online shop and add your favourite items to your bag (£${SITE_CONFIG.minimumOrderGbp} minimum order).`,
   },
   {
     step: '02',
-    title: 'Secure Payment',
-    desc: 'Complete checkout safely via Bank Transfer, Visa/Mastercard, Apple Pay, or supported payment methods.',
+    title: 'Pay securely online',
+    desc: 'Pay via Bank Transfer, Visa/Mastercard, Apple Pay, or supported payment methods.',
   },
   {
     step: '03',
-    title: 'Discreet UK Shipping',
-    desc: 'Every order is sealed in unmarked protective packaging and sent via tracked UK Priority delivery (1–3 business days).',
+    title: 'Discreet UK Priority Shipping',
+    desc: 'Every order is sealed in unmarked tear-proof packaging and delivered in 1–3 business days.',
   },
   {
     step: '04',
     title: 'Same-Day Dispatch',
-    desc: 'Orders confirmed before 11am are dispatched the same working day with full tracking notifications.',
+    desc: 'Orders confirmed before 11am ship the same working day with full courier tracking.',
   },
 ] as const;
 
@@ -114,16 +98,16 @@ const HOME_FAQS = [
     a: `The minimum order value on Shroom Bros UK is £${SITE_CONFIG.minimumOrderGbp}.00 (GBP). Spend over £150 and we dispatch your order UK-wide with complimentary tracked priority delivery.`,
   },
   {
-    q: '2. What makes Shroom Bros UK different?',
-    a: 'Shroom Bros United Kingdom started from two enthusiasts with a deep appreciation for mycology and botanical culture. We pair our curated UK catalogue and educational journal with discreet packaging and reliable nationwide fulfilment.',
+    q: '2. Why choose Shroom Bros UK?',
+    a: 'Shroom Bros United Kingdom started from two founders with a deep passion for mycology and botanical culture. We pair our wide curated UK catalogue with air-sealed protective packaging, responsive weekday & Saturday support, and reliable tracked UK dispatch.',
   },
   {
-    q: '3. How fast is UK delivery?',
+    q: '3. How fast is delivery across the United Kingdom?',
     a: 'We dispatch daily across England, Scotland, Wales, and Northern Ireland. Tracked UK delivery typically arrives within 1–3 business days in unmarked, air-sealed protective packaging.',
   },
   {
-    q: '4. Why order online from Shroom Bros UK?',
-    a: '1. Tracked UK delivery right to your doorstep (1–3 business days). 2. Air-sealed protective packaging so goods arrive fresh and untampered. 3. Responsive customer support Monday–Saturday via email and WhatsApp. 4. Unmarked, discreet outer parcels. 5. Orders completed before 11am ship the same working day.',
+    q: '4. What makes ordering online from Shroom Bros UK simple and discreet?',
+    a: '1. Express tracked delivery right to your doorstep (1–3 business days). 2. Air-sealed packages with protective lining so items arrive fresh and untampered. 3. Responsive customer support Monday–Saturday via email and WhatsApp. 4. Unmarked, discreet outer parcels. 5. Orders placed before 11am ship the same working day.',
   },
   {
     q: '5. How do I verify I am on the official website?',
@@ -131,11 +115,24 @@ const HOME_FAQS = [
   },
 ] as const;
 
+const PREFERRED_CATEGORY_ORDER = [
+  'MAGIC MUSHROOMS',
+  'SHROOM CHOCOLATES',
+  'SHROOM GUMMIES',
+  'SHROOM TEA',
+  'SHROOM CAPSULES',
+  'FREEZE DRIED MUSHROOMS',
+  'CONNOISSEUR BOX',
+  'SHROOM SYRUP',
+  'MERCH',
+];
+
 export function HomePage() {
   const { navigate } = useRouter();
-  const [featuredProducts, setFeaturedProducts] = useState<PublicProduct[]>([]);
+  const [allProducts, setAllProducts] = useState<PublicProduct[]>([]);
   const [latestPosts, setLatestPosts] = useState<HomeBlogPreview[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(true);
+  const [activeCategoryTab, setActiveCategoryTab] = useState<string>('');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const [email, setEmail] = useState('');
@@ -146,11 +143,10 @@ export function HomePage() {
 
   useEffect(() => {
     let active = true;
-    fetchPublishedCatalogueWithMeta()
+    fetchPublishedCatalogueWithMeta({ limit: 300 })
       .then((res) => {
         if (!active) return;
-        const featured = res.products.filter((p) => p.featured);
-        setFeaturedProducts((featured.length > 0 ? featured : res.products).slice(0, 8));
+        setAllProducts(res.products);
       })
       .catch(() => {})
       .finally(() => {
@@ -170,6 +166,62 @@ export function HomePage() {
       active = false;
     };
   }, []);
+
+  // Build ordered category showcase cards from live DB products
+  const categoryShowcase = useMemo(() => {
+    const map = new Map<string, { name: string; count: number; imageUrl: string; items: PublicProduct[] }>();
+    for (const p of allProducts) {
+      if (!p.category) continue;
+      const existing = map.get(p.category);
+      if (existing) {
+        existing.count++;
+        existing.items.push(p);
+        if (!existing.imageUrl && p.images[0]?.url) {
+          existing.imageUrl = p.images[0].url;
+        }
+      } else {
+        map.set(p.category, {
+          name: p.category,
+          count: 1,
+          imageUrl: p.images[0]?.url ?? '',
+          items: [p],
+        });
+      }
+    }
+    const list = Array.from(map.values());
+    list.sort((a, b) => {
+      const ia = PREFERRED_CATEGORY_ORDER.indexOf(a.name.toUpperCase());
+      const ib = PREFERRED_CATEGORY_ORDER.indexOf(b.name.toUpperCase());
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return b.count - a.count;
+    });
+    return list;
+  }, [allProducts]);
+
+  useEffect(() => {
+    if (!activeCategoryTab && categoryShowcase.length > 0) {
+      setActiveCategoryTab(categoryShowcase[0].name);
+    }
+  }, [activeCategoryTab, categoryShowcase]);
+
+  const activeCategoryItems = useMemo(() => {
+    const match = categoryShowcase.find((c) => c.name === activeCategoryTab);
+    return (match?.items ?? allProducts).slice(0, 8);
+  }, [activeCategoryTab, categoryShowcase, allProducts]);
+
+  const bestSellers = useMemo(() => {
+    const preferred = allProducts.filter((p) => p.category.toUpperCase() === 'MAGIC MUSHROOMS');
+    const source = preferred.length >= 8 ? preferred : allProducts;
+    return source.slice(0, 8);
+  }, [allProducts]);
+
+  const popularNow = useMemo(() => {
+    const usedIds = new Set(bestSellers.map((p) => p.id));
+    const remaining = allProducts.filter((p) => !usedIds.has(p.id));
+    return (remaining.length >= 4 ? remaining : allProducts).slice(0, 8);
+  }, [allProducts, bestSellers]);
 
   const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -246,12 +298,231 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 2. Popular in Our Store Now */}
+      {/* 2. Shop by Category Visual Showcase */}
+      {categoryShowcase.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold tracking-wider text-forest uppercase">
+                Browse Categories
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+                Shop by Category
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/shop')}
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:underline"
+            >
+              <span>All Categories ({categoryShowcase.length})</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {categoryShowcase.slice(0, 6).map((cat) => (
+              <button
+                key={cat.name}
+                type="button"
+                onClick={() => navigate(`/shop?category=${encodeURIComponent(cat.name)}`)}
+                className="group overflow-hidden rounded-xl border border-[#eaeaec] bg-white p-3 text-left transition-all hover:border-forest hover:shadow-md"
+              >
+                <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-[#f8f7fa] p-2">
+                  {cat.imageUrl ? (
+                    <img
+                      src={cat.imageUrl}
+                      alt={cat.name}
+                      loading="lazy"
+                      className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <span className="text-xs font-bold text-charcoal-muted">{cat.name}</span>
+                  )}
+                </div>
+                <p className="mt-2.5 truncate text-xs font-bold text-[#191919] group-hover:text-forest">
+                  {cat.name}
+                </p>
+                <p className="text-[11px] text-charcoal-muted">
+                  {cat.count} {cat.count === 1 ? 'product' : 'products'}
+                </p>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Interactive Category Product Explorer (Matching shroombros.co.uk category tabs) */}
+      <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold tracking-wider text-forest uppercase">
+                Explore Our Catalogue
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+                Featured by Category
+              </h2>
+            </div>
+
+            {categoryShowcase.length > 0 && (
+              <div className="flex items-center gap-2">
+                <label htmlFor="home-category-select" className="sr-only">
+                  Select category
+                </label>
+                <select
+                  id="home-category-select"
+                  value={activeCategoryTab}
+                  onChange={(e) => setActiveCategoryTab(e.target.value)}
+                  className="min-h-[42px] rounded-lg border border-[#d6d6dc] bg-white px-4 text-sm font-semibold text-[#191919] focus:border-forest focus:outline-none"
+                >
+                  {categoryShowcase.map((cat) => (
+                    <option key={cat.name} value={cat.name}>
+                      {cat.name} ({cat.count})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/shop?category=${encodeURIComponent(activeCategoryTab)}`)
+                  }
+                  className="inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-forest px-4 text-xs font-bold text-white hover:bg-forest-deep"
+                >
+                  <span>View All</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {loadingProducts ? (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, idx) => (
+                <div key={idx} className="h-80 animate-pulse rounded-xl border border-[#eaeaec] bg-white" />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {activeCategoryItems.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 4. We are SHROOM BROS UK — Editorial Section */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="text-xs font-bold tracking-wider text-forest uppercase">
+              We are SHROOM BROS
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-normal text-[#191919] sm:text-4xl">
+              Shroom Bros UK — Quality, Discretion &amp; Nationwide Delivery
+            </h2>
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-charcoal-muted">
+              <p>
+                Shroom Bros United Kingdom started from two founders with a strong passion for
+                mycology and botanical craft. What began as sharing knowledge and products with
+                friends grew into our dedicated UK online storefront at{' '}
+                <strong className="text-charcoal">{SITE_CONFIG.domain}</strong>.
+              </p>
+              <p>
+                We pair our curated UK catalogue with an ever-growing library of educational
+                articles covering botanical history, mindfulness, integration, and research — backed
+                by air-sealed protective packaging and tracked UK Priority shipping.
+              </p>
+              <p>
+                Need assistance with an order? Email our support team at{' '}
+                <a href={`mailto:${SITE_CONFIG.supportEmail}`} className="font-bold text-forest underline">
+                  {SITE_CONFIG.supportEmail}
+                </a>{' '}
+                Monday to Saturday, 9:00 am to 5:00 pm, or reach us directly on WhatsApp.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/shop')}
+                className="rounded-md bg-forest px-6 py-2.5 text-sm font-bold text-white hover:bg-forest-deep"
+              >
+                Explore Full Shop
+              </button>
+              <a
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md border border-[#25D366]/50 bg-white px-5 py-2.5 text-sm font-bold text-[#128C7E] hover:bg-[#25D366]/10"
+              >
+                <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="light-card overflow-hidden rounded-2xl p-6">
+              <h3 className="font-display text-xl text-[#191919]">How it works</h3>
+              <div className="mt-5 space-y-4">
+                {HOW_IT_WORKS.map((item) => (
+                  <div key={item.step} className="flex items-start gap-3.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">
+                      {item.step}
+                    </span>
+                    <div>
+                      <p className="text-sm font-bold text-[#191919]">{item.title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. What Our Customers Say */}
+      <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <p className="text-xs font-bold tracking-wider text-forest uppercase">1.5k+ Reviews</p>
+            <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+              What our customers say
+            </h2>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {TESTIMONIALS.map((item) => (
+              <article key={item.author} className="light-card flex flex-col justify-between rounded-xl p-5">
+                <div>
+                  <div className="flex items-center gap-0.5 text-[#f1b51e]">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="h-4 w-4 fill-current" aria-hidden="true" />
+                    ))}
+                  </div>
+                  <h3 className="mt-3 font-display text-base text-[#191919]">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-charcoal-muted">{item.quote}</p>
+                </div>
+                <div className="mt-4 border-t border-[#eaeaec] pt-3">
+                  <p className="text-xs font-bold text-[#191919]">{item.author}</p>
+                  <p className="text-[11px] text-charcoal-muted">{item.location}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Popular in Our Store Now */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-wider text-forest uppercase">
-              Verified UK Catalogue
+              Trending in UK
             </p>
             <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
               Popular in our store now
@@ -262,7 +533,7 @@ export function HomePage() {
             onClick={() => navigate('/shop')}
             className="inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:underline"
           >
-            <span>View Full Shop</span>
+            <span>Shop All {allProducts.length > 0 ? `${allProducts.length} Products` : 'Products'}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -275,119 +546,14 @@ export function HomePage() {
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredProducts.map((product) => (
+            {popularNow.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
       </section>
 
-      {/* 3. We are SHROOM BROS UK — Editorial Section */}
-      <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="text-xs font-bold tracking-wider text-forest uppercase">
-                About Shroom Bros UK
-              </p>
-              <h2 className="mt-2 font-display text-3xl font-normal text-[#191919] sm:text-4xl">
-                Shroom Bros is the #1 Place for Mycology Culture &amp; Merchandise Online
-              </h2>
-              <div className="mt-4 space-y-3 text-sm leading-relaxed text-charcoal-muted">
-                <p>
-                  Shroom Bros United Kingdom started from two founders with a deep passion for
-                  mycology, botanical craft, and psychedelic science. What began as sharing
-                  knowledge and goods with friends grew into our dedicated UK hub at{' '}
-                  <strong className="text-charcoal">{SITE_CONFIG.domain}</strong>.
-                </p>
-                <p>
-                  We pair our curated UK storefront catalogue with an ever-growing library of
-                  educational articles covering botanical history, mindfulness, integration, and
-                  research.
-                </p>
-                <p>
-                  If you need assistance with orders or enquiries, email our support team at{' '}
-                  <a href={`mailto:${SITE_CONFIG.supportEmail}`} className="font-bold text-forest underline">
-                    {SITE_CONFIG.supportEmail}
-                  </a>{' '}
-                  Monday to Saturday, 9:00 am to 5:00 pm, or reach us directly on WhatsApp.
-                </p>
-              </div>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate('/about')}
-                  className="rounded-md bg-forest px-5 py-2.5 text-sm font-bold text-white hover:bg-forest-deep"
-                >
-                  Read Our Story
-                </button>
-                <a
-                  href={SITE_CONFIG.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-md border border-[#25D366]/50 bg-white px-5 py-2.5 text-sm font-bold text-[#128C7E] hover:bg-[#25D366]/10"
-                >
-                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="light-card overflow-hidden rounded-2xl p-6">
-                <h3 className="font-display text-xl text-[#191919]">How it works</h3>
-                <div className="mt-5 space-y-4">
-                  {HOW_IT_WORKS.map((item) => (
-                    <div key={item.step} className="flex items-start gap-3.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-white">
-                        {item.step}
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-[#191919]">{item.title}</p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
-                          {item.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. What Our Customers Say */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <p className="text-xs font-bold tracking-wider text-forest uppercase">1.5k+ Reviews</p>
-          <h2 className="mt-1 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
-            What our customers say
-          </h2>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {TESTIMONIALS.map((item) => (
-            <article key={item.author} className="light-card flex flex-col justify-between rounded-xl p-5">
-              <div>
-                <div className="flex items-center gap-0.5 text-[#f1b51e]">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 fill-current" aria-hidden="true" />
-                  ))}
-                </div>
-                <h3 className="mt-3 font-display text-base text-[#191919]">{item.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-charcoal-muted">{item.quote}</p>
-              </div>
-              <div className="mt-4 border-t border-[#eaeaec] pt-3">
-                <p className="text-xs font-bold text-[#191919]">{item.author}</p>
-                <p className="text-[11px] text-charcoal-muted">{item.location}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. Frequently Asked Questions */}
+      {/* 7. Frequently Asked Questions */}
       <section className="border-y border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
@@ -430,7 +596,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. Learn on Our Blog */}
+      {/* 8. Learn on Our Blog */}
       {latestPosts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -490,7 +656,7 @@ export function HomePage() {
         </section>
       )}
 
-      {/* 7. Official Verification & Newsletter */}
+      {/* 9. Official Verification & Newsletter */}
       <section className="border-t border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div className="light-card rounded-2xl p-6 sm:p-8">
