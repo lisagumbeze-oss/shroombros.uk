@@ -208,7 +208,8 @@ function AppShell() {
       />
 
       <main id="main-content" className="flex-1">
-        {!currentPath.startsWith('/shop/') &&
+        {currentPath !== '/' &&
+          !currentPath.startsWith('/shop/') &&
           !currentPath.startsWith('/product/') &&
           !currentPath.startsWith('/blog/') && (
             <QuickAnswerBox currentPath={currentPath} />

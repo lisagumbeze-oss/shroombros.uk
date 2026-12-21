@@ -11,6 +11,7 @@ import {
   Star,
   Truck,
 } from 'lucide-react';
+import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { ProductCard } from '../components/ui/ProductCard';
 import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
 import { useRouter } from '../context/RouterContext';
@@ -254,31 +255,24 @@ export function HomePage() {
       {/* 1. Twilight Neon Rounded Hero Banner + Clean White Trust Strip */}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 lg:px-8">
-          <div className="relative flex min-h-[340px] flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#110a1e] px-6 py-14 text-center shadow-md sm:min-h-[420px] lg:min-h-[470px]">
-            <img
-              src="/hero-banner.jpg"
-              alt="Shroom Bros UK twilight neon hero banner"
-              className="absolute inset-0 h-full w-full object-cover object-center"
-            />
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/35 to-black/25"
-              aria-hidden="true"
-            />
-
-            <div className="relative z-10 mx-auto -mt-8 max-w-3xl sm:-mt-14">
-              <h1 className="font-sans text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.65)] sm:text-5xl">
-                Shop Best Shroom Bros UK
-              </h1>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => navigate('/shop')}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/85 bg-black/45 px-9 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition-all hover:border-forest hover:bg-forest"
-                >
-                  Shop Now
-                </button>
-              </div>
-            </div>
+          <div className="relative overflow-hidden rounded-2xl bg-[#110a1e] shadow-md">
+            <h1 className="sr-only">Shop Best Magic Mushrooms — Shroom Bros UK</h1>
+            <a
+              href="/shop"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate('/shop');
+              }}
+              aria-label="Shop Best Magic Mushrooms — Shop Now"
+              className="group block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            >
+              <img
+                src="/hero-banner.jpg"
+                alt="Shop Best Magic Mushrooms — Shroom Bros UK twilight neon hero banner"
+                fetchPriority="high"
+                className="block w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.01]"
+              />
+            </a>
           </div>
 
           {/* 4-Pillar Trust Bar on White (Cyan Icons matching reference) */}
@@ -296,6 +290,8 @@ export function HomePage() {
               );
             })}
           </div>
+
+          <QuickAnswerBox currentPath="/" inline />
         </div>
       </section>
 
@@ -621,6 +617,8 @@ export function HomePage() {
               );
             })}
           </div>
+
+          <QuickAnswerBox currentPath="/" inline />
         </div>
       </section>
 
