@@ -1064,3 +1064,24 @@ export const wholesaleInvoices = pgTable(
     index('idx_wholesale_invoices_status').on(table.status),
   ]
 );
+
+// --- 18: Database-Stored Media Assets (Images) ---
+
+export const mediaAssets = pgTable(
+  'media_assets',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    sourceUrl: text('source_url').notNull().unique(),
+    filename: text('filename').notNull().default('image'),
+    contentType: text('content_type').notNull().default('image/jpeg'),
+    sizeBytes: integer('size_bytes').notNull().default(0),
+    sha256: text('sha256').notNull(),
+    dataBase64: text('data_base64').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('idx_media_assets_sha256').on(table.sha256),
+  ]
+);

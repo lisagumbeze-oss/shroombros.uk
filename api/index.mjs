@@ -31,6 +31,7 @@ __export(schema_exports, {
   imageRightsStatusEnum: () => imageRightsStatusEnum,
   inventory: () => inventory,
   inventoryAdjustments: () => inventoryAdjustments,
+  mediaAssets: () => mediaAssets,
   newsletterStatusEnum: () => newsletterStatusEnum,
   newsletterSubscribers: () => newsletterSubscribers,
   orders: () => orders,
@@ -851,6 +852,22 @@ var wholesaleInvoices = pgTable(
   (table) => [
     index("idx_wholesale_invoices_created_at").on(table.createdAt),
     index("idx_wholesale_invoices_status").on(table.status)
+  ]
+);
+var mediaAssets = pgTable(
+  "media_assets",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    sourceUrl: text("source_url").notNull().unique(),
+    filename: text("filename").notNull().default("image"),
+    contentType: text("content_type").notNull().default("image/jpeg"),
+    sizeBytes: integer("size_bytes").notNull().default(0),
+    sha256: text("sha256").notNull(),
+    dataBase64: text("data_base64").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
+  },
+  (table) => [
+    index("idx_media_assets_sha256").on(table.sha256)
   ]
 );
 
@@ -14196,6 +14213,47 @@ function createApp(options) {
   };
   app.get("/sitemap.xml", handleSitemapRequest);
   app.get("/api/sitemap.xml", handleSitemapRequest);
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  app.get("/api/media/:id", async (req, res, next) => {
+    try {
+      const rawId = String(req.params.id ?? "").trim();
+      const id = rawId.replace(/\.[a-z0-9]{2,5}$/i, "");
+      if (!UUID_RE.test(id)) {
+        res.status(404).end();
+        return;
+      }
+      const db = getDb();
+      if (!db) {
+        res.status(503).end();
+        return;
+      }
+      const [asset] = await db.select({
+        contentType: mediaAssets.contentType,
+        sha256: mediaAssets.sha256,
+        dataBase64: mediaAssets.dataBase64
+      }).from(mediaAssets).where(eq12(mediaAssets.id, id)).limit(1);
+      if (!asset) {
+        res.status(404).end();
+        return;
+      }
+      const etag = `"${asset.sha256}"`;
+      res.removeHeader("Pragma");
+      res.removeHeader("Expires");
+      res.setHeader("Content-Type", asset.contentType || "image/jpeg");
+      res.setHeader("Cache-Control", "public, max-age=31536000, immutable, s-maxage=31536000");
+      res.setHeader("ETag", etag);
+      res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      if (req.headers["if-none-match"] === etag) {
+        res.status(304).end();
+        return;
+      }
+      const buf = Buffer.from(asset.dataBase64, "base64");
+      res.setHeader("Content-Length", String(buf.length));
+      res.status(200).send(buf);
+    } catch (err) {
+      next(err);
+    }
+  });
   app.get("/api/social-proof", publicFormRateLimiter, async (_req, res, next) => {
     try {
       const feed = await getSocialProofFeed();

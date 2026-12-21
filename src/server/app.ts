@@ -2,7 +2,7 @@ import { toNodeHandler } from 'better-auth/node';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
 import { desc, eq } from 'drizzle-orm';
 import { getDb } from '../db/client.ts';
-import { contactSubmissions } from '../db/schema.ts';
+import { contactSubmissions, mediaAssets } from '../db/schema.ts';
 import { checkDatabaseConnectivity } from '../db/client.ts';
 import {
   assignStaffRoleInDb,
@@ -2689,6 +2689,59 @@ export function createApp(options?: CreateAppOptions): Express {
 
   app.get('/sitemap.xml', handleSitemapRequest);
   app.get('/api/sitemap.xml', handleSitemapRequest);
+
+  // Public Database-Backed Media Delivery (immutable 1-year edge cache + ETag)
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  app.get('/api/media/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const rawId = String(req.params.id ?? '').trim();
+      const id = rawId.replace(/\.[a-z0-9]{2,5}$/i, '');
+      if (!UUID_RE.test(id)) {
+        res.status(404).end();
+        return;
+      }
+
+      const db = getDb();
+      if (!db) {
+        res.status(503).end();
+        return;
+      }
+
+      const [asset] = await db
+        .select({
+          contentType: mediaAssets.contentType,
+          sha256: mediaAssets.sha256,
+          dataBase64: mediaAssets.dataBase64,
+        })
+        .from(mediaAssets)
+        .where(eq(mediaAssets.id, id))
+        .limit(1);
+
+      if (!asset) {
+        res.status(404).end();
+        return;
+      }
+
+      const etag = `"${asset.sha256}"`;
+      res.removeHeader('Pragma');
+      res.removeHeader('Expires');
+      res.setHeader('Content-Type', asset.contentType || 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable, s-maxage=31536000');
+      res.setHeader('ETag', etag);
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+
+      if (req.headers['if-none-match'] === etag) {
+        res.status(304).end();
+        return;
+      }
+
+      const buf = Buffer.from(asset.dataBase64, 'base64');
+      res.setHeader('Content-Length', String(buf.length));
+      res.status(200).send(buf);
+    } catch (err) {
+      next(err);
+    }
+  });
 
   // Public sanitized recent-purchase / truthful store notices (zero PII)
   app.get('/api/social-proof', publicFormRateLimiter, async (_req: Request, res: Response, next: NextFunction) => {

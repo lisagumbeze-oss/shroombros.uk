@@ -153,7 +153,8 @@ export function applyRouteSeo(config: RouteSeoConfig): void {
     ? config.canonicalPath
     : `/${config.canonicalPath}`;
   const canonicalUrl = `${SITE_CONFIG.domain}${cleanPath === '/' ? '/' : cleanPath}`;
-  const ogImage = config.ogImage || `${SITE_CONFIG.domain}/og-image.png`;
+  const rawOgImage = config.ogImage || `${SITE_CONFIG.domain}/og-image.png`;
+  const ogImage = rawOgImage.startsWith('/') ? `${SITE_CONFIG.domain}${rawOgImage}` : rawOgImage;
 
   document.title = config.title;
   upsertMeta('name', 'description', config.description);

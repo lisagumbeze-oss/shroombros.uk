@@ -125,7 +125,7 @@ export function AboutPage() {
             <div className="space-y-4 lg:col-span-5">
               <div className="overflow-hidden rounded-2xl border border-[#eaeaec] bg-white p-4 shadow-sm">
                 <img
-                  src="https://shroombros.co.uk/wp-content/uploads/2025/04/banner-6.png"
+                  src="/api/media/ffe36fee-a277-454d-b582-2951385a5764"
                   alt="Shroom Bros UK Magic Mushroom Collection"
                   className="mx-auto max-h-[300px] w-auto object-contain"
                 />
@@ -133,7 +133,7 @@ export function AboutPage() {
 
               <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#eaeaec] bg-white p-5 shadow-2xs sm:flex-row">
                 <img
-                  src="https://shroombros.co.uk/wp-content/uploads/2025/04/testimonial.png"
+                  src="/api/media/c3cb25b7-dd1d-4431-8387-1aa77312f3c5"
                   alt="Verified Shroom Bros UK Customers"
                   className="h-12 w-auto object-contain"
                 />
