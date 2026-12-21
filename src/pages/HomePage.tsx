@@ -95,7 +95,7 @@ const HOW_IT_WORKS = [
 const HOME_FAQS = [
   {
     q: '1. Do you have free shipping and what is the minimum order?',
-    a: `The minimum order value on Shroom Bros UK is £${SITE_CONFIG.minimumOrderGbp}.00 (GBP). Spend over £150 and we dispatch your order UK-wide with complimentary tracked priority delivery.`,
+    a: `The minimum order value on Shroom Bros UK is £${SITE_CONFIG.minimumOrderGbp}.00 (GBP). Spend over £500 and we dispatch your order UK-wide with complimentary tracked priority delivery.`,
   },
   {
     q: '2. Why choose Shroom Bros UK?',

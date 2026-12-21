@@ -11432,7 +11432,7 @@ function createApp(options) {
         return;
       }
       const shippingLabel = shippingMethod === "europe" ? "European Shipping" : shippingMethod === "international" ? "International Shipping" : "UK Shipping";
-      const shippingGbp = shippingMethod === "europe" ? 19.99 : shippingMethod === "international" ? 29.99 : subtotalGbp >= 150 ? 0 : 9.99;
+      const shippingGbp = shippingMethod === "europe" ? 19.99 : shippingMethod === "international" ? 29.99 : subtotalGbp > 500 ? 0 : 9.99;
       const resolvedCountry = country || "United Kingdom";
       const totalGbp = Math.round((subtotalGbp + shippingGbp) * 100) / 100;
       const savedOrder = await createOrder({

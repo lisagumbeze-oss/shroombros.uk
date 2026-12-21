@@ -58,7 +58,7 @@ export function BagDrawer() {
 
         <div className="border-b border-charcoal/10 bg-cream-surface px-6 py-3 text-xs leading-relaxed text-charcoal-muted">
           Minimum order value is <strong className="text-forest">{formatGbp(minimumOrderGbp)}</strong>.
-          Spend over <strong className="text-charcoal">£150.00</strong> for free tracked UK Priority delivery.
+          Spend over <strong className="text-charcoal">£500.00</strong> for free tracked UK Priority delivery.
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">

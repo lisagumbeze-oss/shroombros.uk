@@ -2038,7 +2038,7 @@ export function createApp(options?: CreateAppOptions): Express {
           ? 19.99
           : shippingMethod === 'international'
             ? 29.99
-            : subtotalGbp >= 150
+            : subtotalGbp > 500
               ? 0
               : 9.99;
       const resolvedCountry = country || 'United Kingdom';

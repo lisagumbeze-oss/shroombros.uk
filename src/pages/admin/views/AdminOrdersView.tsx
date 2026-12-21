@@ -624,7 +624,7 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
                       const next = e.target.value as 'uk' | 'europe' | 'international';
                       setEditShippingMethod(next);
                       if (next === 'uk') {
-                        setEditShippingGbp(editingOrder.subtotalGbp >= 150 ? '0.00' : '9.99');
+                        setEditShippingGbp(editingOrder.subtotalGbp > 500 ? '0.00' : '9.99');
                       } else if (next === 'europe') {
                         setEditShippingGbp('19.99');
                       } else {

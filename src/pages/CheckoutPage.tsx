@@ -19,23 +19,81 @@ import { formatGbp } from '../shared/compliance';
 type PaymentMethod = 'bank_transfer' | 'crypto';
 type ShippingMethod = 'uk' | 'europe' | 'international';
 
-const SHIPPING_OPTIONS: Array<{
-  id: ShippingMethod;
-  title: string;
-  shortLabel: string;
-  subtitle: string;
-  icon: React.ComponentType<{ className?: string }>;
-  getCostGbp: (subtotalGbp: number) => number;
-}> = [
+const EUROPEAN_COUNTRIES = [
+  'Austria',
+  'Belgium',
+  'Bulgaria',
+  'Croatia',
+  'Cyprus',
+  'Czech Republic',
+  'Denmark',
+  'Estonia',
+  'Finland',
+  'France',
+  'Germany',
+  'Greece',
+  'Hungary',
+  'Iceland',
+  'Ireland',
+  'Italy',
+  'Latvia',
+  'Lithuania',
+  'Luxembourg',
+  'Malta',
+  'Netherlands',
+  'Norway',
+  'Poland',
+  'Portugal',
+  'Romania',
+  'Slovakia',
+  'Slovenia',
+  'Spain',
+  'Sweden',
+  'Switzerland',
+] as const;
+
+const INTERNATIONAL_COUNTRIES = [
+  'United States',
+  'Canada',
+  'Australia',
+  'New Zealand',
+  'Japan',
+  'Singapore',
+  'South Africa',
+  'United Arab Emirates',
+  'Brazil',
+  'Mexico',
+  'Other International',
+] as const;
+
+const EUROPEAN_COUNTRY_SET = new Set<string>(EUROPEAN_COUNTRIES);
+
+function resolveShippingMethodForCountry(country: string): ShippingMethod {
+  if (country === 'United Kingdom') return 'uk';
+  if (EUROPEAN_COUNTRY_SET.has(country)) return 'europe';
+  return 'international';
+}
+
+const SHIPPING_OPTIONS: Record<
+  ShippingMethod,
   {
+    id: ShippingMethod;
+    title: string;
+    shortLabel: string;
+    subtitle: string;
+    icon: React.ComponentType<{ className?: string }>;
+    getCostGbp: (subtotalGbp: number) => number;
+  }
+> = {
+  uk: {
     id: 'uk',
     title: 'UK Shipping (Tracked Priority)',
     shortLabel: 'UK Shipping',
-    subtitle: 'Discreet tracked delivery across the United Kingdom (1–3 business days). Free on orders £150+.',
+    subtitle: 'Discreet tracked delivery across the United Kingdom (1–3 business days). Free on orders over £500.',
     icon: Truck,
-    getCostGbp: (subtotal) => (subtotal >= 150 ? 0 : 9.99),
+    getCostGbp: (subtotal) => (subtotal > 500 ? 0 : 9.99),
   },
-  {
+  europe: {
     id: 'europe',
     title: 'European Shipping (Tracked EU Delivery)',
     shortLabel: 'European Shipping',
@@ -43,7 +101,7 @@ const SHIPPING_OPTIONS: Array<{
     icon: Globe,
     getCostGbp: () => 19.99,
   },
-  {
+  international: {
     id: 'international',
     title: 'International Shipping (Worldwide Tracked)',
     shortLabel: 'International Shipping',
@@ -51,7 +109,7 @@ const SHIPPING_OPTIONS: Array<{
     icon: Plane,
     getCostGbp: () => 29.99,
   },
-];
+};
 
 const PAYMENT_OPTIONS: Array<{
   id: PaymentMethod;
@@ -86,12 +144,12 @@ export function CheckoutPage() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [country, setCountry] = useState('United Kingdom');
+  const [selectedCountry, setSelectedCountry] = useState('United Kingdom');
+  const [customCountry, setCustomCountry] = useState('');
   const [addressLine1, setAddressLine1] = useState('');
   const [city, setCity] = useState('');
   const [postcode, setPostcode] = useState('');
   const [notes, setNotes] = useState('');
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>('uk');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank_transfer');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,24 +162,21 @@ export function CheckoutPage() {
     email: string;
   } | null>(null);
 
-  const selectedShipping =
-    SHIPPING_OPTIONS.find((opt) => opt.id === shippingMethod) ?? SHIPPING_OPTIONS[0];
+  const shippingMethod = resolveShippingMethodForCountry(selectedCountry);
+  const selectedShipping = SHIPPING_OPTIONS[shippingMethod];
   const shippingGbp = selectedShipping.getCostGbp(subtotalGbp);
   const totalGbp = subtotalGbp + shippingGbp;
-
-  const handleShippingChange = (method: ShippingMethod) => {
-    setShippingMethod(method);
-    if (method === 'uk') {
-      setCountry('United Kingdom');
-    } else if (country === 'United Kingdom') {
-      setCountry('');
-    }
-  };
+  const resolvedCountry =
+    selectedCountry === 'Other International' ? customCountry.trim() : selectedCountry;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!meetsMinimumOrder) {
       setError(`Minimum order is ${formatGbp(minimumOrderGbp)}.`);
+      return;
+    }
+    if (!resolvedCountry) {
+      setError('Please enter your destination country.');
       return;
     }
     setSubmitting(true);
@@ -133,7 +188,7 @@ export function CheckoutPage() {
         body: JSON.stringify({
           fullName: fullName.trim(),
           email: email.trim(),
-          country: country.trim() || (shippingMethod === 'uk' ? 'United Kingdom' : ''),
+          country: resolvedCountry,
           addressLine1: addressLine1.trim(),
           city: city.trim(),
           postcode: postcode.trim(),
@@ -285,49 +340,7 @@ export function CheckoutPage() {
         {/* Left: Delivery, Shipping & Payment Form */}
         <form onSubmit={handleSubmit} className="space-y-6 lg:col-span-7">
           <div className="light-card rounded-2xl p-6 sm:p-8">
-            <h2 className="font-display text-xl text-[#191919]">1. Shipping Method</h2>
-            <div className="mt-4 space-y-3">
-              {SHIPPING_OPTIONS.map((opt) => {
-                const Icon = opt.icon;
-                const selected = shippingMethod === opt.id;
-                const cost = opt.getCostGbp(subtotalGbp);
-                return (
-                  <label
-                    key={opt.id}
-                    className={`flex cursor-pointer items-start justify-between gap-3.5 rounded-xl border p-4 transition-all ${
-                      selected
-                        ? 'border-forest bg-[#fdf3f9]/60 ring-1 ring-forest/25'
-                        : 'border-[#eaeaec] bg-white hover:border-forest/40'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3.5">
-                      <input
-                        type="radio"
-                        name="shippingMethod"
-                        value={opt.id}
-                        checked={selected}
-                        onChange={() => handleShippingChange(opt.id)}
-                        className="mt-1 h-4 w-4 accent-forest"
-                      />
-                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
-                      <div>
-                        <p className="text-sm font-bold text-[#191919]">{opt.title}</p>
-                        <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
-                          {opt.subtitle}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-full bg-[#f8f7fa] px-2.5 py-1 text-xs font-extrabold text-[#191919] tabular-nums">
-                      {cost === 0 ? 'Free' : formatGbp(cost)}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="light-card rounded-2xl p-6 sm:p-8">
-            <h2 className="font-display text-xl text-[#191919]">2. Delivery Details</h2>
+            <h2 className="font-display text-xl text-[#191919]">1. Delivery Details</h2>
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label htmlFor="chk-name" className="block text-xs font-bold text-charcoal">
@@ -363,22 +376,52 @@ export function CheckoutPage() {
                 <label htmlFor="chk-country" className="block text-xs font-bold text-charcoal">
                   Country / Region *
                 </label>
-                <input
+                <select
                   id="chk-country"
-                  type="text"
                   required
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  placeholder={
-                    shippingMethod === 'uk'
-                      ? 'United Kingdom'
-                      : shippingMethod === 'europe'
-                        ? 'e.g. Germany, France, Netherlands, Ireland'
-                        : 'e.g. United States, Australia, Canada'
-                  }
+                  value={selectedCountry}
+                  onChange={(e) => setSelectedCountry(e.target.value)}
                   className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
-                />
+                >
+                  <optgroup label="United Kingdom">
+                    <option value="United Kingdom">United Kingdom</option>
+                  </optgroup>
+                  <optgroup label="Europe">
+                    {EUROPEAN_COUNTRIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="International">
+                    {INTERNATIONAL_COUNTRIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <p className="mt-1 text-[11px] text-charcoal-muted">
+                  Your selected country automatically sets the available shipping method below.
+                </p>
               </div>
+
+              {selectedCountry === 'Other International' && (
+                <div className="sm:col-span-2">
+                  <label htmlFor="chk-custom-country" className="block text-xs font-bold text-charcoal">
+                    Enter Your Country *
+                  </label>
+                  <input
+                    id="chk-custom-country"
+                    type="text"
+                    required
+                    value={customCountry}
+                    onChange={(e) => setCustomCountry(e.target.value)}
+                    placeholder="Enter destination country"
+                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                  />
+                </div>
+              )}
 
               <div className="sm:col-span-2">
                 <label htmlFor="chk-addr" className="block text-xs font-bold text-charcoal">
@@ -438,6 +481,46 @@ export function CheckoutPage() {
                   className="mt-1.5 w-full rounded-xl border border-[#d6d6dc] bg-white p-3 text-sm text-charcoal focus:border-forest focus:outline-none"
                 />
               </div>
+            </div>
+          </div>
+
+          <div className="light-card rounded-2xl p-6 sm:p-8">
+            <h2 className="font-display text-xl text-[#191919]">2. Shipping Method</h2>
+            <p className="mt-1 text-xs text-charcoal-muted">
+              Showing shipping option for{' '}
+              <strong className="text-[#191919]">
+                {resolvedCountry || selectedCountry}
+              </strong>
+              .
+            </p>
+            <div className="mt-4">
+              {(() => {
+                const Icon = selectedShipping.icon;
+                return (
+                  <div className="flex items-start justify-between gap-3.5 rounded-xl border border-forest bg-[#fdf3f9]/60 p-4 ring-1 ring-forest/25">
+                    <div className="flex items-start gap-3.5">
+                      <input
+                        type="radio"
+                        name="shippingMethod"
+                        value={selectedShipping.id}
+                        checked
+                        readOnly
+                        className="mt-1 h-4 w-4 accent-forest"
+                      />
+                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-forest" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-bold text-[#191919]">{selectedShipping.title}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-charcoal-muted">
+                          {selectedShipping.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-xs font-extrabold text-[#191919] shadow-2xs tabular-nums">
+                      {shippingGbp === 0 ? 'Free' : formatGbp(shippingGbp)}
+                    </span>
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
