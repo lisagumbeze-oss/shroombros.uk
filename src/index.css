@@ -48,6 +48,31 @@
   }
 }
 
+@keyframes sb-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.sb-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sb-marquee 26s linear infinite;
+}
+
+.sb-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-marquee-track {
+    animation: none;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
