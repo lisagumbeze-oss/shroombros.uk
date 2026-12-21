@@ -31,6 +31,7 @@ import { ReturnsRefundPage } from './pages/ReturnsRefundPage';
 import { ShopPage } from './pages/ShopPage';
 import { TermsPage } from './pages/TermsPage';
 import { TrackOrderPage } from './pages/TrackOrderPage';
+import { WholesalePage } from './pages/WholesalePage';
 
 function StorefrontRoutes() {
   const { currentPath, navigate } = useRouter();
@@ -40,6 +41,9 @@ function StorefrontRoutes() {
   }
   if (currentPath === '/shop' || currentPath.startsWith('/product-category/')) {
     return <ShopPage />;
+  }
+  if (currentPath === '/wholesale' || currentPath === '/bulk-orders') {
+    return <WholesalePage />;
   }
   if (currentPath === '/checkout') {
     return <CheckoutPage />;

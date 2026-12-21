@@ -138,6 +138,7 @@ export function CheckoutPage() {
   const {
     items,
     subtotalGbp,
+    totalBulkSavingsGbp,
     minimumOrderGbp,
     meetsMinimumOrder,
     remainingForMinimumOrderGbp,
@@ -206,8 +207,13 @@ export function CheckoutPage() {
           items: items.map((item) => ({
             sku: item.sku,
             name: item.name,
-            variantLabel: item.variantLabel,
+            variantLabel:
+              item.discountPercent > 0
+                ? `${item.variantLabel} (${item.tierLabel} -${item.discountPercent}%)`
+                : item.variantLabel,
             quantity: item.quantity,
+            basePriceGbp: item.basePriceGbp,
+            salePriceGbp: item.salePriceGbp,
             unitPriceGbp: item.unitPriceGbp,
           })),
         }),
@@ -660,6 +666,12 @@ export function CheckoutPage() {
                 <span>Subtotal</span>
                 <span className="font-semibold text-[#191919]">{formatGbp(subtotalGbp)}</span>
               </div>
+              {totalBulkSavingsGbp > 0 && (
+                <div className="flex justify-between text-emerald-700">
+                  <span className="font-semibold">Wholesale Tier Savings Included</span>
+                  <span className="font-bold">-{formatGbp(totalBulkSavingsGbp)}</span>
+                </div>
+              )}
               {cryptoDiscountGbp > 0 && (
                 <div className="flex justify-between text-emerald-700">
                   <span className="font-semibold">5% Crypto Discount</span>

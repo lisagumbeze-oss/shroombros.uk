@@ -5,13 +5,15 @@ import { useRouter } from '../../context/RouterContext';
 import { SITE_CONFIG } from '../../services/config';
 import { formatGbpOrEnquiry, getProductPriceDisplay } from '../../shared/compliance';
 import type { PublicProduct } from '../../shared/types';
+import { getLowestBulkUnitPriceGbp } from '../../shared/wholesale';
 import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface ProductCardProps {
   product: PublicProduct;
+  showWholesalePricing?: boolean;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, showWholesalePricing = false }: ProductCardProps) {
   const { navigate } = useRouter();
   const { addToBag } = useBag();
   const [justAdded, setJustAdded] = useState(false);
@@ -27,6 +29,13 @@ export function ProductCard({ product }: ProductCardProps) {
   const canQuickAdd = Boolean(
     defaultVariant && !product.enquiryOnly && addablePrice !== null && addablePrice > 0
   );
+  const lowestBulkPrice =
+    canQuickAdd && addablePrice !== null
+      ? getLowestBulkUnitPriceGbp(
+          defaultVariant?.priceGbp ?? addablePrice,
+          defaultVariant?.salePriceGbp ?? product.salePriceGbp
+        )
+      : null;
 
   const productUrl = `${SITE_CONFIG.domain}/shop/${product.slug}`;
   const whatsappMessage = encodeURIComponent(
@@ -65,6 +74,11 @@ export function ProductCard({ product }: ProductCardProps) {
             Sale
           </span>
         )}
+        {canQuickAdd && (
+          <span className="absolute top-2.5 right-2.5 z-10 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-white uppercase">
+            Bulk -15%
+          </span>
+        )}
         {primaryImage?.url ? (
           <img
             src={primaryImage.url}
@@ -101,9 +115,11 @@ export function ProductCard({ product }: ProductCardProps) {
           <div className="mt-2 flex min-w-0 items-center justify-between gap-2 border-t border-[#eaeaec] pt-2.5">
             <div className="flex min-w-0 items-baseline gap-1.5 tabular-nums">
               <span className="truncate text-sm font-extrabold text-[#191919]">
-                {priceDisplay.label}
+                {showWholesalePricing && lowestBulkPrice !== null
+                  ? `From ${formatGbpOrEnquiry(lowestBulkPrice, false)}`
+                  : priceDisplay.label}
               </span>
-              {priceDisplay.hasSale && priceDisplay.strikePrice !== null && (
+              {!showWholesalePricing && priceDisplay.hasSale && priceDisplay.strikePrice !== null && (
                 <span className="text-xs text-charcoal-muted line-through">
                   {formatGbpOrEnquiry(priceDisplay.strikePrice, false)}
                 </span>

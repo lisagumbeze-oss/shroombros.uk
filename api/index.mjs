@@ -7725,6 +7725,77 @@ async function getSocialProofFeed() {
   return payload;
 }
 
+// src/shared/wholesale.ts
+var WHOLESALE_CONFIG = {
+  enabled: true,
+  moq: 10,
+  maxLineQty: 500,
+  stackWithSale: false,
+  tiers: [
+    { id: "retail", label: "Retail", minQty: 1, maxQty: 9, discountPercent: 0 },
+    { id: "bulk-1", label: "Bulk Tier 1", minQty: 10, maxQty: 49, discountPercent: 5 },
+    { id: "bulk-2", label: "Bulk Tier 2", minQty: 50, maxQty: 99, discountPercent: 10 },
+    { id: "bulk-3", label: "Bulk Tier 3", minQty: 100, maxQty: null, discountPercent: 15 }
+  ]
+};
+function toPence(gbp) {
+  return Math.round(gbp * 100);
+}
+function fromPence(pence) {
+  return Math.round(pence) / 100;
+}
+function getTierForQty(qty) {
+  const safeQty = Math.max(1, Math.floor(qty));
+  for (let i = WHOLESALE_CONFIG.tiers.length - 1; i >= 0; i--) {
+    const tier = WHOLESALE_CONFIG.tiers[i];
+    if (safeQty >= tier.minQty) {
+      return tier;
+    }
+  }
+  return WHOLESALE_CONFIG.tiers[0];
+}
+function getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, qty) {
+  const tier = getTierForQty(qty);
+  const basePence = Math.max(0, toPence(basePriceGbp));
+  const salePence = typeof salePriceGbp === "number" && Number.isFinite(salePriceGbp) && salePriceGbp > 0 ? toPence(salePriceGbp) : null;
+  const effectiveRetailPence = salePence !== null && salePence < basePence ? salePence : basePence;
+  if (!WHOLESALE_CONFIG.enabled || tier.discountPercent <= 0) {
+    return {
+      unitPricePence: effectiveRetailPence,
+      regularUnitPricePence: effectiveRetailPence,
+      tier,
+      appliedDiscountPercent: 0
+    };
+  }
+  const discountBasePence = WHOLESALE_CONFIG.stackWithSale ? effectiveRetailPence : basePence;
+  const tieredPence = Math.round(discountBasePence * (100 - tier.discountPercent) / 100);
+  const finalUnitPence = Math.min(effectiveRetailPence, tieredPence);
+  const effectiveDiscountPct = effectiveRetailPence > 0 ? Math.round((effectiveRetailPence - finalUnitPence) / effectiveRetailPence * 100) : 0;
+  return {
+    unitPricePence: finalUnitPence,
+    regularUnitPricePence: effectiveRetailPence,
+    tier,
+    appliedDiscountPercent: effectiveDiscountPct > 0 ? tier.discountPercent : 0
+  };
+}
+function getLineTotalGbp(basePriceGbp, salePriceGbp, qty) {
+  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
+  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, safeQty);
+  const lineTotalPence = calc.unitPricePence * safeQty;
+  const regularLineTotalPence = calc.regularUnitPricePence * safeQty;
+  const savingsPence = Math.max(0, regularLineTotalPence - lineTotalPence);
+  return {
+    quantity: safeQty,
+    unitPriceGbp: fromPence(calc.unitPricePence),
+    regularUnitPriceGbp: fromPence(calc.regularUnitPricePence),
+    lineTotalGbp: fromPence(lineTotalPence),
+    regularLineTotalGbp: fromPence(regularLineTotalPence),
+    savingsGbp: fromPence(savingsPence),
+    discountPercent: calc.appliedDiscountPercent,
+    tierLabel: calc.tier.label
+  };
+}
+
 // src/server/repositories/governanceRepository.ts
 import { and as and8, desc as desc7, eq as eq9, ilike as ilike5, inArray as inArray5, or as or5 } from "drizzle-orm";
 function assertDbConfigured2() {
@@ -12704,16 +12775,22 @@ function createApp(options) {
       const lines = [];
       const orderItems = [];
       for (const item of rawItems) {
-        const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity ?? 1))));
-        const unit = Number(item.unitPriceGbp ?? 0);
-        if (!Number.isFinite(unit) || unit <= 0) continue;
-        subtotalGbp += unit * qty;
+        const qty = Math.max(
+          1,
+          Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(item.quantity ?? 1)))
+        );
+        const rawBase = Number(item.basePriceGbp ?? item.unitPriceGbp ?? 0);
+        const rawSale = item.salePriceGbp !== void 0 && item.salePriceGbp !== null ? Number(item.salePriceGbp) : null;
+        if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
+        const tiered = getLineTotalGbp(rawBase, rawSale, qty);
+        subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? "Product");
         const variantLabel = String(item.variantLabel ?? "Standard");
         const sku = String(item.sku ?? "ITEM");
-        orderItems.push({ sku, name, variantLabel, quantity: qty, unitPriceGbp: unit });
-        lines.push(`${qty}x ${name} (${variantLabel}) @ \xA3${unit.toFixed(2)}`);
+        orderItems.push({ sku, name, variantLabel, quantity: qty, unitPriceGbp: tiered.unitPriceGbp });
+        lines.push(`${qty}x ${name} (${variantLabel}) @ \xA3${tiered.unitPriceGbp.toFixed(2)}`);
       }
+      subtotalGbp = Math.round(subtotalGbp * 100) / 100;
       if (subtotalGbp < 100) {
         res.status(400).json({ accepted: false, error: "Minimum order value is \xA3100.00 (GBP)." });
         return;
@@ -12942,6 +13019,48 @@ function createApp(options) {
         supportEmail: "support@shroombros.uk",
         emailDispatch: result.emailDispatch,
         message: result.message
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+  app.post("/api/wholesale-inquiry", publicFormRateLimiter, async (req, res, next) => {
+    try {
+      const body = req.body ?? {};
+      if (typeof body.website === "string" && body.website.trim().length > 0) {
+        res.status(200).json({ accepted: true, message: "Thank you for your wholesale inquiry." });
+        return;
+      }
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+      const productInterest = typeof body.productInterest === "string" ? body.productInterest.trim() : "";
+      const estimatedQuantity = typeof body.estimatedQuantity === "string" ? body.estimatedQuantity.trim() : "";
+      const message = typeof body.message === "string" ? body.message.trim() : "";
+      if (name.length < 2 || !email.includes("@") || message.length < 10) {
+        res.status(400).json({
+          accepted: false,
+          error: "Please provide your name, a valid email address, and details about your bulk order (min 10 characters)."
+        });
+        return;
+      }
+      const formattedMessage = [
+        `[Wholesale / Large-Order Inquiry]`,
+        phone ? `Phone / WhatsApp: ${phone}` : "",
+        productInterest ? `Product Interest: ${productInterest}` : "",
+        estimatedQuantity ? `Estimated Quantity: ${estimatedQuantity}` : "",
+        `Details: ${message}`
+      ].filter(Boolean).join("\n");
+      const result = await recordContactSubmission({
+        name,
+        email,
+        topic: "Wholesale & Bulk Inquiry",
+        message: formattedMessage
+      });
+      res.status(200).json({
+        accepted: result.accepted,
+        referenceCode: result.referenceCode,
+        message: result.accepted ? `Wholesale inquiry received (${result.referenceCode}). Our UK wholesale team will reply via support@shroombros.uk.` : result.message
       });
     } catch (err) {
       next(err);

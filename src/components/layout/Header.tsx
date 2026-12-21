@@ -13,9 +13,10 @@ interface HeaderProps {
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Shop', href: '/shop' },
+  { label: 'Wholesale', href: '/wholesale', highlight: true },
   { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog-news' },
-  { label: 'Buy Crypto', href: '/how-to-pay-with-crypto', highlight: true },
+  { label: 'Buy Crypto', href: '/how-to-pay-with-crypto' },
   { label: 'Track Order', href: '/track-your-order' },
   { label: 'Contact', href: '/contact-us' },
 ] as const;

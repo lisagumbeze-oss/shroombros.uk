@@ -656,6 +656,32 @@ export function HomePage() {
         </section>
       )}
 
+      {/* Wholesale & Bulk Savings Banner */}
+      <section data-reveal="fade-up" className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="hero-light-banner flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#eaeaec] p-6 sm:flex-row sm:items-center sm:p-10">
+          <div>
+            <span className="inline-block rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold tracking-wider text-emerald-800 uppercase">
+              Public Wholesale · Save Up to 15%
+            </span>
+            <h2 className="mt-3 font-display text-2xl font-normal text-[#191919] sm:text-3xl">
+              Buying in Bulk? Unlock Tiered Wholesale Pricing
+            </h2>
+            <p className="mt-2 max-w-xl text-sm text-charcoal-muted">
+              Order 10+ units for 5% OFF, 50+ for 10% OFF, and 100+ for 15% OFF — automatically
+              applied in your bag with zero account approval needed.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/wholesale')}
+            className="sb-btn-press inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm hover:bg-forest-deep"
+          >
+            <span>Open Wholesale Builder</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+
       {/* 9. Official Verification & Newsletter */}
       <section data-reveal="fade-up" className="border-t border-[#eaeaec] bg-[#f8f7fa] py-14">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">

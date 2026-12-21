@@ -70,6 +70,7 @@ import {
   type OrderStatus,
 } from './repositories/ordersRepository.ts';
 import { getSocialProofFeed } from './repositories/socialProofRepository.ts';
+import { getLineTotalGbp, WHOLESALE_CONFIG } from '../shared/wholesale.ts';
 import {
   bulkTransitionProductWorkflowsInDb,
   editMaterialComplianceFieldsInDb,
@@ -2017,16 +2018,26 @@ export function createApp(options?: CreateAppOptions): Express {
         unitPriceGbp: number;
       }> = [];
       for (const item of rawItems as Array<Record<string, unknown>>) {
-        const qty = Math.max(1, Math.min(20, Math.floor(Number(item.quantity ?? 1))));
-        const unit = Number(item.unitPriceGbp ?? 0);
-        if (!Number.isFinite(unit) || unit <= 0) continue;
-        subtotalGbp += unit * qty;
+        const qty = Math.max(
+          1,
+          Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(item.quantity ?? 1)))
+        );
+        const rawBase = Number(item.basePriceGbp ?? item.unitPriceGbp ?? 0);
+        const rawSale =
+          item.salePriceGbp !== undefined && item.salePriceGbp !== null
+            ? Number(item.salePriceGbp)
+            : null;
+        if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
+        // Recompute authoritative tiered unit price on the server
+        const tiered = getLineTotalGbp(rawBase, rawSale, qty);
+        subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? 'Product');
         const variantLabel = String(item.variantLabel ?? 'Standard');
         const sku = String(item.sku ?? 'ITEM');
-        orderItems.push({ sku, name, variantLabel, quantity: qty, unitPriceGbp: unit });
-        lines.push(`${qty}x ${name} (${variantLabel}) @ £${unit.toFixed(2)}`);
+        orderItems.push({ sku, name, variantLabel, quantity: qty, unitPriceGbp: tiered.unitPriceGbp });
+        lines.push(`${qty}x ${name} (${variantLabel}) @ £${tiered.unitPriceGbp.toFixed(2)}`);
       }
+      subtotalGbp = Math.round(subtotalGbp * 100) / 100;
 
       if (subtotalGbp < 100) {
         res.status(400).json({ accepted: false, error: 'Minimum order value is £100.00 (GBP).' });
@@ -2292,6 +2303,60 @@ export function createApp(options?: CreateAppOptions): Express {
         supportEmail: 'support@shroombros.uk',
         emailDispatch: result.emailDispatch,
         message: result.message,
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Wholesale large-order inquiry endpoint (rate-limited + honeypot protected)
+  app.post('/api/wholesale-inquiry', publicFormRateLimiter, async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      // Honeypot check: bots fill hidden 'website' field
+      if (typeof body.website === 'string' && body.website.trim().length > 0) {
+        res.status(200).json({ accepted: true, message: 'Thank you for your wholesale inquiry.' });
+        return;
+      }
+
+      const name = typeof body.name === 'string' ? body.name.trim() : '';
+      const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+      const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+      const productInterest = typeof body.productInterest === 'string' ? body.productInterest.trim() : '';
+      const estimatedQuantity = typeof body.estimatedQuantity === 'string' ? body.estimatedQuantity.trim() : '';
+      const message = typeof body.message === 'string' ? body.message.trim() : '';
+
+      if (name.length < 2 || !email.includes('@') || message.length < 10) {
+        res.status(400).json({
+          accepted: false,
+          error: 'Please provide your name, a valid email address, and details about your bulk order (min 10 characters).',
+        });
+        return;
+      }
+
+      const formattedMessage = [
+        `[Wholesale / Large-Order Inquiry]`,
+        phone ? `Phone / WhatsApp: ${phone}` : '',
+        productInterest ? `Product Interest: ${productInterest}` : '',
+        estimatedQuantity ? `Estimated Quantity: ${estimatedQuantity}` : '',
+        `Details: ${message}`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      const result = await recordContactSubmission({
+        name,
+        email,
+        topic: 'Wholesale & Bulk Inquiry',
+        message: formattedMessage,
+      });
+
+      res.status(200).json({
+        accepted: result.accepted,
+        referenceCode: result.referenceCode,
+        message: result.accepted
+          ? `Wholesale inquiry received (${result.referenceCode}). Our UK wholesale team will reply via support@shroombros.uk.`
+          : result.message,
       });
     } catch (err) {
       next(err);

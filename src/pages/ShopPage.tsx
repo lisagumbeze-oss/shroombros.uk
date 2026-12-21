@@ -36,6 +36,7 @@ export function ShopPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [searchQuery, setSearchQuery] = useState<string>(initialQuery);
   const [sortMode, setSortMode] = useState<SortMode>('featured');
+  const [wholesaleView, setWholesaleView] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [products, setProducts] = useState<PublicProduct[]>([]);
   const [loading, setLoading] = useState(true);
@@ -186,17 +187,38 @@ export function ShopPage() {
                 Discreet UK, European &amp; International tracked delivery · Minimum order £
                 {SITE_CONFIG.minimumOrderGbp}.00 · Same-day dispatch on orders before 11am.
               </p>
-              <div className="mt-3.5 inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900">
-                <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
-                  5% OFF
-                </span>
-                <span>
-                  Save 5% automatically at checkout when paying with Cryptocurrency (BTC / ETH / LTC / Monero)
-                </span>
+              <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900">
+                  <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-white uppercase">
+                    5% OFF
+                  </span>
+                  <span>
+                    Save 5% automatically at checkout when paying with Cryptocurrency
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate('/wholesale')}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-forest/25 bg-[#fdf3f9] px-3.5 py-2 text-xs font-bold text-forest transition-colors hover:bg-forest hover:text-white"
+                >
+                  <span>Buying in bulk? Save up to 15% on Wholesale →</span>
+                </button>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs text-charcoal-muted tabular-nums">
+              <button
+                type="button"
+                aria-pressed={wholesaleView}
+                onClick={() => setWholesaleView((v) => !v)}
+                className={`rounded-lg border px-3.5 py-2 text-xs font-bold transition-colors ${
+                  wholesaleView
+                    ? 'border-emerald-600 bg-emerald-600 text-white shadow-2xs'
+                    : 'border-[#eaeaec] bg-white text-[#191919] hover:border-forest hover:text-forest'
+                }`}
+              >
+                {wholesaleView ? 'Showing Bulk Prices (100+)' : 'Show Bulk Prices (-15%)'}
+              </button>
               <span className="rounded-lg border border-[#eaeaec] bg-white px-3.5 py-2 font-semibold text-[#191919] shadow-2xs">
                 {visibleProducts.length} matching {visibleProducts.length === 1 ? 'item' : 'items'}
               </span>
@@ -361,7 +383,11 @@ export function ShopPage() {
           <>
             <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
               {paginatedProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  showWholesalePricing={wholesaleView}
+                />
               ))}
             </div>
 

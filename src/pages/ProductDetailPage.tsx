@@ -17,6 +17,7 @@ import { fetchPublishedProductDetail } from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
 import { formatGbpOrEnquiry } from '../shared/compliance';
 import type { ProductVariant, PublicProduct } from '../shared/types';
+import { getLineTotalGbp, getNextTier, getTiers, WHOLESALE_CONFIG } from '../shared/wholesale';
 
 interface ProductDetailPageProps {
   slug: string;
@@ -364,12 +365,14 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                         >
                           <Minus className="h-4 w-4" aria-hidden="true" />
                         </button>
-                        <span className="w-8 text-center text-sm font-bold text-[#191919] tabular-nums">
+                        <span className="w-10 text-center text-sm font-bold text-[#191919] tabular-nums">
                           {quantity}
                         </span>
                         <button
                           type="button"
-                          onClick={() => setQuantity((q) => Math.min(20, q + 1))}
+                          onClick={() =>
+                            setQuantity((q) => Math.min(WHOLESALE_CONFIG.maxLineQty, q + 1))
+                          }
                           aria-label="Increase quantity"
                           className="inline-flex h-12 w-11 items-center justify-center text-charcoal hover:text-forest"
                         >
@@ -377,26 +380,107 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                         </button>
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={handleAdd}
-                        className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm transition-colors hover:bg-forest-deep"
-                      >
-                        {justAdded ? (
-                          <>
-                            <Check className="h-4 w-4" aria-hidden="true" />
-                            <span>Added to Bag</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                            <span>
-                              Add to Bag — {formatGbpOrEnquiry(effectivePrice * quantity, false)}
-                            </span>
-                          </>
-                        )}
-                      </button>
+                      {(() => {
+                        const bulkCalc = getLineTotalGbp(
+                          basePrice ?? effectivePrice,
+                          hasSale ? effectivePrice : null,
+                          quantity
+                        );
+                        return (
+                          <button
+                            type="button"
+                            onClick={handleAdd}
+                            className="sb-btn-press flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-forest px-6 text-sm font-bold text-white shadow-sm hover:bg-forest-deep"
+                          >
+                            {justAdded ? (
+                              <>
+                                <Check className="h-4 w-4" aria-hidden="true" />
+                                <span>Added to Bag</span>
+                              </>
+                            ) : (
+                              <>
+                                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                                <span>
+                                  Add to Bag — {formatGbpOrEnquiry(bulkCalc.lineTotalGbp, false)}
+                                </span>
+                              </>
+                            )}
+                          </button>
+                        );
+                      })()}
                     </div>
+
+                    {/* Bulk & Wholesale Quantity Tier Table */}
+                    {(() => {
+                      const tiers = getTiers();
+                      const activeCalc = getLineTotalGbp(
+                        basePrice ?? effectivePrice,
+                        hasSale ? effectivePrice : null,
+                        quantity
+                      );
+                      const nextTierInfo = getNextTier(quantity);
+                      return (
+                        <div className="rounded-xl border border-[#eaeaec] bg-[#f8f7fa] p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="font-bold tracking-wider text-[#191919] uppercase">
+                              Bulk &amp; Wholesale Discounts
+                            </span>
+                            {activeCalc.discountPercent > 0 ? (
+                              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800">
+                                Saving {activeCalc.discountPercent}% ({formatGbpOrEnquiry(activeCalc.savingsGbp, false)})
+                              </span>
+                            ) : nextTierInfo ? (
+                              <span className="text-[11px] font-semibold text-forest">
+                                Add {nextTierInfo.needed} more to save {nextTierInfo.nextTier.discountPercent}%
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {tiers.map((t) => {
+                              const tCalc = getLineTotalGbp(
+                                basePrice ?? effectivePrice,
+                                hasSale ? effectivePrice : null,
+                                t.minQty
+                              );
+                              const isActive = activeCalc.tierLabel === t.label;
+                              return (
+                                <button
+                                  key={t.id}
+                                  type="button"
+                                  onClick={() => setQuantity(t.minQty)}
+                                  className={`rounded-lg border px-2.5 py-2 text-left transition-all ${
+                                    isActive
+                                      ? 'border-forest bg-white ring-1 ring-forest/30'
+                                      : 'border-[#eaeaec] bg-white/70 hover:border-forest/40'
+                                  }`}
+                                >
+                                  <span className="block text-[10px] font-bold text-charcoal-muted">
+                                    {t.maxQty ? `${t.minQty}–${t.maxQty}` : `${t.minQty}+`} units
+                                  </span>
+                                  <span className="mt-0.5 block font-mono text-xs font-extrabold text-[#191919] tabular-nums">
+                                    {formatGbpOrEnquiry(tCalc.unitPriceGbp, false)}
+                                  </span>
+                                  <span className="block text-[10px] font-bold text-emerald-700">
+                                    {t.discountPercent > 0 ? `Save ${t.discountPercent}%` : 'Retail'}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          <div className="mt-2.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => navigate('/wholesale')}
+                              className="text-[11px] font-bold text-forest underline underline-offset-2 hover:text-forest-deep"
+                            >
+                              Need 500+ units? Request custom wholesale quote →
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
 
                     <a
                       href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(

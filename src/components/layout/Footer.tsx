@@ -21,6 +21,7 @@ const SHOP_LINKS = [
 ] as const;
 
 const POLICY_LINKS = [
+  { label: 'Wholesale & Bulk (Save 15%)', href: '/wholesale', highlight: true },
   { label: 'About Us', href: '/about' },
   { label: 'Blog & News', href: '/blog-news' },
   { label: 'Track Your Order', href: '/track-your-order' },

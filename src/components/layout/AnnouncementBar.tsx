@@ -38,6 +38,17 @@ function AnnouncementItems({ duplicate = false }: { duplicate?: boolean }) {
         <span>5% OFF Crypto payments</span>
       </span>
 
+      <a
+        href="/wholesale"
+        tabIndex={duplicate ? -1 : undefined}
+        className="inline-flex items-center gap-2 text-white underline decoration-[#2aded7]/70 underline-offset-4 hover:opacity-90"
+      >
+        <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2aded7] text-[#c81284]">
+          <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />
+        </span>
+        <span>Bulk orders? Save up to 15%</span>
+      </a>
+
       <span className="inline-flex items-center gap-2">
         <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#2aded7] text-[#c81284]">
           <Check className="h-3 w-3 stroke-[3]" aria-hidden="true" />

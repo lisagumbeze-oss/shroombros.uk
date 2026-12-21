@@ -3,12 +3,14 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
 import { formatGbp } from '../../shared/compliance';
+import { getNextTier } from '../../shared/wholesale';
 import { MediaFrame } from '../ui/MediaFrame';
 
 export function BagDrawer() {
   const {
     items,
     subtotalGbp,
+    totalBulkSavingsGbp,
     minimumOrderGbp,
     meetsMinimumOrder,
     remainingForMinimumOrderGbp,
@@ -114,6 +116,20 @@ export function BagDrawer() {
                       <p className="mt-0.5 text-xs text-charcoal-muted">
                         {item.variantLabel} · <span className="font-mono">{item.sku}</span>
                       </p>
+                      {item.discountPercent > 0 ? (
+                        <p className="mt-1 inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                          {item.tierLabel}: {item.discountPercent}% OFF (-{formatGbp(item.savingsGbp)})
+                        </p>
+                      ) : (
+                        (() => {
+                          const next = getNextTier(item.quantity);
+                          return next ? (
+                            <p className="mt-1 text-[10px] font-medium text-forest">
+                              Add {next.needed} more for {next.nextTier.discountPercent}% bulk off
+                            </p>
+                          ) : null;
+                        })()
+                      )}
                     </div>
 
                     <div className="mt-3 flex items-center justify-between">
@@ -172,6 +188,13 @@ export function BagDrawer() {
                 />
               </div>
             </div>
+
+            {totalBulkSavingsGbp > 0 && (
+              <div className="mb-2 flex items-center justify-between text-xs font-bold text-emerald-700">
+                <span>Wholesale Bulk Savings</span>
+                <span className="tabular-nums">-{formatGbp(totalBulkSavingsGbp)}</span>
+              </div>
+            )}
 
             <div className="flex items-center justify-between text-sm">
               <span className="text-charcoal-muted">Subtotal (GBP)</span>
