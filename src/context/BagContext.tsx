@@ -1,7 +1,9 @@
-import React, { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { SITE_CONFIG } from '../services/config';
 import type { ProductVariant, PublicProduct } from '../shared/types';
 import { getLineTotalGbp, WHOLESALE_CONFIG } from '../shared/wholesale';
+
+const BAG_STORAGE_KEY = 'sb_uk_bag_v1';
 
 export interface BagLineItem {
   productId: string;
@@ -75,9 +77,57 @@ function recalculateCartLines(
   });
 }
 
+function loadStoredBagItems(): BagLineItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(BAG_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const valid = parsed.filter(
+      (item): item is BagLineItem =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as BagLineItem).sku === 'string' &&
+        (item as BagLineItem).sku.length > 0 &&
+        typeof (item as BagLineItem).name === 'string' &&
+        typeof (item as BagLineItem).basePriceGbp === 'number' &&
+        Number.isFinite((item as BagLineItem).basePriceGbp) &&
+        (item as BagLineItem).basePriceGbp > 0 &&
+        typeof (item as BagLineItem).quantity === 'number' &&
+        (item as BagLineItem).quantity > 0
+    );
+    return recalculateCartLines(valid);
+  } catch {
+    return [];
+  }
+}
+
 export function BagProvider({ children }: { children: React.ReactNode }) {
-  const [items, setItems] = useState<BagLineItem[]>([]);
+  const [items, setItems] = useState<BagLineItem[]>(() => loadStoredBagItems());
   const [isBagOpen, setIsBagOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (items.length === 0) {
+        window.localStorage.removeItem(BAG_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(BAG_STORAGE_KEY, JSON.stringify(items));
+      }
+    } catch {
+      // Ignore storage quota / private-browsing errors
+    }
+  }, [items]);
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === BAG_STORAGE_KEY) {
+        setItems(loadStoredBagItems());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const openBag = useCallback(() => setIsBagOpen(true), []);
   const closeBag = useCallback(() => setIsBagOpen(false), []);
