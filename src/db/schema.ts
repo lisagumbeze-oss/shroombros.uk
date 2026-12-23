@@ -983,6 +983,7 @@ export const orders = pgTable(
     status: text('status').notNull().default('PENDING_PAYMENT'),
     customerName: text('customer_name').notNull(),
     customerEmail: text('customer_email').notNull(),
+    customerPhone: text('customer_phone').notNull().default(''),
     country: text('country').notNull().default('United Kingdom'),
     addressLine1: text('address_line_1').notNull(),
     city: text('city').notNull(),

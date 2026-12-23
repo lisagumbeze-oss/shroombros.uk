@@ -660,8 +660,10 @@ export async function sendContactFormEmails(
 export async function sendOrderEmails(
   params: {
     orderReference: string;
+    orderCreatedAt?: string;
     customerName: string;
     customerEmail: string;
+    customerPhone: string;
     addressLine1: string;
     city: string;
     postcode: string;
@@ -670,11 +672,15 @@ export async function sendOrderEmails(
     shippingLabel: string;
     shippingGbp: number;
     subtotalGbp: number;
+    bulkSavingsGbp?: number;
+    seasonalDiscountGbp?: number;
+    seasonalPromoLabel?: string | null;
     cryptoDiscountGbp?: number;
     totalGbp: number;
     paymentMethod: 'bank_transfer' | 'crypto';
     items: OrderEmailLineItem[];
     customerNotes?: string;
+    excludeFromSocialProof?: boolean;
   },
   transportOptions?: EmailSendTransportOptions
 ): Promise<{
@@ -693,8 +699,10 @@ export async function sendOrderEmails(
         replyTo: params.customerEmail,
         templateProps: {
           orderReference: params.orderReference,
+          orderCreatedAt: params.orderCreatedAt ?? new Date().toISOString(),
           customerName: params.customerName,
           customerEmail: params.customerEmail,
+          customerPhone: params.customerPhone,
           addressLine1: params.addressLine1,
           city: params.city,
           postcode: params.postcode,
@@ -703,11 +711,15 @@ export async function sendOrderEmails(
           shippingLabel: params.shippingLabel,
           shippingGbp: params.shippingGbp,
           subtotalGbp: params.subtotalGbp,
+          bulkSavingsGbp: params.bulkSavingsGbp ?? 0,
+          seasonalDiscountGbp: params.seasonalDiscountGbp ?? 0,
+          seasonalPromoLabel: params.seasonalPromoLabel ?? null,
           cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
           totalGbp: params.totalGbp,
           paymentMethod: params.paymentMethod,
           items: params.items,
           customerNotes: params.customerNotes ?? '',
+          excludeFromSocialProof: Boolean(params.excludeFromSocialProof),
         },
       },
       transportOptions

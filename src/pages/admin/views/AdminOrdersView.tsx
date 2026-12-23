@@ -102,6 +102,7 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
   const [editPaymentMethod, setEditPaymentMethod] = useState<'bank_transfer' | 'crypto'>('bank_transfer');
   const [editName, setEditName] = useState('');
   const [editEmail, setEditEmail] = useState('');
+  const [editPhone, setEditPhone] = useState('');
   const [editAddress, setEditAddress] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editPostcode, setEditPostcode] = useState('');
@@ -143,6 +144,7 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
     setEditPaymentMethod(order.paymentMethod);
     setEditName(order.customerName);
     setEditEmail(order.customerEmail);
+    setEditPhone(order.customerPhone ?? '');
     setEditAddress(order.addressLine1);
     setEditCity(order.city);
     setEditPostcode(order.postcode);
@@ -192,6 +194,7 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
         paymentMethod: editPaymentMethod,
         customerName: editName.trim(),
         customerEmail: editEmail.trim(),
+        customerPhone: editPhone.trim(),
         addressLine1: editAddress.trim(),
         city: editCity.trim(),
         postcode: editPostcode.trim(),
@@ -411,6 +414,11 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
                       <td className="px-4 py-3.5 align-top">
                         <span className="block font-medium text-charcoal">{order.customerName}</span>
                         <span className="block text-xs text-charcoal-muted">{order.customerEmail}</span>
+                        {order.customerPhone && (
+                          <span className="block font-mono text-[11px] text-charcoal">
+                            {order.customerPhone}
+                          </span>
+                        )}
                         <span className="mt-0.5 block text-[11px] text-charcoal-muted">
                           {order.city}, {order.postcode} · {order.country}
                         </span>
@@ -725,6 +733,21 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
                     disabled={!canEdit}
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-charcoal" htmlFor="ord-phone">
+                    Customer Phone
+                  </label>
+                  <input
+                    id="ord-phone"
+                    type="tel"
+                    disabled={!canEdit}
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    placeholder="+44 7700 900000"
                     className="mt-1 min-h-[40px] w-full rounded-md border border-charcoal/20 bg-cream px-3 text-sm text-charcoal"
                   />
                 </div>

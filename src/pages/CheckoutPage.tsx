@@ -148,6 +148,7 @@ export function CheckoutPage() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('United Kingdom');
   const [customCountry, setCustomCountry] = useState('');
   const [addressLine1, setAddressLine1] = useState('');
@@ -194,6 +195,10 @@ export function CheckoutPage() {
       setError('Please enter your destination country.');
       return;
     }
+    if (phone.trim().length < 6) {
+      setError('Please enter a valid contact phone number.');
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -203,6 +208,7 @@ export function CheckoutPage() {
         body: JSON.stringify({
           fullName: fullName.trim(),
           email: email.trim(),
+          phone: phone.trim(),
           country: resolvedCountry,
           addressLine1: addressLine1.trim(),
           city: city.trim(),
@@ -385,7 +391,7 @@ export function CheckoutPage() {
                 />
               </div>
 
-              <div className="sm:col-span-2">
+              <div>
                 <label htmlFor="chk-email" className="block text-xs font-bold text-charcoal">
                   Email Address *
                 </label>
@@ -396,6 +402,22 @@ export function CheckoutPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@example.co.uk"
+                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="chk-phone" className="block text-xs font-bold text-charcoal">
+                  Phone Number *
+                </label>
+                <input
+                  id="chk-phone"
+                  type="tel"
+                  required
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+44 7700 900000"
                   className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#d6d6dc] bg-white px-3.5 text-sm text-charcoal focus:border-forest focus:outline-none"
                 />
               </div>

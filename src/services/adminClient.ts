@@ -1128,6 +1128,7 @@ export interface AdminOrderItem {
   status: AdminOrderStatus;
   customerName: string;
   customerEmail: string;
+  customerPhone: string;
   country: string;
   addressLine1: string;
   city: string;
@@ -1176,6 +1177,7 @@ export async function updateAdminOrderRequest(
     status: AdminOrderStatus;
     customerName: string;
     customerEmail: string;
+    customerPhone: string;
     country: string;
     addressLine1: string;
     city: string;

@@ -28,6 +28,7 @@ export interface OrderRecordDto {
   status: OrderStatus;
   customerName: string;
   customerEmail: string;
+  customerPhone: string;
   country: string;
   addressLine1: string;
   city: string;
@@ -70,6 +71,7 @@ function toDto(row: typeof orders.$inferSelect): OrderRecordDto {
     status,
     customerName: row.customerName,
     customerEmail: row.customerEmail,
+    customerPhone: row.customerPhone ?? '',
     country: row.country,
     addressLine1: row.addressLine1,
     city: row.city,
@@ -92,6 +94,7 @@ function toDto(row: typeof orders.$inferSelect): OrderRecordDto {
 export async function createOrder(input: {
   customerName: string;
   customerEmail: string;
+  customerPhone: string;
   country: string;
   addressLine1: string;
   city: string;
@@ -117,6 +120,7 @@ export async function createOrder(input: {
       status: 'PENDING_PAYMENT',
       customerName: input.customerName,
       customerEmail: input.customerEmail,
+      customerPhone: input.customerPhone,
       country: input.country,
       addressLine1: input.addressLine1,
       city: input.city,
@@ -158,6 +162,7 @@ export async function listAdminOrders(params: {
         ilike(orders.orderReference, pattern),
         ilike(orders.customerName, pattern),
         ilike(orders.customerEmail, pattern),
+        ilike(orders.customerPhone, pattern),
         ilike(orders.postcode, pattern),
         ilike(orders.trackingNumber, pattern)
       )
@@ -213,6 +218,7 @@ export async function updateAdminOrder(
     status: OrderStatus;
     customerName: string;
     customerEmail: string;
+    customerPhone: string;
     country: string;
     addressLine1: string;
     city: string;
@@ -255,6 +261,7 @@ export async function updateAdminOrder(
       status: patch.status ?? existing.status,
       customerName: patch.customerName !== undefined ? patch.customerName : existing.customerName,
       customerEmail: patch.customerEmail !== undefined ? patch.customerEmail : existing.customerEmail,
+      customerPhone: patch.customerPhone !== undefined ? patch.customerPhone : existing.customerPhone,
       country: patch.country !== undefined ? patch.country : existing.country,
       addressLine1: patch.addressLine1 !== undefined ? patch.addressLine1 : existing.addressLine1,
       city: patch.city !== undefined ? patch.city : existing.city,

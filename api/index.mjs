@@ -802,6 +802,7 @@ var orders = pgTable(
     status: text("status").notNull().default("PENDING_PAYMENT"),
     customerName: text("customer_name").notNull(),
     customerEmail: text("customer_email").notNull(),
+    customerPhone: text("customer_phone").notNull().default(""),
     country: text("country").notNull().default("United Kingdom"),
     addressLine1: text("address_line_1").notNull(),
     city: text("city").notNull(),
@@ -1664,29 +1665,37 @@ function fmt(amount) {
 }
 function OrderAdminNotificationEmail({
   orderReference,
+  orderCreatedAt,
   customerName,
   customerEmail,
+  customerPhone,
   addressLine1,
   city,
   postcode,
   country,
+  shippingMethod,
   shippingLabel,
   shippingGbp,
   subtotalGbp,
+  bulkSavingsGbp = 0,
+  seasonalDiscountGbp = 0,
+  seasonalPromoLabel,
   cryptoDiscountGbp = 0,
   totalGbp,
   paymentMethod,
   items,
-  customerNotes
+  customerNotes,
+  excludeFromSocialProof = false
 }) {
-  const paymentLabel = paymentMethod === "crypto" ? "Cryptocurrency (BTC / ETH / LTC / Monero)" : "UK Bank Transfer (Faster Payments)";
+  const paymentLabel = paymentMethod === "crypto" ? "Cryptocurrency (BTC / ETH / LTC / Monero \u2014 5% OFF)" : "UK Bank Transfer (Faster Payments)";
+  const totalUnits = items.reduce((sum, it) => sum + Number(it.quantity || 0), 0);
   return /* @__PURE__ */ jsxs9(
     EmailLayout,
     {
       previewText: `[New Order] ${orderReference} \u2014 ${fmt(totalGbp)} (${customerName})`,
       badge: "Admin Copy \xB7 New Order",
       heading: `New Order Received \xB7 ${orderReference}`,
-      subheading: `Total: ${fmt(totalGbp)} \xB7 ${shippingLabel} \xB7 ${paymentLabel}`,
+      subheading: `Total: ${fmt(totalGbp)} \xB7 ${totalUnits} unit${totalUnits === 1 ? "" : "s"} \xB7 ${shippingLabel} \xB7 ${paymentLabel}`,
       audience: "admin",
       children: [
         /* @__PURE__ */ jsxs9(Text9, { style: EMAIL_STYLES.paragraph, children: [
@@ -1694,44 +1703,71 @@ function OrderAdminNotificationEmail({
           /* @__PURE__ */ jsx9("strong", { children: "shroombros.uk" }),
           " and recorded in Neon PostgreSQL under status ",
           /* @__PURE__ */ jsx9("strong", { children: "PENDING_PAYMENT" }),
-          "."
+          ". Complete checkout submission details are listed below."
         ] }),
         /* @__PURE__ */ jsxs9(Section9, { style: EMAIL_STYLES.card, children: [
-          /* @__PURE__ */ jsx9(Text9, { style: EMAIL_STYLES.sectionLabel, children: "Customer & Delivery Details" }),
-          /* @__PURE__ */ jsxs9(Text9, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+          /* @__PURE__ */ jsx9(Text9, { style: EMAIL_STYLES.sectionLabel, children: "Customer & Contact Information" }),
+          /* @__PURE__ */ jsxs9(Text9, { style: { fontSize: "13px", lineHeight: "1.75", margin: 0, color: EMAIL_BRAND.body }, children: [
             /* @__PURE__ */ jsx9("strong", { children: "Order Reference:" }),
             " ",
             orderReference,
             /* @__PURE__ */ jsx9("br", {}),
-            /* @__PURE__ */ jsx9("strong", { children: "Customer:" }),
+            orderCreatedAt ? /* @__PURE__ */ jsxs9(Fragment, { children: [
+              /* @__PURE__ */ jsx9("strong", { children: "Placed At (UTC):" }),
+              " ",
+              orderCreatedAt,
+              /* @__PURE__ */ jsx9("br", {})
+            ] }) : null,
+            /* @__PURE__ */ jsx9("strong", { children: "Full Name:" }),
             " ",
             customerName,
-            " (",
-            customerEmail,
-            ")",
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Email Address:" }),
+            " ",
+            /* @__PURE__ */ jsx9("a", { href: `mailto:${customerEmail}`, style: { color: EMAIL_BRAND.primary }, children: customerEmail }),
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Phone Number:" }),
+            " ",
+            customerPhone ? /* @__PURE__ */ jsx9("a", { href: `tel:${customerPhone.replace(/\s+/g, "")}`, style: { color: EMAIL_BRAND.primary }, children: customerPhone }) : "Not provided"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxs9(Section9, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx9(Text9, { style: EMAIL_STYLES.sectionLabel, children: "Delivery Address, Shipping & Payment" }),
+          /* @__PURE__ */ jsxs9(Text9, { style: { fontSize: "13px", lineHeight: "1.75", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx9("strong", { children: "Street Address:" }),
+            " ",
+            addressLine1,
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Town / City:" }),
+            " ",
+            city,
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Postcode / ZIP:" }),
+            " ",
+            postcode,
+            /* @__PURE__ */ jsx9("br", {}),
+            /* @__PURE__ */ jsx9("strong", { children: "Country / Region:" }),
+            " ",
+            country,
             /* @__PURE__ */ jsx9("br", {}),
             /* @__PURE__ */ jsx9("strong", { children: "Shipping Method:" }),
             " ",
             shippingLabel,
             " (",
+            shippingMethod.toUpperCase(),
+            ") \u2014",
+            " ",
             shippingGbp === 0 ? "Free" : fmt(shippingGbp),
-            ")",
             /* @__PURE__ */ jsx9("br", {}),
             /* @__PURE__ */ jsx9("strong", { children: "Payment Method:" }),
             " ",
             paymentLabel,
             /* @__PURE__ */ jsx9("br", {}),
-            /* @__PURE__ */ jsx9("strong", { children: "Address:" }),
+            /* @__PURE__ */ jsx9("strong", { children: "Social Proof Preference:" }),
             " ",
-            addressLine1,
-            ", ",
-            city,
-            ", ",
-            postcode,
-            ", ",
-            country
+            excludeFromSocialProof ? "Customer opted OUT of anonymous recent-purchase notifications" : "Allowed (default)"
           ] }),
-          customerNotes ? /* @__PURE__ */ jsxs9(
+          /* @__PURE__ */ jsxs9(
             Text9,
             {
               style: {
@@ -1745,17 +1781,23 @@ function OrderAdminNotificationEmail({
                 padding: "10px 12px"
               },
               children: [
-                /* @__PURE__ */ jsx9("strong", { children: "Customer Notes:" }),
+                /* @__PURE__ */ jsx9("strong", { children: "Delivery / Order Notes:" }),
                 " ",
-                customerNotes
+                customerNotes && customerNotes.trim().length > 0 ? customerNotes : "None provided"
               ]
             }
-          ) : null
+          )
         ] }),
         /* @__PURE__ */ jsxs9(Section9, { style: EMAIL_STYLES.card, children: [
           /* @__PURE__ */ jsxs9(Text9, { style: EMAIL_STYLES.sectionLabel, children: [
             "Ordered Items (",
             items.length,
+            " line",
+            items.length === 1 ? "" : "s",
+            " \xB7 ",
+            totalUnits,
+            " total unit",
+            totalUnits === 1 ? "" : "s",
             ")"
           ] }),
           /* @__PURE__ */ jsx9(
@@ -1811,27 +1853,56 @@ function OrderAdminNotificationEmail({
             {
               style: {
                 fontSize: "13px",
-                lineHeight: "1.6",
+                lineHeight: "1.8",
                 margin: "12px 0 0",
                 color: EMAIL_BRAND.ink
               },
               children: [
-                "Subtotal: ",
-                /* @__PURE__ */ jsx9("strong", { children: fmt(subtotalGbp) }),
-                cryptoDiscountGbp > 0 ? /* @__PURE__ */ jsxs9(Fragment, { children: [
+                /* @__PURE__ */ jsx9("strong", { children: "Order Subtotal:" }),
+                " ",
+                fmt(subtotalGbp),
+                bulkSavingsGbp > 0 ? /* @__PURE__ */ jsxs9(Fragment, { children: [
+                  /* @__PURE__ */ jsx9("br", {}),
+                  /* @__PURE__ */ jsx9("strong", { style: { color: "#047857" }, children: "Bulk Wholesale Savings Applied:" }),
                   " ",
-                  "\xB7 5% Crypto Discount: ",
+                  /* @__PURE__ */ jsxs9("span", { style: { color: "#047857", fontWeight: 700 }, children: [
+                    "-",
+                    fmt(bulkSavingsGbp)
+                  ] })
+                ] }) : null,
+                seasonalDiscountGbp > 0 ? /* @__PURE__ */ jsxs9(Fragment, { children: [
+                  /* @__PURE__ */ jsx9("br", {}),
                   /* @__PURE__ */ jsxs9("strong", { style: { color: "#047857" }, children: [
+                    seasonalPromoLabel || "Seasonal Promo Discount",
+                    ":"
+                  ] }),
+                  " ",
+                  /* @__PURE__ */ jsxs9("span", { style: { color: "#047857", fontWeight: 700 }, children: [
+                    "-",
+                    fmt(seasonalDiscountGbp)
+                  ] })
+                ] }) : null,
+                cryptoDiscountGbp > 0 ? /* @__PURE__ */ jsxs9(Fragment, { children: [
+                  /* @__PURE__ */ jsx9("br", {}),
+                  /* @__PURE__ */ jsx9("strong", { style: { color: "#047857" }, children: "5% Crypto Payment Discount:" }),
+                  " ",
+                  /* @__PURE__ */ jsxs9("span", { style: { color: "#047857", fontWeight: 700 }, children: [
                     "-",
                     fmt(cryptoDiscountGbp)
                   ] })
                 ] }) : null,
+                /* @__PURE__ */ jsx9("br", {}),
+                /* @__PURE__ */ jsxs9("strong", { children: [
+                  "Shipping (",
+                  shippingLabel,
+                  "):"
+                ] }),
                 " ",
-                "\xB7 Shipping: ",
-                /* @__PURE__ */ jsx9("strong", { children: shippingGbp === 0 ? "Free" : fmt(shippingGbp) }),
-                " \xB7 Grand Total:",
+                shippingGbp === 0 ? "Free" : fmt(shippingGbp),
+                /* @__PURE__ */ jsx9("br", {}),
+                /* @__PURE__ */ jsx9("strong", { children: "Grand Total (GBP):" }),
                 " ",
-                /* @__PURE__ */ jsx9("strong", { style: { color: EMAIL_BRAND.primary }, children: fmt(totalGbp) })
+                /* @__PURE__ */ jsx9("strong", { style: { color: EMAIL_BRAND.primary, fontSize: "15px" }, children: fmt(totalGbp) })
               ]
             }
           )
@@ -2915,8 +2986,10 @@ async function sendOrderEmails(params, transportOptions) {
         replyTo: params.customerEmail,
         templateProps: {
           orderReference: params.orderReference,
+          orderCreatedAt: params.orderCreatedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
           customerName: params.customerName,
           customerEmail: params.customerEmail,
+          customerPhone: params.customerPhone,
           addressLine1: params.addressLine1,
           city: params.city,
           postcode: params.postcode,
@@ -2925,11 +2998,15 @@ async function sendOrderEmails(params, transportOptions) {
           shippingLabel: params.shippingLabel,
           shippingGbp: params.shippingGbp,
           subtotalGbp: params.subtotalGbp,
+          bulkSavingsGbp: params.bulkSavingsGbp ?? 0,
+          seasonalDiscountGbp: params.seasonalDiscountGbp ?? 0,
+          seasonalPromoLabel: params.seasonalPromoLabel ?? null,
           cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
           totalGbp: params.totalGbp,
           paymentMethod: params.paymentMethod,
           items: params.items,
-          customerNotes: params.customerNotes ?? ""
+          customerNotes: params.customerNotes ?? "",
+          excludeFromSocialProof: Boolean(params.excludeFromSocialProof)
         }
       },
       transportOptions
@@ -7606,6 +7683,7 @@ function toDto(row) {
     status,
     customerName: row.customerName,
     customerEmail: row.customerEmail,
+    customerPhone: row.customerPhone ?? "",
     country: row.country,
     addressLine1: row.addressLine1,
     city: row.city,
@@ -7633,6 +7711,7 @@ async function createOrder(input) {
     status: "PENDING_PAYMENT",
     customerName: input.customerName,
     customerEmail: input.customerEmail,
+    customerPhone: input.customerPhone,
     country: input.country,
     addressLine1: input.addressLine1,
     city: input.city,
@@ -7665,6 +7744,7 @@ async function listAdminOrders(params) {
         ilike4(orders.orderReference, pattern),
         ilike4(orders.customerName, pattern),
         ilike4(orders.customerEmail, pattern),
+        ilike4(orders.customerPhone, pattern),
         ilike4(orders.postcode, pattern),
         ilike4(orders.trackingNumber, pattern)
       )
@@ -7713,6 +7793,7 @@ async function updateAdminOrder(id, patch, actor) {
     status: patch.status ?? existing.status,
     customerName: patch.customerName !== void 0 ? patch.customerName : existing.customerName,
     customerEmail: patch.customerEmail !== void 0 ? patch.customerEmail : existing.customerEmail,
+    customerPhone: patch.customerPhone !== void 0 ? patch.customerPhone : existing.customerPhone,
     country: patch.country !== void 0 ? patch.country : existing.country,
     addressLine1: patch.addressLine1 !== void 0 ? patch.addressLine1 : existing.addressLine1,
     city: patch.city !== void 0 ? patch.city : existing.city,
@@ -13651,6 +13732,7 @@ function createApp(options) {
       const body = req.body ?? {};
       const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
       const email = typeof body.email === "string" ? body.email.trim() : "";
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
       const country = typeof body.country === "string" ? body.country.trim() : "";
       const addressLine1 = typeof body.addressLine1 === "string" ? body.addressLine1.trim() : "";
       const city = typeof body.city === "string" ? body.city.trim() : "";
@@ -13661,8 +13743,8 @@ function createApp(options) {
       const rawPaymentMethod = typeof body.paymentMethod === "string" ? body.paymentMethod.trim().toLowerCase() : "bank_transfer";
       const paymentMethod = rawPaymentMethod === "crypto" ? "crypto" : "bank_transfer";
       const rawItems = Array.isArray(body.items) ? body.items : [];
-      if (fullName.length < 2 || !email.includes("@") || addressLine1.length < 3 || city.length < 2 || postcode.length < 3) {
-        res.status(400).json({ accepted: false, error: "Please complete all required delivery fields." });
+      if (fullName.length < 2 || !email.includes("@") || phone.length < 6 || addressLine1.length < 3 || city.length < 2 || postcode.length < 3) {
+        res.status(400).json({ accepted: false, error: "Please complete all required delivery fields including a valid phone number." });
         return;
       }
       if (shippingMethod !== "uk" && country.length < 2) {
@@ -13674,6 +13756,7 @@ function createApp(options) {
         return;
       }
       let subtotalGbp = 0;
+      let totalBulkSavingsGbp = 0;
       let hasBulkTierDiscount = false;
       const lines = [];
       const orderItems = [];
@@ -13691,6 +13774,7 @@ function createApp(options) {
         if (!Number.isFinite(rawBase) || rawBase <= 0) continue;
         const tiered = getLineTotalGbp(rawBase, rawSale, qty, wholeCartQty);
         if (tiered.discountPercent > 0) hasBulkTierDiscount = true;
+        totalBulkSavingsGbp += tiered.savingsGbp;
         subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? "Product");
         const variantLabel = String(item.variantLabel ?? "Standard");
@@ -13721,6 +13805,7 @@ function createApp(options) {
       const savedOrder = await createOrder({
         customerName: fullName,
         customerEmail: email,
+        customerPhone: phone,
         country: resolvedCountry,
         addressLine1,
         city,
@@ -13737,8 +13822,10 @@ function createApp(options) {
       });
       const emailDispatch = await sendOrderEmails({
         orderReference: savedOrder.orderReference,
+        orderCreatedAt: savedOrder.createdAt,
         customerName: fullName,
         customerEmail: email,
+        customerPhone: phone,
         addressLine1,
         city,
         postcode,
@@ -13747,11 +13834,15 @@ function createApp(options) {
         shippingLabel,
         shippingGbp,
         subtotalGbp,
+        bulkSavingsGbp: Math.round(totalBulkSavingsGbp * 100) / 100,
+        seasonalDiscountGbp,
+        seasonalPromoLabel: seasonalPromo.appliedLabel,
         cryptoDiscountGbp,
         totalGbp,
         paymentMethod,
         items: orderItems,
-        customerNotes: notes
+        customerNotes: notes,
+        excludeFromSocialProof: Boolean(body.excludeFromSocialProof)
       }).catch(() => null);
       res.status(200).json({
         accepted: true,
@@ -13873,6 +13964,9 @@ function createApp(options) {
         }
         if (typeof body.customerNotes === "string") {
           patch.customerNotes = body.customerNotes.trim();
+        }
+        if (typeof body.customerPhone === "string") {
+          patch.customerPhone = body.customerPhone.trim();
         }
         if (typeof body.adminNotes === "string") {
           patch.adminNotes = body.adminNotes.trim();

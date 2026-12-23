@@ -1989,6 +1989,7 @@ export function createApp(options?: CreateAppOptions): Express {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
       const email = typeof body.email === 'string' ? body.email.trim() : '';
+      const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
       const country = typeof body.country === 'string' ? body.country.trim() : '';
       const addressLine1 = typeof body.addressLine1 === 'string' ? body.addressLine1.trim() : '';
       const city = typeof body.city === 'string' ? body.city.trim() : '';
@@ -2006,8 +2007,8 @@ export function createApp(options?: CreateAppOptions): Express {
         rawPaymentMethod === 'crypto' ? 'crypto' : 'bank_transfer';
       const rawItems = Array.isArray(body.items) ? body.items : [];
 
-      if (fullName.length < 2 || !email.includes('@') || addressLine1.length < 3 || city.length < 2 || postcode.length < 3) {
-        res.status(400).json({ accepted: false, error: 'Please complete all required delivery fields.' });
+      if (fullName.length < 2 || !email.includes('@') || phone.length < 6 || addressLine1.length < 3 || city.length < 2 || postcode.length < 3) {
+        res.status(400).json({ accepted: false, error: 'Please complete all required delivery fields including a valid phone number.' });
         return;
       }
       if (shippingMethod !== 'uk' && country.length < 2) {
@@ -2020,6 +2021,7 @@ export function createApp(options?: CreateAppOptions): Express {
       }
 
       let subtotalGbp = 0;
+      let totalBulkSavingsGbp = 0;
       let hasBulkTierDiscount = false;
       const lines: string[] = [];
       const orderItems: Array<{
@@ -2053,6 +2055,7 @@ export function createApp(options?: CreateAppOptions): Express {
         // Recompute authoritative tiered unit price on the server (with whole-cart mix & match)
         const tiered = getLineTotalGbp(rawBase, rawSale, qty, wholeCartQty);
         if (tiered.discountPercent > 0) hasBulkTierDiscount = true;
+        totalBulkSavingsGbp += tiered.savingsGbp;
         subtotalGbp += tiered.lineTotalGbp;
         const name = String(item.name ?? 'Product');
         const variantLabel = String(item.variantLabel ?? 'Standard');
@@ -2105,6 +2108,7 @@ export function createApp(options?: CreateAppOptions): Express {
       const savedOrder = await createOrder({
         customerName: fullName,
         customerEmail: email,
+        customerPhone: phone,
         country: resolvedCountry,
         addressLine1,
         city,
@@ -2120,11 +2124,13 @@ export function createApp(options?: CreateAppOptions): Express {
         excludeFromSocialProof: Boolean(body.excludeFromSocialProof),
       });
 
-      // Dispatch branded Admin Copy (support@shroombros.uk) and Customer Copy (customer email)
+      // Dispatch branded Admin Copy (support@shroombros.uk) with EVERY checkout field and Customer Copy
       const emailDispatch = await sendOrderEmails({
         orderReference: savedOrder.orderReference,
+        orderCreatedAt: savedOrder.createdAt,
         customerName: fullName,
         customerEmail: email,
+        customerPhone: phone,
         addressLine1,
         city,
         postcode,
@@ -2133,11 +2139,15 @@ export function createApp(options?: CreateAppOptions): Express {
         shippingLabel,
         shippingGbp,
         subtotalGbp,
+        bulkSavingsGbp: Math.round(totalBulkSavingsGbp * 100) / 100,
+        seasonalDiscountGbp,
+        seasonalPromoLabel: seasonalPromo.appliedLabel,
         cryptoDiscountGbp,
         totalGbp,
         paymentMethod,
         items: orderItems,
         customerNotes: notes,
+        excludeFromSocialProof: Boolean(body.excludeFromSocialProof),
       }).catch(() => null);
 
       res.status(200).json({
@@ -2268,6 +2278,9 @@ export function createApp(options?: CreateAppOptions): Express {
         }
         if (typeof body.customerNotes === 'string') {
           patch.customerNotes = body.customerNotes.trim();
+        }
+        if (typeof body.customerPhone === 'string') {
+          patch.customerPhone = body.customerPhone.trim();
         }
         if (typeof body.adminNotes === 'string') {
           patch.adminNotes = body.adminNotes.trim();
