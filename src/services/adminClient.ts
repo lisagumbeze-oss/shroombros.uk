@@ -1340,4 +1340,44 @@ export async function sendAdminOrderUpdate(
   });
 }
 
+export interface LiveAutoBlogEntry {
+  id: string;
+  week: number;
+  publishDate: string;
+  publishDay: string;
+  keyword: string;
+  intent: string;
+  contentType: string;
+  workingTitle: string;
+  slug: string;
+  targetPage: string;
+  status: string;
+  url: string;
+  livePublishedAt: string | null;
+  quarantineReason?: string;
+}
+
+export interface LiveAutoBlogResponse {
+  todayUtc: string;
+  enabled: boolean;
+  cadence: string;
+  killSwitchEnv: string;
+  totalBlogPostsInDb: number;
+  entries: LiveAutoBlogEntry[];
+}
+
+export async function fetchAdminAutoBlogCalendar(): Promise<LiveAutoBlogResponse> {
+  return apiRequest('/api/admin/auto-blog');
+}
+
+export async function triggerPublishDueAutoBlogs(): Promise<{
+  checkedAt: string;
+  todayUtc: string;
+  dueCount: number;
+  publishedSlugs: string[];
+  alreadyPublishedCount: number;
+}> {
+  return apiRequest('/api/admin/auto-blog/publish-due', { method: 'POST' });
+}
+
 

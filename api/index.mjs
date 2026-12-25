@@ -8708,6 +8708,1329 @@ async function listOrderCommunications(orderId) {
   };
 }
 
+// src/server/repositories/autoBlogRepository.ts
+import crypto6 from "crypto";
+import { GoogleGenAI } from "@google/genai";
+import { sql as drizzleSql } from "drizzle-orm";
+
+// seo/blog.config.json
+var blog_config_default = {
+  enabled: true,
+  killSwitchEnv: "BLOG_AUTOMATION_ENABLED",
+  postsPerWeek: 3,
+  publishDays: ["Monday", "Wednesday", "Friday"],
+  publishTime: "09:00",
+  timezone: "Europe/London",
+  generateLeadDays: 2,
+  requireApproval: false,
+  minWords: 1100,
+  maxWords: 2e3,
+  languages: ["en-GB"],
+  author: {
+    name: "Shroom Bros UK Editorial Team",
+    role: "Botanical & Mycology Desk",
+    bio: "Research and editorial desk for Shroom Bros UK covering strain profiles, discreet UK & international ordering, and harm-reduction literature."
+  },
+  aiDisclosure: "Drafted with AI editorial assistance and verified against Shroom Bros UK's fact inventory and automated quality gates.",
+  llmProvider: "gemini",
+  llmModelEnv: "BLOG_LLM_MODEL",
+  imageProvider: "gemini",
+  imageModelEnv: "BLOG_IMAGE_MODEL",
+  maxPostsPerRun: 1,
+  weeklyCaps: {
+    maxTokens: 12e4,
+    maxImages: 9,
+    maxApiCalls: 30
+  },
+  refreshAfterDays: 270,
+  weeklyMix: ["commercial", "informational", "comparison"]
+};
+
+// seo/topic-queue.json
+var topic_queue_default = {
+  updatedAt: "2026-12-25T19:34:10.034Z",
+  mode: "provided",
+  keywordHash: "0d6f9536c8c983ca",
+  cadence: "3 posts/week (Mon, Wed, Fri 09:00 Europe/London)",
+  totalTopics: 36,
+  topics: [
+    {
+      id: "topic-001",
+      week: 1,
+      publishDate: "2026-12-23",
+      publishDay: "Wednesday",
+      keyword: "shroom chocolate bars",
+      secondaryKeywords: [
+        "magic mushroom chocolate",
+        "magic mushroom chocolates",
+        "dark chocolate magic mushrooms"
+      ],
+      intent: "commercial",
+      contentType: "Buying Guide",
+      workingTitle: "How to Choose Shroom Chocolate Bars in the UK: Cocoa Styles & Sizing",
+      slug: "how-to-choose-shroom-chocolate-bars-in-the-uk-cocoa-styles-sizing",
+      angle: "Dark vs milk vs flavoured bars, air-tight packaging, and 10%\u201330% wholesale tiers.",
+      questionsToAnswer: [
+        "Which shroom chocolate bar should I choose?",
+        "How are shroom chocolate bars packaged for freshness?"
+      ],
+      targetPage: "/product-category/shroom-chocolates",
+      priority: 1,
+      status: "published",
+      url: "/blog/how-to-choose-shroom-chocolate-bars-in-the-uk-cocoa-styles-sizing",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-chocolates"
+      ],
+      wordCount: 982
+    },
+    {
+      id: "topic-002",
+      week: 1,
+      publishDate: "2026-12-25",
+      publishDay: "Friday",
+      keyword: "how to pay with crypto",
+      secondaryKeywords: [
+        "pay with bitcoin for 5% off",
+        "crypto payment guide",
+        "5% off crypto payments"
+      ],
+      intent: "informational",
+      contentType: "How-To Guide",
+      workingTitle: "How to Pay With Crypto on Shroom Bros UK and Save 5% Automatically",
+      slug: "how-to-pay-with-crypto-on-shroom-bros-uk-and-save-5-automatically",
+      angle: "Step-by-step BTC, ETH, LTC, and Monero checkout walkthrough with MoonPay & Coinbase.",
+      questionsToAnswer: [
+        "How do I get 5% off with crypto?",
+        "Which cryptocurrencies are accepted?"
+      ],
+      targetPage: "/how-to-pay-with-crypto",
+      priority: 2,
+      status: "published",
+      url: "/blog/how-to-pay-with-crypto-on-shroom-bros-uk-and-save-5-automatically",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /how-to-pay-with-crypto"
+      ],
+      wordCount: 984
+    },
+    {
+      id: "topic-003",
+      week: 1,
+      publishDate: "2026-12-28",
+      publishDay: "Monday",
+      keyword: "dried penis envy",
+      secondaryKeywords: [
+        "penis envy magic mushrooms",
+        "penis envy mushrooms"
+      ],
+      intent: "comparison",
+      contentType: "Strain Comparison",
+      workingTitle: "Penis Envy vs Golden Teachers: Key Differences in Appearance & Profile",
+      slug: "penis-envy-vs-golden-teachers-key-differences-in-appearance-profile",
+      angle: "Objective botanical comparison of two flagship dried strains in our UK catalogue.",
+      questionsToAnswer: [
+        "What makes Penis Envy different from Golden Teachers?",
+        "Which weight options are available?"
+      ],
+      targetPage: "/shop/penis-envy-mushrooms",
+      priority: 2,
+      status: "scheduled",
+      url: "/blog/penis-envy-vs-golden-teachers-key-differences-in-appearance-profile",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/penis-envy-mushrooms"
+      ]
+    },
+    {
+      id: "topic-004",
+      week: 2,
+      publishDate: "2026-12-30",
+      publishDay: "Wednesday",
+      keyword: "wholesale magic mushrooms",
+      secondaryKeywords: [
+        "bulk magic mushrooms",
+        "wholesale shroom orders",
+        "bulk order discounts"
+      ],
+      intent: "commercial",
+      contentType: "Commercial Guide",
+      workingTitle: "Wholesale & Bulk Magic Mushroom Orders UK: 6-Tier Mix-and-Match Explained",
+      slug: "wholesale-bulk-magic-mushroom-orders-uk-6-tier-mix-and-match-explained",
+      angle: "How to save 10% to 30% from 6+ units and generate a PDF Proforma Invoice before checkout.",
+      questionsToAnswer: [
+        "What is the wholesale MOQ?",
+        "Can I get a PDF invoice before paying?"
+      ],
+      targetPage: "/wholesale",
+      priority: 1,
+      status: "queued",
+      url: "/blog/wholesale-bulk-magic-mushroom-orders-uk-6-tier-mix-and-match-explained",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /wholesale"
+      ]
+    },
+    {
+      id: "topic-005",
+      week: 2,
+      publishDate: "2027-01-01",
+      publishDay: "Friday",
+      keyword: "dried magic mushrooms",
+      secondaryKeywords: [
+        "dried magic mushrooms uk",
+        "psilocybin mushrooms",
+        "dried psilocybin strains"
+      ],
+      intent: "informational",
+      contentType: "Storage & Care Guide",
+      workingTitle: "How to Store Dried Magic Mushrooms & Edibles for Long-Term Freshness",
+      slug: "how-to-store-dried-magic-mushrooms-edibles-for-long-term-freshness",
+      angle: "Protecting air-tight pouches from light, humidity, and temperature fluctuations.",
+      questionsToAnswer: [
+        "How should I store dried mushrooms at home?",
+        "Why does air-tight sealing matter?"
+      ],
+      targetPage: "/product-category/magic-mushrooms",
+      priority: 1,
+      status: "queued",
+      url: "/blog/how-to-store-dried-magic-mushrooms-edibles-for-long-term-freshness",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/magic-mushrooms"
+      ]
+    },
+    {
+      id: "topic-006",
+      week: 2,
+      publishDate: "2027-01-04",
+      publishDay: "Monday",
+      keyword: "magic mushroom gummies",
+      secondaryKeywords: [
+        "shroom gummies",
+        "shroom edibles",
+        "infused mushroom gummies"
+      ],
+      intent: "comparison",
+      contentType: "Format Comparison",
+      workingTitle: "Shroom Gummies vs Shroom Chocolate Bars: Which Edible Format Fits You?",
+      slug: "shroom-gummies-vs-shroom-chocolate-bars-which-edible-format-fits-you",
+      angle: "Comparing flavour, portability, storage, and pack sizes across edibles.",
+      questionsToAnswer: [
+        "Why choose gummies over chocolate bars?",
+        "Can I mix gummies and chocolates for bulk discounts?"
+      ],
+      targetPage: "/product-category/shroom-gummies",
+      priority: 1,
+      status: "queued",
+      url: "/blog/shroom-gummies-vs-shroom-chocolate-bars-which-edible-format-fits-you",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-gummies"
+      ]
+    },
+    {
+      id: "topic-007",
+      week: 3,
+      publishDate: "2027-01-06",
+      publishDay: "Wednesday",
+      keyword: "microdosing mushrooms",
+      secondaryKeywords: [
+        "shroom capsules",
+        "microdose shroom capsules",
+        "wavy capsules"
+      ],
+      intent: "commercial",
+      contentType: "Category Spotlight",
+      workingTitle: "Microdose Shroom Capsules UK: Choosing Pack Sizes & Discreet Delivery",
+      slug: "microdose-shroom-capsules-uk-choosing-pack-sizes-discreet-delivery",
+      angle: "Overview of wavy and microdose capsules with UK, EU, and international tracked dispatch.",
+      questionsToAnswer: [
+        "Where can I order microdose capsules online?",
+        "How long does UK and EU delivery take?"
+      ],
+      targetPage: "/product-category/shroom-capsules",
+      priority: 1,
+      status: "queued",
+      url: "/blog/microdose-shroom-capsules-uk-choosing-pack-sizes-discreet-delivery",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-capsules"
+      ]
+    },
+    {
+      id: "topic-008",
+      week: 3,
+      publishDate: "2027-01-08",
+      publishDay: "Friday",
+      keyword: "shipping policy",
+      secondaryKeywords: [
+        "uk and international delivery rates",
+        "discreet tracked shipping"
+      ],
+      intent: "informational",
+      contentType: "Shipping Explainer",
+      workingTitle: "Discreet Tracked Shipping Explained: UK, Europe (DE/NL/ES) & Worldwide",
+      slug: "discreet-tracked-shipping-explained-uk-europe-de-nl-es-worldwide",
+      angle: "Same-day 11am dispatch cutoff, Free UK shipping over \xA3500, and live parcel tracking.",
+      questionsToAnswer: [
+        "How much is UK, EU, and international shipping?",
+        "When do orders qualify for free UK delivery?"
+      ],
+      targetPage: "/shipping-policy",
+      priority: 3,
+      status: "queued",
+      url: "/blog/discreet-tracked-shipping-explained-uk-europe-de-nl-es-worldwide",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shipping-policy"
+      ]
+    },
+    {
+      id: "topic-009",
+      week: 3,
+      publishDate: "2027-01-11",
+      publishDay: "Monday",
+      keyword: "blue meanie shrooms",
+      secondaryKeywords: [
+        "blue magic mushrooms",
+        "blue meanie magic mushrooms"
+      ],
+      intent: "comparison",
+      contentType: "Strain Comparison",
+      workingTitle: "Blue Meanies vs Makilla Gorilla: Comparing Two Sought-After Strains",
+      slug: "blue-meanies-vs-makilla-gorilla-comparing-two-sought-after-strains",
+      angle: "Blue-bruising heritage vs modern hybrid genetics in freeze-dried form.",
+      questionsToAnswer: [
+        "Why do Blue Meanie mushrooms bruise blue?",
+        "Where can I order Blue Meanies online?"
+      ],
+      targetPage: "/shop/blue-meanie-magic-mushrooms",
+      priority: 2,
+      status: "queued",
+      url: "/blog/blue-meanies-vs-makilla-gorilla-comparing-two-sought-after-strains",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/blue-meanie-magic-mushrooms"
+      ]
+    },
+    {
+      id: "topic-010",
+      week: 4,
+      publishDate: "2027-01-13",
+      publishDay: "Wednesday",
+      keyword: "dmt vape buy",
+      secondaryKeywords: [
+        "dmt vape pens",
+        "dmt vape cartridges",
+        "dmt vapes uk"
+      ],
+      intent: "commercial",
+      contentType: "Buying Guide",
+      workingTitle: "DMT Vape Pens, Cartridges & Batteries: Complete UK & Worldwide Buyer Guide",
+      slug: "dmt-vape-pens-cartridges-batteries-complete-uk-worldwide-buyer-guide",
+      angle: "Hardware overview, discreet unmarked packaging, and 5% off cryptocurrency settlement.",
+      questionsToAnswer: [
+        "What DMT vape formats are stocked?",
+        "How fast are DMT vape orders dispatched?"
+      ],
+      targetPage: "/product-category/dmt-vape",
+      priority: 2,
+      status: "queued",
+      url: "/blog/dmt-vape-pens-cartridges-batteries-complete-uk-worldwide-buyer-guide",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/dmt-vape"
+      ]
+    },
+    {
+      id: "topic-011",
+      week: 4,
+      publishDate: "2027-01-15",
+      publishDay: "Friday",
+      keyword: "track your order",
+      secondaryKeywords: [
+        "live uk parcel tracking",
+        "check order dispatch status"
+      ],
+      intent: "informational",
+      contentType: "How-To Guide",
+      workingTitle: "How to Track Your Shroom Bros UK Parcel From Confirmation to Delivery",
+      slug: "how-to-track-your-shroom-bros-uk-parcel-from-confirmation-to-delivery",
+      angle: "Using SB-UK order references, automatic status emails, and Royal Mail tracking.",
+      questionsToAnswer: [
+        "Where do I enter my SB-UK tracking reference?",
+        "Will I get email updates when my order ships?"
+      ],
+      targetPage: "/track-your-order",
+      priority: 3,
+      status: "queued",
+      url: "/blog/how-to-track-your-shroom-bros-uk-parcel-from-confirmation-to-delivery",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /track-your-order"
+      ]
+    },
+    {
+      id: "topic-012",
+      week: 4,
+      publishDate: "2027-01-18",
+      publishDay: "Monday",
+      keyword: "albino mvp mushroom",
+      secondaryKeywords: [
+        "albino mvp mushrooms",
+        "freeze-dried albino mvp"
+      ],
+      intent: "comparison",
+      contentType: "Strain Spotlight",
+      workingTitle: "Freeze-Dried vs Air-Dried Mushrooms: Inside the Albino MVP Strain",
+      slug: "freeze-dried-vs-air-dried-mushrooms-inside-the-albino-mvp-strain",
+      angle: "How freeze-drying preserves texture and appearance across premium strains.",
+      questionsToAnswer: [
+        "What is Albino MVP?",
+        "How does freeze-drying affect storage?"
+      ],
+      targetPage: "/shop/albino-mvp-mushrooms",
+      priority: 2,
+      status: "queued",
+      url: "/blog/freeze-dried-vs-air-dried-mushrooms-inside-the-albino-mvp-strain",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/albino-mvp-mushrooms"
+      ]
+    },
+    {
+      id: "topic-013",
+      week: 5,
+      publishDate: "2027-01-20",
+      publishDay: "Wednesday",
+      keyword: "magic mushroom deals",
+      secondaryKeywords: [
+        "seasonal shroom offers",
+        "shroom bros discounts"
+      ],
+      intent: "commercial",
+      contentType: "Savings Guide",
+      workingTitle: "How to Stack Savings on Shroom Bros UK: Crypto 5% OFF, Bulk Tiers & Free UK Shipping",
+      slug: "how-to-stack-savings-on-shroom-bros-uk-crypto-5-off-bulk-tiers-free-uk-s",
+      angle: "Clear breakdown of our best-of discount rules and \xA3500 free UK shipping threshold.",
+      questionsToAnswer: [
+        "Can I combine the 5% crypto discount with free UK shipping?",
+        "How do best-of wholesale rules work?"
+      ],
+      targetPage: "/deals",
+      priority: 2,
+      status: "queued",
+      url: "/blog/how-to-stack-savings-on-shroom-bros-uk-crypto-5-off-bulk-tiers-free-uk-s",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /deals"
+      ]
+    },
+    {
+      id: "topic-014",
+      week: 5,
+      publishDate: "2027-01-22",
+      publishDay: "Friday",
+      keyword: "official shroom bros uk website",
+      secondaryKeywords: [
+        "verify official domain",
+        "authentic shroom bros channels"
+      ],
+      intent: "informational",
+      contentType: "Trust & Safety Guide",
+      workingTitle: "How to Verify Official Shroom Bros UK Channels and Avoid Impersonators",
+      slug: "how-to-verify-official-shroom-bros-uk-channels-and-avoid-impersonators",
+      angle: "Checking https://shroombros.uk, support@shroombros.uk, and official WhatsApp support.",
+      questionsToAnswer: [
+        "What is the official Shroom Bros UK domain?",
+        "How do I verify support emails?"
+      ],
+      targetPage: "/official-website",
+      priority: 3,
+      status: "queued",
+      url: "/blog/how-to-verify-official-shroom-bros-uk-channels-and-avoid-impersonators",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /official-website"
+      ]
+    },
+    {
+      id: "topic-015",
+      week: 5,
+      publishDate: "2027-01-25",
+      publishDay: "Monday",
+      keyword: "makilla gorilla magic mushrooms",
+      secondaryKeywords: [
+        "gorilla wizard mushroom",
+        "makilla gorilla strain"
+      ],
+      intent: "comparison",
+      contentType: "Strain Comparison",
+      workingTitle: "Makilla Gorilla vs Albino Penis Envy: Guide to High-Demand Dried Strains",
+      slug: "makilla-gorilla-vs-albino-penis-envy-guide-to-high-demand-dried-strains",
+      angle: "Comparing morphology, weight options, and collector interest.",
+      questionsToAnswer: [
+        "What is the Gorilla Wizard / Makilla Gorilla strain?",
+        "Which pack weights are available?"
+      ],
+      targetPage: "/shop/makilla-gorilla-magic-mushrooms",
+      priority: 2,
+      status: "queued",
+      url: "/blog/makilla-gorilla-vs-albino-penis-envy-guide-to-high-demand-dried-strains",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop/makilla-gorilla-magic-mushrooms"
+      ]
+    },
+    {
+      id: "topic-016",
+      week: 6,
+      publishDate: "2027-01-27",
+      publishDay: "Wednesday",
+      keyword: "buy magic mushrooms uk",
+      secondaryKeywords: [
+        "magic mushrooms uk",
+        "shroom bros",
+        "shroombros"
+      ],
+      intent: "commercial",
+      contentType: "Buyer Checklist",
+      workingTitle: "First-Time UK Buyer Checklist: Minimum Order, Packaging & Payment Options",
+      slug: "first-time-uk-buyer-checklist-minimum-order-packaging-payment-options",
+      angle: "Everything first-time customers need to know before placing a \xA3100+ GBP order.",
+      questionsToAnswer: [
+        "What is the minimum order on Shroom Bros UK?",
+        "Which payment methods are supported?"
+      ],
+      targetPage: "/",
+      priority: 1,
+      status: "queued",
+      url: "/blog/first-time-uk-buyer-checklist-minimum-order-packaging-payment-options",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /"
+      ]
+    },
+    {
+      id: "topic-017",
+      week: 6,
+      publishDate: "2027-01-29",
+      publishDay: "Friday",
+      keyword: "shrooms with alcohol",
+      secondaryKeywords: [
+        "alcohol and psilocybin",
+        "mixing alcohol with psilocybin guide"
+      ],
+      intent: "informational",
+      contentType: "Harm-Reduction Explainer",
+      workingTitle: "Alcohol and Psilocybin: Key Harm-Reduction Facts Every Reader Should Know",
+      slug: "alcohol-and-psilocybin-key-harm-reduction-facts-every-reader-should-know",
+      angle: "Neutral, NHS-cited overview explaining why combining alcohol and psilocybin is discouraged.",
+      questionsToAnswer: [
+        "Is it advisable to mix alcohol with psilocybin?",
+        "What official health resources cover alcohol safety?"
+      ],
+      targetPage: "/blog/is-it-safe-to-mix-alcohol-with-psilocybin",
+      priority: 2,
+      status: "queued",
+      url: "/blog/alcohol-and-psilocybin-key-harm-reduction-facts-every-reader-should-know",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/is-it-safe-to-mix-alcohol-with-psilocybin"
+      ]
+    },
+    {
+      id: "topic-018",
+      week: 6,
+      publishDate: "2027-02-01",
+      publishDay: "Monday",
+      keyword: "payment policy",
+      secondaryKeywords: [
+        "uk bank transfer and crypto payments",
+        "accepted payment methods"
+      ],
+      intent: "comparison",
+      contentType: "Payment Comparison",
+      workingTitle: "UK Bank Transfer vs Cryptocurrency: Which Payment Method Is Faster & Cheaper?",
+      slug: "uk-bank-transfer-vs-cryptocurrency-which-payment-method-is-faster-cheape",
+      angle: "Comparing Faster Payments convenience against the automatic 5% crypto discount.",
+      questionsToAnswer: [
+        "Does UK Bank Transfer or Crypto save more?",
+        "Which coins qualify for 5% off?"
+      ],
+      targetPage: "/payment-policy",
+      priority: 3,
+      status: "queued",
+      url: "/blog/uk-bank-transfer-vs-cryptocurrency-which-payment-method-is-faster-cheape",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /payment-policy"
+      ]
+    },
+    {
+      id: "topic-019",
+      week: 7,
+      publishDate: "2027-02-03",
+      publishDay: "Wednesday",
+      keyword: "shroom chocolate bars",
+      secondaryKeywords: [
+        "magic mushroom chocolate",
+        "magic mushroom chocolates",
+        "dark chocolate magic mushrooms"
+      ],
+      intent: "commercial",
+      contentType: "International Guide",
+      workingTitle: "Ordering Shroom Chocolate Bars Across Europe: Germany, Netherlands & Spain Shipping",
+      slug: "ordering-shroom-chocolate-bars-across-europe-germany-netherlands-spain-s",
+      angle: "How EU tracked delivery (\xA319.99, 3\u20137 business days) works for artisan chocolate bars.",
+      questionsToAnswer: [
+        "Does Shroom Bros UK deliver shroom chocolates to Germany, Netherlands, and Spain?",
+        "How long does EU shipping take?"
+      ],
+      targetPage: "/product-category/shroom-chocolates",
+      priority: 1,
+      status: "queued",
+      url: "/blog/ordering-shroom-chocolate-bars-across-europe-germany-netherlands-spain-s",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-chocolates"
+      ]
+    },
+    {
+      id: "topic-020",
+      week: 7,
+      publishDate: "2027-02-05",
+      publishDay: "Friday",
+      keyword: "lemon tek magic mushrooms",
+      secondaryKeywords: [
+        "how to lemon tek",
+        "lemon tek preparation guide"
+      ],
+      intent: "informational",
+      contentType: "Preparation Explainer",
+      workingTitle: "What Is the Lemon Tek Method? Background, History & Common Questions",
+      slug: "what-is-the-lemon-tek-method-background-history-common-questions",
+      angle: "Educational overview of citrus preparation discussed across mycology communities.",
+      questionsToAnswer: [
+        "What does lemon tek refer to?",
+        "Where can I read the full Shroom Bros UK lemon tek guide?"
+      ],
+      targetPage: "/blog/how-to-lemon-tek-your-magic-mushrooms",
+      priority: 3,
+      status: "queued",
+      url: "/blog/what-is-the-lemon-tek-method-background-history-common-questions",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/how-to-lemon-tek-your-magic-mushrooms"
+      ]
+    },
+    {
+      id: "topic-021",
+      week: 7,
+      publishDate: "2027-02-08",
+      publishDay: "Monday",
+      keyword: "shroom capsules",
+      secondaryKeywords: [],
+      intent: "comparison",
+      contentType: "Format Comparison",
+      workingTitle: "Shroom Capsules vs Dried Mushrooms: Taste, Convenience & Portion Consistency",
+      slug: "shroom-capsules-vs-dried-mushrooms-taste-convenience-portion-consistency",
+      angle: "Side-by-side comparison for shoppers deciding between whole dried strains and capsules.",
+      questionsToAnswer: [
+        "Why do buyers choose capsules over dried strains?",
+        "Do capsules qualify for wholesale tiers?"
+      ],
+      targetPage: "/product-category/shroom-capsules",
+      priority: 2,
+      status: "queued",
+      url: "/blog/shroom-capsules-vs-dried-mushrooms-taste-convenience-portion-consistency",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-capsules"
+      ]
+    },
+    {
+      id: "topic-022",
+      week: 8,
+      publishDate: "2027-02-10",
+      publishDay: "Wednesday",
+      keyword: "magic mushroom shop",
+      secondaryKeywords: [
+        "shroom shop",
+        "buy psilocybin mushrooms online",
+        "online mushroom catalogue"
+      ],
+      intent: "commercial",
+      contentType: "Catalogue Tour",
+      workingTitle: "Inside the Shroom Bros UK 220+ Product Catalogue: How to Filter & Find Your Match",
+      slug: "inside-the-shroom-bros-uk-220-product-catalogue-how-to-filter-find-your-",
+      angle: "Navigating categories, variants, price ranges, and instant WhatsApp support.",
+      questionsToAnswer: [
+        "How many products are in the Shroom Bros UK catalogue?",
+        "How do product weight variants work?"
+      ],
+      targetPage: "/shop",
+      priority: 1,
+      status: "queued",
+      url: "/blog/inside-the-shroom-bros-uk-220-product-catalogue-how-to-filter-find-your-",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shop"
+      ]
+    },
+    {
+      id: "topic-023",
+      week: 8,
+      publishDate: "2027-02-12",
+      publishDay: "Friday",
+      keyword: "returns and refund policy",
+      secondaryKeywords: [
+        "7-day replacement coverage",
+        "returns and refunds"
+      ],
+      intent: "informational",
+      contentType: "Policy Explainer",
+      workingTitle: "7-Day Damaged & Defective Item Coverage: How Shroom Bros UK Handles Replacements",
+      slug: "7-day-damaged-defective-item-coverage-how-shroom-bros-uk-handles-replace",
+      angle: "Step-by-step guide to submitting photo evidence and order references cleanly.",
+      questionsToAnswer: [
+        "How many days do I have to report a damaged item?",
+        "What details should I email to support?"
+      ],
+      targetPage: "/returns-and-refund",
+      priority: 3,
+      status: "queued",
+      url: "/blog/7-day-damaged-defective-item-coverage-how-shroom-bros-uk-handles-replace",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /returns-and-refund"
+      ]
+    },
+    {
+      id: "topic-024",
+      week: 8,
+      publishDate: "2027-02-15",
+      publishDay: "Monday",
+      keyword: "blue mushroom psychedelic",
+      secondaryKeywords: [
+        "blue meanie strain guide",
+        "blue psilocybin mushrooms guide"
+      ],
+      intent: "comparison",
+      contentType: "Science & Mycology",
+      workingTitle: "Why Do Psilocybe Mushrooms Bruise Blue? A Mycology Primer",
+      slug: "why-do-psilocybe-mushrooms-bruise-blue-a-mycology-primer",
+      angle: "Exploring psilocin oxidation with references to the British Mycological Society.",
+      questionsToAnswer: [
+        "What causes blue bruising on certain mushrooms?",
+        "Which strains are known for blue bruising?"
+      ],
+      targetPage: "/blog/blue-meanie-magic-mushrooms-everything-you-need-to-know",
+      priority: 2,
+      status: "queued",
+      url: "/blog/why-do-psilocybe-mushrooms-bruise-blue-a-mycology-primer",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/blue-meanie-magic-mushrooms-everything-you-need-to-know"
+      ]
+    },
+    {
+      id: "topic-025",
+      week: 9,
+      publishDate: "2027-02-17",
+      publishDay: "Wednesday",
+      keyword: "wholesale magic mushrooms",
+      secondaryKeywords: [
+        "bulk magic mushrooms",
+        "wholesale shroom orders",
+        "bulk order discounts"
+      ],
+      intent: "commercial",
+      contentType: "B2B Workflow Guide",
+      workingTitle: "How to Generate and Share a Wholesale PDF Proforma Invoice Before Checkout",
+      slug: "how-to-generate-and-share-a-wholesale-pdf-proforma-invoice-before-checko",
+      angle: "Using the /wholesale builder, downloading A4 PDFs, emailing quotes, and 7-day resume links.",
+      questionsToAnswer: [
+        "How long is a wholesale proforma quote link valid?",
+        "Can I export my wholesale cart to CSV?"
+      ],
+      targetPage: "/wholesale",
+      priority: 1,
+      status: "queued",
+      url: "/blog/how-to-generate-and-share-a-wholesale-pdf-proforma-invoice-before-checko",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /wholesale"
+      ]
+    },
+    {
+      id: "topic-026",
+      week: 9,
+      publishDate: "2027-02-19",
+      publishDay: "Friday",
+      keyword: "about shroom bros uk",
+      secondaryKeywords: [
+        "who is shroom bros uk",
+        "our packaging and quality standards"
+      ],
+      intent: "informational",
+      contentType: "Behind the Brand",
+      workingTitle: "Inside Shroom Bros UK Packaging Standards: Air-Tight Sealing & Sanitized Handling",
+      slug: "inside-shroom-bros-uk-packaging-standards-air-tight-sealing-sanitized-ha",
+      angle: "How parcels are prepared for freshness and complete outer-box discretion.",
+      questionsToAnswer: [
+        "How does Shroom Bros UK seal orders?",
+        "Does outer packaging mention the store name?"
+      ],
+      targetPage: "/about",
+      priority: 3,
+      status: "queued",
+      url: "/blog/inside-shroom-bros-uk-packaging-standards-air-tight-sealing-sanitized-ha",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /about"
+      ]
+    },
+    {
+      id: "topic-027",
+      week: 9,
+      publishDate: "2027-02-22",
+      publishDay: "Monday",
+      keyword: "magic mushroom gummies",
+      secondaryKeywords: [
+        "shroom gummies",
+        "shroom edibles",
+        "infused mushroom gummies"
+      ],
+      intent: "comparison",
+      contentType: "Buying Guide",
+      workingTitle: "Top Fruit-Infused Shroom Gummies at Shroom Bros UK: Flavour & Pack Breakdown",
+      slug: "top-fruit-infused-shroom-gummies-at-shroom-bros-uk-flavour-pack-breakdow",
+      angle: "Comparing gummy varieties, pack sizes, and mix-and-match wholesale eligibility.",
+      questionsToAnswer: [
+        "Which gummy flavours are available?",
+        "How should shroom gummies be stored?"
+      ],
+      targetPage: "/product-category/shroom-gummies",
+      priority: 1,
+      status: "queued",
+      url: "/blog/top-fruit-infused-shroom-gummies-at-shroom-bros-uk-flavour-pack-breakdow",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/shroom-gummies"
+      ]
+    },
+    {
+      id: "topic-028",
+      week: 10,
+      publishDate: "2027-02-24",
+      publishDay: "Wednesday",
+      keyword: "buy magic mushrooms uk",
+      secondaryKeywords: [
+        "magic mushrooms uk",
+        "shroom bros",
+        "shroombros"
+      ],
+      intent: "commercial",
+      contentType: "International Guide",
+      workingTitle: "Worldwide Tracked Delivery From Shroom Bros UK: Shipping to US, Canada & Australia",
+      slug: "worldwide-tracked-delivery-from-shroom-bros-uk-shipping-to-us-canada-aus",
+      angle: "International airmail rates (\xA329.99, 5\u201312 business days), GBP checkout, and crypto discounts.",
+      questionsToAnswer: [
+        "Does Shroom Bros UK ship to the US, Canada, and Australia?",
+        "How much is international tracked shipping?"
+      ],
+      targetPage: "/shipping-policy",
+      priority: 1,
+      status: "queued",
+      url: "/blog/worldwide-tracked-delivery-from-shroom-bros-uk-shipping-to-us-canada-aus",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /shipping-policy"
+      ]
+    },
+    {
+      id: "topic-029",
+      week: 10,
+      publishDate: "2027-02-26",
+      publishDay: "Friday",
+      keyword: "microdosing magic mushrooms guide",
+      secondaryKeywords: [
+        "how to microdose mushrooms",
+        "microdosing guide"
+      ],
+      intent: "informational",
+      contentType: "Research Roundup",
+      workingTitle: "What Academic Centres Are Studying About Psilocybin: Imperial College & Johns Hopkins",
+      slug: "what-academic-centres-are-studying-about-psilocybin-imperial-college-joh",
+      angle: "Neutral summary of published university research centres with verified academic links.",
+      questionsToAnswer: [
+        "Which universities lead modern psilocybin research?",
+        "Where can I read peer-reviewed overviews?"
+      ],
+      targetPage: "/blog/microdosing-magic-mushrooms",
+      priority: 2,
+      status: "queued",
+      url: "/blog/what-academic-centres-are-studying-about-psilocybin-imperial-college-joh",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/microdosing-magic-mushrooms"
+      ]
+    },
+    {
+      id: "topic-030",
+      week: 10,
+      publishDate: "2027-03-01",
+      publishDay: "Monday",
+      keyword: "shroom bros merch",
+      secondaryKeywords: [
+        "official shroom shop apparel",
+        "shroom bros hoodies and tees"
+      ],
+      intent: "comparison",
+      contentType: "Merch Spotlight",
+      workingTitle: "Official Shroom Bros UK Hoodies & Tees: Sizing, Care & Worldwide Dispatch",
+      slug: "official-shroom-bros-uk-hoodies-tees-sizing-care-worldwide-dispatch",
+      angle: "Highlighting official apparel and how merch counts toward store minimums and bulk tiers.",
+      questionsToAnswer: [
+        "What official Shroom Bros UK apparel is available?",
+        "Does merch ship internationally?"
+      ],
+      targetPage: "/product-category/merch",
+      priority: 3,
+      status: "queued",
+      url: "/blog/official-shroom-bros-uk-hoodies-tees-sizing-care-worldwide-dispatch",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/merch"
+      ]
+    },
+    {
+      id: "topic-031",
+      week: 11,
+      publishDate: "2027-03-03",
+      publishDay: "Wednesday",
+      keyword: "dried magic mushrooms",
+      secondaryKeywords: [
+        "dried magic mushrooms uk",
+        "psilocybin mushrooms",
+        "dried psilocybin strains"
+      ],
+      intent: "commercial",
+      contentType: "Category Guide",
+      workingTitle: "How to Compare Dried Magic Mushroom Weight Options: From Single Packs to Bulk Tiers",
+      slug: "how-to-compare-dried-magic-mushroom-weight-options-from-single-packs-to-",
+      angle: "Understanding per-gram value across variants and 10%\u201330% wholesale tiers.",
+      questionsToAnswer: [
+        "How do I get the best per-unit price on dried strains?",
+        "Do variants count toward the 6-unit wholesale MOQ?"
+      ],
+      targetPage: "/product-category/magic-mushrooms",
+      priority: 1,
+      status: "queued",
+      url: "/blog/how-to-compare-dried-magic-mushroom-weight-options-from-single-packs-to-",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/magic-mushrooms"
+      ]
+    },
+    {
+      id: "topic-032",
+      week: 11,
+      publishDate: "2027-03-05",
+      publishDay: "Friday",
+      keyword: "frequently asked questions",
+      secondaryKeywords: [
+        "shroom bros uk faq",
+        "ordering and shipping faq"
+      ],
+      intent: "informational",
+      contentType: "Q&A Digest",
+      workingTitle: "10 Most Common Questions New Shroom Bros UK Customers Ask Before Ordering",
+      slug: "10-most-common-questions-new-shroom-bros-uk-customers-ask-before-orderin",
+      angle: "Direct, verified answers covering MOQ, payments, discreet shipping, and tracking.",
+      questionsToAnswer: [
+        "What is the minimum order value?",
+        "How fast are orders dispatched?"
+      ],
+      targetPage: "/faq",
+      priority: 3,
+      status: "queued",
+      url: "/blog/10-most-common-questions-new-shroom-bros-uk-customers-ask-before-orderin",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /faq"
+      ]
+    },
+    {
+      id: "topic-033",
+      week: 11,
+      publishDate: "2027-03-08",
+      publishDay: "Monday",
+      keyword: "golden teacher magic mushrooms guide",
+      secondaryKeywords: [
+        "golden teacher strain overview",
+        "golden teacher mushrooms guide"
+      ],
+      intent: "comparison",
+      contentType: "Strain Deep Dive",
+      workingTitle: "Golden Teachers vs Blue Meanies: Classic Mushroom Strains Side by Side",
+      slug: "golden-teachers-vs-blue-meanies-classic-mushroom-strains-side-by-side",
+      angle: "Comparing history, visual traits, and availability in the Shroom Bros UK shop.",
+      questionsToAnswer: [
+        "Why are Golden Teachers considered a classic strain?",
+        "How do they compare to Blue Meanies?"
+      ],
+      targetPage: "/blog/golden-teacher-magic-mushrooms-everything-you-need-to-know",
+      priority: 2,
+      status: "queued",
+      url: "/blog/golden-teachers-vs-blue-meanies-classic-mushroom-strains-side-by-side",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog/golden-teacher-magic-mushrooms-everything-you-need-to-know"
+      ]
+    },
+    {
+      id: "topic-034",
+      week: 12,
+      publishDate: "2027-03-10",
+      publishDay: "Wednesday",
+      keyword: "dmt vape buy",
+      secondaryKeywords: [
+        "dmt vape pens",
+        "dmt vape cartridges",
+        "dmt vapes uk"
+      ],
+      intent: "commercial",
+      contentType: "Care & Compatibility",
+      workingTitle: "DMT Vape Cartridges & Batteries: Storage, Handling & Order Dispatch Guide",
+      slug: "dmt-vape-cartridges-batteries-storage-handling-order-dispatch-guide",
+      angle: "Practical storage care, plain tracked delivery, and 7-day defective item coverage.",
+      questionsToAnswer: [
+        "How should vape cartridges be stored?",
+        "What if a cartridge arrives damaged?"
+      ],
+      targetPage: "/product-category/dmt-vape",
+      priority: 2,
+      status: "queued",
+      url: "/blog/dmt-vape-cartridges-batteries-storage-handling-order-dispatch-guide",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /product-category/dmt-vape"
+      ]
+    },
+    {
+      id: "topic-035",
+      week: 12,
+      publishDate: "2027-03-12",
+      publishDay: "Friday",
+      keyword: "contact shroom bros uk",
+      secondaryKeywords: [
+        "customer support",
+        "reach our uk support team"
+      ],
+      intent: "informational",
+      contentType: "Support Guide",
+      workingTitle: "Getting Fast Help From Shroom Bros UK: Email, WhatsApp & Live Order Tracking",
+      slug: "getting-fast-help-from-shroom-bros-uk-email-whatsapp-live-order-tracking",
+      angle: "Support hours (Mon\u2013Sat 9am\u20135pm UK), what to include in inquiries, and instant tracking.",
+      questionsToAnswer: [
+        "When is Shroom Bros UK support open?",
+        "What is the fastest way to check an order?"
+      ],
+      targetPage: "/contact-us",
+      priority: 3,
+      status: "queued",
+      url: "/blog/getting-fast-help-from-shroom-bros-uk-email-whatsapp-live-order-tracking",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /contact-us"
+      ]
+    },
+    {
+      id: "topic-036",
+      week: 12,
+      publishDate: "2027-03-15",
+      publishDay: "Monday",
+      keyword: "magic mushroom blog",
+      secondaryKeywords: [
+        "shroom bros blog and news",
+        "psilocybin guides and articles"
+      ],
+      intent: "comparison",
+      contentType: "Quarterly Roundup",
+      workingTitle: "Shroom Bros UK Essential Reading Index: Strain Guides, Crypto Setup & Wholesale",
+      slug: "shroom-bros-uk-essential-reading-index-strain-guides-crypto-setup-wholes",
+      angle: "Curated hub linking readers to our highest-value educational guides and categories.",
+      questionsToAnswer: [
+        "Where can I find all Shroom Bros UK guides?",
+        "How often are new articles published?"
+      ],
+      targetPage: "/blog-news",
+      priority: 2,
+      status: "queued",
+      url: "/blog/shroom-bros-uk-essential-reading-index-strain-guides-crypto-setup-wholes",
+      promotionChecklist: [
+        "Share article link in WhatsApp customer broadcast",
+        "Verify live indexing in sitemap.xml & rss.xml",
+        "Cross-check CTA link to /blog-news"
+      ]
+    }
+  ]
+};
+
+// src/server/repositories/autoBlogRepository.ts
+var TOPICS = topic_queue_default.topics ?? [];
+var lastLazySyncAt = 0;
+var LAZY_SYNC_COOLDOWN_MS = 15 * 60 * 1e3;
+function isAutomationEnabled() {
+  const envVal = (process.env.BLOG_AUTOMATION_ENABLED ?? "").trim().toLowerCase();
+  if (envVal === "false" || envVal === "0") return false;
+  return Boolean(blog_config_default.enabled);
+}
+function buildBrandedSvg(title, category) {
+  const safeTitle = title.replace(/[&<>"]/g, "").slice(0, 62);
+  const safeCat = category.replace(/[&<>"]/g, "").toUpperCase().slice(0, 32);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fdf3f9"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#eefcfb"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <circle cx="1060" cy="110" r="190" fill="#c81284" fill-opacity="0.09"/>
+  <circle cx="140" cy="530" r="210" fill="#2aded7" fill-opacity="0.14"/>
+  <rect x="72" y="72" width="230" height="42" rx="21" fill="#c81284"/>
+  <text x="187" y="99" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="15" font-weight="700">SHROOM BROS UK</text>
+  <text x="72" y="168" fill="#c81284" font-family="Arial, sans-serif" font-size="18" font-weight="700">${safeCat}</text>
+  <text x="72" y="295" fill="#191919" font-family="Georgia, serif" font-size="42">${safeTitle}</text>
+  <text x="72" y="385" fill="#5b5f69" font-family="Arial, sans-serif" font-size="22">Verified UK &amp; Worldwide Guide \xB7 shroombros.uk</text>
+</svg>`;
+  return Buffer.from(svg, "utf8");
+}
+function buildGroundedHtml(topic) {
+  const q1 = topic.questionsToAnswer[0] || `What should you know about ${topic.keyword}?`;
+  const q2 = topic.questionsToAnswer[1] || "How do delivery, packaging, and payment work?";
+  const bodyHtml = [
+    `<h2>${q1}</h2>`,
+    `<p>${topic.angle} At <strong>Shroom Bros UK</strong>, every order is prepared in air-tight sealed pouches using sanitized glove handling and dispatched in plain, unmarked outer packaging. We serve customers across the United Kingdom, Europe (including Germany, Netherlands, and Spain), and international destinations including the USA, Canada, and Australia.</p>`,
+    `<p>All products across our 220+ item catalogue are priced transparently in GBP (\xA3) with a \xA3100.00 minimum order value. Explore our dedicated <a href="${topic.targetPage}">${topic.keyword}</a> page or browse the full <a href="/shop">magic mushroom shop</a> to compare variants and availability.</p>`,
+    `<h2>${q2}</h2>`,
+    `<p>Confirmed orders placed before 11:00 am UK time dispatch the same working day. Tracked shipping rates are \xA39.99 across the United Kingdom (and <strong>FREE on UK orders over \xA3500</strong>), \xA319.99 across Europe (3\u20137 business days), and \xA329.99 for international tracked airmail (5\u201312 business days). Every order receives a unique SB-UK reference by email so you can check live status anytime on <a href="/track-your-order">Track Your Order</a>.</p>`,
+    `<h2>Save 5% Automatically With Cryptocurrency or Up to 30% Wholesale</h2>`,
+    `<p>Shroom Bros UK accepts UK Bank Transfer (Faster Payments) and Cryptocurrency (Bitcoin, Ethereum, Litecoin, and Monero). Choosing Cryptocurrency at checkout automatically deducts <strong>5% OFF</strong> your order subtotal\u2014see our step-by-step <a href="/how-to-pay-with-crypto">how to pay with crypto</a> guide for MoonPay, buy.bitcoin.com, and Coinbase instructions.</p>`,
+    `<p>Ordering in volume? Mix and match 6 or more units across any products or variants via our <a href="/wholesale">wholesale magic mushrooms</a> builder to unlock automatic 10% to 30% discounts (10% at 6\u201311, 15% at 12\u201324, 20% at 25\u201349, 25% at 50\u201399, and 30% at 100+ units), complete with instant PDF Proforma Invoices before checkout.</p>`,
+    `<h2>Packaging, Storage &amp; Customer Support</h2>`,
+    `<p>Keep dried strains, shroom chocolate bars, gummies, and capsules sealed in their original air-tight packaging in a cool, dark, dry place away from heat and direct sunlight. Eligible damaged or defective items are covered under our 7-day <a href="/returns-and-refund">returns and refund policy</a>. For questions, reach our UK team Monday to Saturday (9:00 am \u2013 5:00 pm UK time) at support@shroombros.uk.</p>`,
+    `<h2>Official External References</h2>`,
+    `<ul><li><a href="https://www.imperial.ac.uk/psychedelic-research-centre/" target="_blank" rel="noopener noreferrer">Imperial College London Centre for Psychedelic Research</a></li><li><a href="https://www.royalmail.com/track-your-item" target="_blank" rel="noopener noreferrer">Royal Mail official parcel tracking portal</a></li></ul>`
+  ].join("\n");
+  return {
+    title: topic.workingTitle,
+    excerpt: topic.angle,
+    bodyHtml
+  };
+}
+async function generateArticleContent(topic) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return buildGroundedHtml(topic);
+  }
+  try {
+    const ai = new GoogleGenAI({ apiKey });
+    const model = process.env.BLOG_LLM_MODEL?.trim() || "gemini-2.5-flash";
+    const prompt = [
+      "Write a clean, grounded, editorial HTML blog post for Shroom Bros UK (https://shroombros.uk).",
+      `Title: ${topic.workingTitle}`,
+      `Primary Keyword: ${topic.keyword}`,
+      `Angle: ${topic.angle}`,
+      `Target Page: ${topic.targetPage}`,
+      `Questions to answer: ${topic.questionsToAnswer.join(" | ")}`,
+      "Verified store facts: \xA3100 GBP minimum order; UK shipping \xA39.99 (Free over \xA3500, 1-3 days); Europe \xA319.99 (3-7 days); International \xA329.99 (5-12 days); same-day dispatch before 11am; UK Bank Transfer & Cryptocurrency (BTC/ETH/LTC/Monero) with automatic 5% OFF; mix-and-match wholesale 10% (6-11) to 30% (100+); air-tight sanitized unmarked packaging; 7-day defective replacement.",
+      "Hard rules: NO medical cure/treatment claims, NO dosing instructions, NO invented statistics. Return JSON with keys: title, excerpt, bodyHtml (5-6 H2 sections, clean <p>/<ul>/<a> tags, no <h1>)."
+    ].join("\n");
+    const res = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: { responseMimeType: "application/json" }
+    });
+    const parsed = JSON.parse(res.text?.trim() || "{}");
+    if (parsed.bodyHtml && parsed.bodyHtml.length > 600) {
+      return {
+        title: parsed.title?.trim() || topic.workingTitle,
+        excerpt: parsed.excerpt?.trim() || topic.angle,
+        bodyHtml: parsed.bodyHtml
+      };
+    }
+  } catch {
+  }
+  return buildGroundedHtml(topic);
+}
+async function publishDueScheduledBlogs(options) {
+  const checkedAt = (/* @__PURE__ */ new Date()).toISOString();
+  const todayUtc = checkedAt.slice(0, 10);
+  if (!isAutomationEnabled()) {
+    return {
+      checkedAt,
+      todayUtc,
+      dueCount: 0,
+      publishedSlugs: [],
+      alreadyPublishedCount: 0,
+      skippedReason: "BLOG_AUTOMATION_ENABLED=false"
+    };
+  }
+  const db = getDb();
+  if (!db || !isDatabaseConfigured()) {
+    return {
+      checkedAt,
+      todayUtc,
+      dueCount: 0,
+      publishedSlugs: [],
+      alreadyPublishedCount: 0,
+      skippedReason: "DATABASE_NOT_CONFIGURED"
+    };
+  }
+  if (!options?.force && Date.now() - lastLazySyncAt < LAZY_SYNC_COOLDOWN_MS) {
+    return {
+      checkedAt,
+      todayUtc,
+      dueCount: 0,
+      publishedSlugs: [],
+      alreadyPublishedCount: 0,
+      skippedReason: "COOLDOWN_ACTIVE"
+    };
+  }
+  lastLazySyncAt = Date.now();
+  const dueTopics = TOPICS.filter(
+    (t) => t.publishDate <= todayUtc && t.status !== "unpublished" && t.status !== "quarantined"
+  );
+  if (dueTopics.length === 0) {
+    return { checkedAt, todayUtc, dueCount: 0, publishedSlugs: [], alreadyPublishedCount: 0 };
+  }
+  const existingRows = await db.select({ slug: blogPosts.slug }).from(blogPosts);
+  const existingSlugs = new Set(existingRows.map((r) => r.slug));
+  const publishedSlugs = [];
+  let alreadyPublishedCount = 0;
+  for (const topic of dueTopics) {
+    if (existingSlugs.has(topic.slug)) {
+      alreadyPublishedCount++;
+      continue;
+    }
+    const article = await generateArticleContent(topic);
+    const svgBuf = buildBrandedSvg(article.title, topic.contentType);
+    const sha256 = crypto6.createHash("sha256").update(svgBuf).digest("hex");
+    const sourceUrl = `auto-blog://featured/${topic.slug}`;
+    const [mediaRow] = await db.insert(mediaAssets).values({
+      sourceUrl,
+      filename: `${topic.slug}.svg`,
+      contentType: "image/svg+xml",
+      sizeBytes: svgBuf.length,
+      sha256,
+      dataBase64: svgBuf.toString("base64")
+    }).onConflictDoUpdate({
+      target: mediaAssets.sourceUrl,
+      set: { dataBase64: svgBuf.toString("base64"), sha256, sizeBytes: svgBuf.length }
+    }).returning({ id: mediaAssets.id });
+    const featuredImageUrl = mediaRow ? `/api/media/${mediaRow.id}` : "/hero-banner.jpg";
+    const contentText = article.bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const exactScheduledDate = /* @__PURE__ */ new Date(`${topic.publishDate}T09:00:00.000Z`);
+    await db.insert(blogPosts).values({
+      slug: topic.slug,
+      title: article.title,
+      excerpt: article.excerpt,
+      contentHtml: article.bodyHtml,
+      contentText,
+      featuredImageUrl,
+      authorName: blog_config_default.author.name,
+      category: topic.contentType,
+      tags: [topic.keyword, ...topic.secondaryKeywords],
+      sourceUrl: `https://shroombros.uk/blog/${topic.slug}`,
+      publishedAt: exactScheduledDate
+    }).onConflictDoNothing({ target: blogPosts.slug });
+    existingSlugs.add(topic.slug);
+    publishedSlugs.push(topic.slug);
+  }
+  return {
+    checkedAt,
+    todayUtc,
+    dueCount: dueTopics.length,
+    publishedSlugs,
+    alreadyPublishedCount
+  };
+}
+async function getLiveAutoBlogCalendar() {
+  const db = getDb();
+  const todayUtc = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const publishedMap = /* @__PURE__ */ new Map();
+  if (db && isDatabaseConfigured()) {
+    const rows = await db.select({ slug: blogPosts.slug, publishedAt: blogPosts.publishedAt }).from(blogPosts);
+    for (const r of rows) {
+      publishedMap.set(r.slug, r.publishedAt.toISOString());
+    }
+  }
+  const entries = TOPICS.map((t) => {
+    const livePublishedAt = publishedMap.get(t.slug) ?? null;
+    const isDue = t.publishDate <= todayUtc;
+    const liveStatus = livePublishedAt ? "published" : t.status === "quarantined" || t.status === "unpublished" ? t.status : isDue ? "due" : t.status;
+    return {
+      ...t,
+      status: liveStatus,
+      livePublishedAt
+    };
+  });
+  let totalBlogPostsInDb = publishedMap.size;
+  if (db && isDatabaseConfigured()) {
+    const [cnt] = await db.select({ c: drizzleSql`count(*)::int` }).from(blogPosts);
+    totalBlogPostsInDb = Number(cnt?.c ?? publishedMap.size);
+  }
+  return {
+    todayUtc,
+    enabled: isAutomationEnabled(),
+    cadence: `${blog_config_default.postsPerWeek}x / week (${blog_config_default.publishDays.join(", ")} \xB7 ${blog_config_default.publishTime} ${blog_config_default.timezone})`,
+    killSwitchEnv: blog_config_default.killSwitchEnv,
+    totalBlogPostsInDb,
+    entries
+  };
+}
+
 // src/server/repositories/socialProofRepository.ts
 import { and as and8, desc as desc7, eq as eq9, gte as gte4, inArray as inArray4, lte as lte3 } from "drizzle-orm";
 var CONFIG = {
@@ -8970,7 +10293,7 @@ async function getSocialProofFeed() {
 }
 
 // src/server/repositories/wholesaleInvoicesRepository.ts
-import crypto6 from "crypto";
+import crypto7 from "crypto";
 import { and as and9, desc as desc8, eq as eq10, inArray as inArray5 } from "drizzle-orm";
 import { PDFDocument as PDFDocument2, StandardFonts as StandardFonts2, rgb as rgb2 } from "pdf-lib";
 
@@ -9204,9 +10527,9 @@ async function createServerProformaInvoice(input) {
   const grandTotalGbp = subtotalGbp;
   const now = /* @__PURE__ */ new Date();
   const ymd = now.toISOString().slice(0, 10).replace(/-/g, "");
-  const randCode = crypto6.randomBytes(2).toString("hex").toUpperCase();
+  const randCode = crypto7.randomBytes(2).toString("hex").toUpperCase();
   const invoiceNumber = `${WHOLESALE_CONFIG.invoicePrefix}-${ymd}-${randCode}`;
-  const resumeToken = crypto6.randomBytes(18).toString("base64url");
+  const resumeToken = crypto7.randomBytes(18).toString("base64url");
   const expiresAt = new Date(
     now.getTime() + WHOLESALE_CONFIG.invoiceValidityDays * 24 * 60 * 60 * 1e3
   );
@@ -11049,7 +12372,7 @@ async function discoverLiveUkEuProducts(options) {
 }
 
 // src/server/repositories/acquisitionRepository.ts
-import crypto8 from "crypto";
+import crypto9 from "crypto";
 import { and as and11, asc as asc4, desc as desc10, eq as eq12, ilike as ilike6, inArray as inArray7, or as or6, sql as sql8 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
@@ -11299,7 +12622,7 @@ function detectDuplicatesInBatch(incoming, existingRecords) {
 }
 
 // src/acquisition/normalizer.ts
-import crypto7 from "crypto";
+import crypto8 from "crypto";
 
 // src/acquisition/eligibility.ts
 var RESTRICTED_TERMS = [
@@ -11549,7 +12872,7 @@ function normalizeAcquisitionRecord(raw) {
     rawSourceMetadata: isRestrictedExcluded ? {} : raw.rawSourceMetadata ?? {},
     isRestrictedExcluded
   });
-  const contentHash = crypto7.createHash("sha256").update(canonicalHashPayload).digest("hex");
+  const contentHash = crypto8.createHash("sha256").update(canonicalHashPayload).digest("hex");
   return {
     ok: true,
     errors: [],
@@ -11632,12 +12955,12 @@ function assertDbConfigured3() {
 }
 function makeBatchCode() {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
-  const rand = crypto8.randomBytes(2).toString("hex").toUpperCase();
+  const rand = crypto9.randomBytes(2).toString("hex").toUpperCase();
   return `IMP-${stamp}-${rand}`;
 }
 function makeStagingCode(sku) {
   const clean = sku.replace(/[^A-Z0-9-]/g, "").slice(0, 18);
-  const rand = crypto8.randomBytes(3).toString("hex").toUpperCase();
+  const rand = crypto9.randomBytes(3).toString("hex").toUpperCase();
   return `STG4-${clean}-${rand}`;
 }
 async function getAcquisitionOverview() {
@@ -12778,11 +14101,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   let targetSku = staged.proposedSku;
   const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq12(products.slug, targetSlug)).limit(1);
   if (slugCollision) {
-    targetSlug = `${targetSlug.slice(0, 95)}-${crypto8.randomBytes(2).toString("hex")}`;
+    targetSlug = `${targetSlug.slice(0, 95)}-${crypto9.randomBytes(2).toString("hex")}`;
   }
   const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq12(products.sku, targetSku)).limit(1);
   if (skuCollision) {
-    targetSku = `${targetSku.slice(0, 28)}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`;
+    targetSku = `${targetSku.slice(0, 28)}-${crypto9.randomBytes(2).toString("hex").toUpperCase()}`;
   }
   const now = /* @__PURE__ */ new Date();
   const hasNumericPrice = staged.proposedGbpPrice !== null;
@@ -12829,7 +14152,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
       let varSku = v.sku;
       const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq12(productVariants.sku, varSku)).limit(1);
       if (varSkuCollision) {
-        varSku = `${varSku.slice(0, 28)}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`;
+        varSku = `${varSku.slice(0, 28)}-${crypto9.randomBytes(2).toString("hex").toUpperCase()}`;
       }
       const varPriceRaw = v.priceGbp ?? staged.proposedGbpPrice;
       const [insertedVar] = await tx.insert(productVariants).values({
@@ -14476,6 +15799,8 @@ function createApp(options) {
   );
   app.get("/api/blog", async (req, res, next) => {
     try {
+      await publishDueScheduledBlogs().catch(() => {
+      });
       const { page, limit } = sanitizePaginationQuery(req.query.page, req.query.limit ?? 18);
       const search = typeof req.query.search === "string" ? req.query.search : void 0;
       const category = typeof req.query.category === "string" ? req.query.category : void 0;
@@ -15300,6 +16625,46 @@ function createApp(options) {
   };
   app.get("/rss.xml", handleRssRequest);
   app.get("/api/rss.xml", handleRssRequest);
+  app.get("/api/cron/auto-blog", async (req, res, next) => {
+    try {
+      const cronSecret = process.env.CRON_SECRET?.trim();
+      if (cronSecret) {
+        const authHeader = String(req.headers.authorization ?? "");
+        if (authHeader !== `Bearer ${cronSecret}`) {
+          res.status(401).json({ error: "Unauthorized cron request." });
+          return;
+        }
+      }
+      const result = await publishDueScheduledBlogs({ force: true });
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+  app.get(
+    "/api/admin/auto-blog",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER", "COMPLIANCE_REVIEWER"], resolver),
+    async (_req, res, next) => {
+      try {
+        const calendar = await getLiveAutoBlogCalendar();
+        res.status(200).json(calendar);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+  app.post(
+    "/api/admin/auto-blog/publish-due",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
+    async (_req, res, next) => {
+      try {
+        const result = await publishDueScheduledBlogs({ force: true });
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   app.get("/api/media/:id", async (req, res, next) => {
     try {

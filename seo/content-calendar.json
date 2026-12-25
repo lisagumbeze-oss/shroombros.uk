@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21T10:01:35.315Z",
+  "updatedAt": "2026-12-25T19:34:10.034Z",
   "mode": "provided",
   "weeksPlanned": 12,
   "postsPerWeek": 3,
@@ -26,13 +26,14 @@
       ],
       "targetPage": "/product-category/shroom-chocolates",
       "priority": 1,
-      "status": "scheduled",
+      "status": "published",
       "url": "/blog/how-to-choose-shroom-chocolate-bars-in-the-uk-cocoa-styles-sizing",
       "promotionChecklist": [
         "Share article link in WhatsApp customer broadcast",
         "Verify live indexing in sitemap.xml & rss.xml",
         "Cross-check CTA link to /product-category/shroom-chocolates"
-      ]
+      ],
+      "wordCount": 982
     },
     {
       "id": "topic-002",
@@ -56,13 +57,14 @@
       ],
       "targetPage": "/how-to-pay-with-crypto",
       "priority": 2,
-      "status": "scheduled",
+      "status": "published",
       "url": "/blog/how-to-pay-with-crypto-on-shroom-bros-uk-and-save-5-automatically",
       "promotionChecklist": [
         "Share article link in WhatsApp customer broadcast",
         "Verify live indexing in sitemap.xml & rss.xml",
         "Cross-check CTA link to /how-to-pay-with-crypto"
-      ]
+      ],
+      "wordCount": 984
     },
     {
       "id": "topic-003",

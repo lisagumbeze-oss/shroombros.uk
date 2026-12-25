@@ -283,11 +283,17 @@ async function main() {
     }
   }
 
-  const candidates = queueData.topics.filter((t) => t.status === 'scheduled' || t.status === 'queued');
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  const candidates = queueData.topics.filter(
+    (t) =>
+      (t.status === 'scheduled' || t.status === 'queued') &&
+      (dryRun || t.publishDate <= todayUtc)
+  );
+  const effectiveMax = dryRun ? maxPerRun : Math.max(maxPerRun, candidates.length);
   let processed = 0;
 
   for (const topic of candidates) {
-    if (processed >= maxPerRun) break;
+    if (processed >= effectiveMax) break;
     let draft: GeneratedBlogDraft | null = null;
     let lastFeedback = '';
     let gateResult = { passed: false, wordCount: 0, failures: ['Not generated'] };
@@ -338,6 +344,7 @@ async function main() {
 
     const sql = neon(process.env.DATABASE_URL!);
     const contentText = draft.bodyHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const exactScheduledDate = `${topic.publishDate}T09:00:00.000Z`;
     await sql`
       INSERT INTO blog_posts (slug, title, excerpt, content_html, content_text, featured_image_url, author_name, category, tags, source_url, published_at)
       VALUES (
@@ -351,7 +358,7 @@ async function main() {
         ${topic.contentType},
         ${JSON.stringify([topic.keyword, ...topic.secondaryKeywords])},
         ${`https://shroombros.uk/blog/${draft.slug}`},
-        now()
+        ${exactScheduledDate}::timestamptz
       )
       ON CONFLICT (slug) DO NOTHING
     `;

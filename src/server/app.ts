@@ -79,6 +79,10 @@ import {
   sendPreviewedOrderUpdate,
   type OrderUpdateDraftInput,
 } from './repositories/orderUpdatesRepository.ts';
+import {
+  getLiveAutoBlogCalendar,
+  publishDueScheduledBlogs,
+} from './repositories/autoBlogRepository.ts';
 import { getSocialProofFeed } from './repositories/socialProofRepository.ts';
 import {
   buildProformaInvoicePdf,
@@ -1889,6 +1893,8 @@ export function createApp(options?: CreateAppOptions): Express {
 
   app.get('/api/blog', async (req: Request, res: Response, next: NextFunction) => {
     try {
+      // Automatically publish any scheduled blog posts whose publishDate <= today (throttled every 15 min)
+      await publishDueScheduledBlogs().catch(() => {});
       const { page, limit } = sanitizePaginationQuery(req.query.page, req.query.limit ?? 18);
       const search = typeof req.query.search === 'string' ? req.query.search : undefined;
       const category = typeof req.query.category === 'string' ? req.query.category : undefined;
@@ -2863,6 +2869,51 @@ export function createApp(options?: CreateAppOptions): Express {
 
   app.get('/rss.xml', handleRssRequest);
   app.get('/api/rss.xml', handleRssRequest);
+
+  // Daily Vercel Cron Endpoint (09:00 UTC) for Exact-Date Auto-Blog Publishing
+  app.get('/api/cron/auto-blog', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const cronSecret = process.env.CRON_SECRET?.trim();
+      if (cronSecret) {
+        const authHeader = String(req.headers.authorization ?? '');
+        if (authHeader !== `Bearer ${cronSecret}`) {
+          res.status(401).json({ error: 'Unauthorized cron request.' });
+          return;
+        }
+      }
+      const result = await publishDueScheduledBlogs({ force: true });
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Admin Live Auto-Blog Status & Manual Due-Post Catch-Up
+  app.get(
+    '/api/admin/auto-blog',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER', 'COMPLIANCE_REVIEWER'], resolver),
+    async (_req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const calendar = await getLiveAutoBlogCalendar();
+        res.status(200).json(calendar);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/auto-blog/publish-due',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER'], resolver),
+    async (_req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const result = await publishDueScheduledBlogs({ force: true });
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
 
   // Public Database-Backed Media Delivery (immutable 1-year edge cache + ETag)
   const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

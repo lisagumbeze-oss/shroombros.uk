@@ -1,4 +1,19 @@
 {
-  "updatedAt": "2026-12-21T10:55:00Z",
-  "images": []
+  "updatedAt": "2026-12-25T19:34:09.882Z",
+  "images": [
+    {
+      "slug": "how-to-choose-shroom-chocolate-bars-in-the-uk-cocoa-styles-sizing",
+      "mediaUrl": "/api/media/5e838fb9-3b18-4f61-abcc-c42605fe3e4b",
+      "generator": "branded-template-svg-fallback",
+      "aiGenerated": false,
+      "createdAt": "2026-12-25T19:34:08.737Z"
+    },
+    {
+      "slug": "how-to-pay-with-crypto-on-shroom-bros-uk-and-save-5-automatically",
+      "mediaUrl": "/api/media/9ae54df7-12a7-4a0f-ba50-e94a76b0a5f6",
+      "generator": "branded-template-svg-fallback",
+      "aiGenerated": false,
+      "createdAt": "2026-12-25T19:34:09.882Z"
+    }
+  ]
 }

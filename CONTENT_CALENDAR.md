@@ -7,8 +7,8 @@
 
 | Week | Publish Date | Day | Intent | Primary Keyword | Working Title | Target Page | Status |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| W1 | 2026-12-23 | Wednesday | commercial | shroom chocolate bars | How to Choose Shroom Chocolate Bars in the UK: Cocoa Styles & Sizing | `/product-category/shroom-chocolates` | `scheduled` |
-| W1 | 2026-12-25 | Friday | informational | how to pay with crypto | How to Pay With Crypto on Shroom Bros UK and Save 5% Automatically | `/how-to-pay-with-crypto` | `scheduled` |
+| W1 | 2026-12-23 | Wednesday | commercial | shroom chocolate bars | How to Choose Shroom Chocolate Bars in the UK: Cocoa Styles & Sizing | `/product-category/shroom-chocolates` | `published` |
+| W1 | 2026-12-25 | Friday | informational | how to pay with crypto | How to Pay With Crypto on Shroom Bros UK and Save 5% Automatically | `/how-to-pay-with-crypto` | `published` |
 | W1 | 2026-12-28 | Monday | comparison | dried penis envy | Penis Envy vs Golden Teachers: Key Differences in Appearance & Profile | `/shop/penis-envy-mushrooms` | `scheduled` |
 | W2 | 2026-12-30 | Wednesday | commercial | wholesale magic mushrooms | Wholesale & Bulk Magic Mushroom Orders UK: 6-Tier Mix-and-Match Explained | `/wholesale` | `queued` |
 | W2 | 2027-01-01 | Friday | informational | dried magic mushrooms | How to Store Dried Magic Mushrooms & Edibles for Long-Term Freshness | `/product-category/magic-mushrooms` | `queued` |
@@ -43,8 +43,3 @@
 | W12 | 2027-03-10 | Wednesday | commercial | dmt vape buy | DMT Vape Cartridges & Batteries: Storage, Handling & Order Dispatch Guide | `/product-category/dmt-vape` | `queued` |
 | W12 | 2027-03-12 | Friday | informational | contact shroom bros uk | Getting Fast Help From Shroom Bros UK: Email, WhatsApp & Live Order Tracking | `/contact-us` | `queued` |
 | W12 | 2027-03-15 | Monday | comparison | magic mushroom blog | Shroom Bros UK Essential Reading Index: Strain Guides, Crypto Setup & Wholesale | `/blog-news` | `queued` |
-
-## Weekly Promotion Checklist (Per Post)
-1. Share the newly published URL via WhatsApp / email newsletter.
-2. Confirm the post appears in `/sitemap.xml` and `/rss.xml`.
-3. Verify the in-post CTA links cleanly to the target product/category/wholesale page.
