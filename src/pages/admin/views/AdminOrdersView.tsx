@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
+  Mail,
   Package,
   Pencil,
   RefreshCw,
@@ -17,6 +18,7 @@ import {
   AdminLoadingState,
 } from '../../../components/admin/AdminTableControls';
 import { ConfirmDialog } from '../../../components/admin/ConfirmDialog';
+import { OrderUpdateComposerModal } from '../../../components/admin/OrderUpdateComposerModal';
 import { formatUtcTimestamp } from '../../../components/admin/StatusBadge';
 import { useToast } from '../../../components/admin/ToastProvider';
 import {
@@ -90,6 +92,7 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
   const [page, setPage] = useState(1);
 
   const [editingOrder, setEditingOrder] = useState<AdminOrderItem | null>(null);
+  const [emailingOrder, setEmailingOrder] = useState<AdminOrderItem | null>(null);
   const [saving, setSaving] = useState(false);
   const [deletingOrder, setDeletingOrder] = useState<AdminOrderItem | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -482,6 +485,14 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
+                            onClick={() => setEmailingOrder(order)}
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-forest/30 bg-[#fdf3f9] px-2.5 text-xs font-semibold text-forest hover:bg-forest hover:text-white"
+                          >
+                            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Email</span>
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => openEditModal(order)}
                             className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-charcoal/20 bg-cream px-2.5 text-xs font-medium text-charcoal hover:border-forest hover:text-forest"
                           >
@@ -848,6 +859,15 @@ export function AdminOrdersView({ principal }: AdminOrdersViewProps) {
             </form>
           </div>
         </div>
+      )}
+
+      {emailingOrder && (
+        <OrderUpdateComposerModal
+          order={emailingOrder}
+          canSend={canEdit}
+          onClose={() => setEmailingOrder(null)}
+          onOrderUpdated={() => void load()}
+        />
       )}
 
       {deletingOrder && (

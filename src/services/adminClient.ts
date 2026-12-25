@@ -1247,4 +1247,97 @@ export async function fetchAdminWholesaleInvoices(): Promise<AdminWholesaleInvoi
   return apiRequest('/api/admin/wholesale-invoices');
 }
 
+export type OrderUpdateType = 'payment' | 'tracking' | 'message' | 'request';
+
+export interface OrderUpdatePreviewResponse {
+  previewId: string;
+  orderReference: string;
+  customerName: string;
+  recipient: string;
+  subject: string;
+  html: string;
+  text: string;
+  renderedHtmlHash: string;
+  attachments: Array<{ name: string; contentType: string; sizeBytes: number }>;
+  warnings: string[];
+  linkedStatusChange: AdminOrderStatus | null;
+}
+
+export interface OrderCommunicationsResponse {
+  orderReference: string;
+  manualUpdates: Array<{
+    id: string;
+    updateId: string;
+    type: OrderUpdateType;
+    subtype: string;
+    subject: string;
+    recipient: string;
+    adminEmail: string;
+    note: string;
+    attachments: Array<{ name: string; contentType: string; sizeBytes: number }>;
+    linkedStatusChange: string | null;
+    copyToAdmin: boolean;
+    isTest: boolean;
+    status: string;
+    resendEmailId: string | null;
+    lastError: string | null;
+    renderedHtml: string;
+    createdAt: string;
+  }>;
+  automaticEmails: Array<{
+    id: string;
+    eventId: string;
+    templateId: string;
+    subject: string;
+    recipient: string;
+    deliveryStatus: string;
+    failureReason: string | null;
+    createdAt: string;
+  }>;
+}
+
+export async function fetchAdminOrderCommunications(
+  orderId: string
+): Promise<OrderCommunicationsResponse> {
+  return apiRequest(`/api/admin/orders/${encodeURIComponent(orderId)}/updates`);
+}
+
+export async function previewAdminOrderUpdate(
+  orderId: string,
+  payload: {
+    type: OrderUpdateType;
+    subtype: string;
+    subject?: string;
+    note?: string;
+    linkedStatusChange?: AdminOrderStatus | null;
+    copyToAdmin?: boolean;
+    attachOrderReceiptPdf?: boolean;
+    attachments?: Array<{ name: string; contentType: string; base64: string }>;
+    structuredFields: Record<string, unknown>;
+  }
+): Promise<OrderUpdatePreviewResponse> {
+  return apiRequest(`/api/admin/orders/${encodeURIComponent(orderId)}/updates/preview`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function sendAdminOrderUpdate(
+  orderId: string,
+  payload: {
+    previewId: string;
+    updateId: string;
+    paymentDetailsChecked?: boolean;
+    sendTestToMe?: boolean;
+  }
+): Promise<{
+  idempotentReplay: boolean;
+  update: { id: string; status: string; lastError?: string | null };
+}> {
+  return apiRequest(`/api/admin/orders/${encodeURIComponent(orderId)}/updates/send`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 

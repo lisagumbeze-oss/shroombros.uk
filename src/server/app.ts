@@ -73,6 +73,12 @@ import {
   VALID_ORDER_STATUSES,
   type OrderStatus,
 } from './repositories/ordersRepository.ts';
+import {
+  listOrderCommunications,
+  previewOrderUpdate,
+  sendPreviewedOrderUpdate,
+  type OrderUpdateDraftInput,
+} from './repositories/orderUpdatesRepository.ts';
 import { getSocialProofFeed } from './repositories/socialProofRepository.ts';
 import {
   buildProformaInvoicePdf,
@@ -236,11 +242,12 @@ export function createApp(options?: CreateAppOptions): Express {
   });
 
   const standardJsonParser = express.json({ limit: '64kb' });
-  const acquisitionFileJsonParser = express.json({ limit: '8mb' });
+  const acquisitionFileJsonParser = express.json({ limit: '15mb' });
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (
       req.path === '/api/admin/acquisition/inspect-file' ||
-      req.path === '/api/admin/acquisition/import-file'
+      req.path === '/api/admin/acquisition/import-file' ||
+      req.path.endsWith('/updates/preview')
     ) {
       acquisitionFileJsonParser(req, res, next);
       return;
@@ -2322,6 +2329,103 @@ export function createApp(options?: CreateAppOptions): Express {
         }
         res.status(200).json({ deleted: true });
       } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  // Admin Manual Order Update Emails: Timeline, Preview (integrity-bound), and Send
+  app.get(
+    '/api/admin/orders/:id/updates',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER', 'COMPLIANCE_REVIEWER'], resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const id = String(req.params.id ?? '').trim();
+        const data = await listOrderCommunications(id);
+        if (!data) {
+          res.status(404).json({ error: 'Order not found.' });
+          return;
+        }
+        res.status(200).json(data);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/orders/:id/updates/preview',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER'], resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const id = String(req.params.id ?? '').trim();
+        const body = (req.body ?? {}) as OrderUpdateDraftInput;
+        if (!['payment', 'tracking', 'message', 'request'].includes(body.type)) {
+          res.status(400).json({ error: 'Invalid update type.' });
+          return;
+        }
+        const preview = await previewOrderUpdate(id, body, {
+          uid: req.principal!.uid,
+          email: req.principal!.email,
+          role: req.principal!.role,
+        });
+        res.status(200).json(preview);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unable to preview email.';
+        if (msg === 'ORDER_NOT_FOUND') {
+          res.status(404).json({ error: 'Order not found.' });
+          return;
+        }
+        if (msg.startsWith('Invalid ') || msg.includes('limit') || msg.includes('HTTPS')) {
+          res.status(400).json({ error: msg });
+          return;
+        }
+        next(err);
+      }
+    }
+  );
+
+  app.post(
+    '/api/admin/orders/:id/updates/send',
+    requireServerRoles(['OWNER_ADMIN', 'CATALOGUE_MANAGER'], resolver),
+    async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+      try {
+        const id = String(req.params.id ?? '').trim();
+        const body = (req.body ?? {}) as {
+          previewId?: string;
+          updateId?: string;
+          paymentDetailsChecked?: boolean;
+          sendTestToMe?: boolean;
+        };
+        if (!body.previewId || !body.updateId) {
+          res.status(400).json({ error: 'previewId and updateId are required.' });
+          return;
+        }
+        const result = await sendPreviewedOrderUpdate(
+          id,
+          {
+            previewId: String(body.previewId),
+            updateId: String(body.updateId),
+            paymentDetailsChecked: Boolean(body.paymentDetailsChecked),
+            sendTestToMe: Boolean(body.sendTestToMe),
+          },
+          {
+            uid: req.principal!.uid,
+            email: req.principal!.email,
+            role: req.principal!.role,
+          }
+        );
+        res.status(200).json(result);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unable to send order update email.';
+        if (
+          msg.startsWith('PREVIEW_') ||
+          msg.startsWith('Rate limit') ||
+          msg.startsWith('Please confirm')
+        ) {
+          res.status(400).json({ error: msg });
+          return;
+        }
         next(err);
       }
     }

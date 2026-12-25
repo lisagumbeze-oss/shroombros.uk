@@ -1117,3 +1117,51 @@ export const priceAdjustments = pgTable(
     index('idx_price_adjustments_product').on(table.productId),
   ]
 );
+
+// --- 20: Admin Manual Order Update Emails (Immutable Audit & Delivery Ledger) ---
+
+export interface OrderUpdateAttachmentMeta {
+  name: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+export const orderUpdates = pgTable(
+  'order_updates',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    updateId: text('update_id').notNull().unique(),
+    orderId: uuid('order_id')
+      .notNull()
+      .references(() => orders.id, { onDelete: 'cascade' }),
+    orderReference: text('order_reference').notNull(),
+    adminUserId: text('admin_user_id').notNull(),
+    adminEmail: text('admin_email').notNull(),
+    type: text('type').notNull(), // payment | tracking | message | request
+    subtype: text('subtype').notNull(),
+    structuredFields: jsonb('structured_fields').$type<Record<string, unknown>>().notNull().default({}),
+    note: text('note').notNull().default(''),
+    subject: text('subject').notNull(),
+    recipient: text('recipient').notNull(),
+    attachments: jsonb('attachments').$type<OrderUpdateAttachmentMeta[]>().notNull().default([]),
+    linkedStatusChange: text('linked_status_change'),
+    copyToAdmin: boolean('copy_to_admin').notNull().default(false),
+    isTest: boolean('is_test').notNull().default(false),
+    renderedHtmlHash: text('rendered_html_hash').notNull(),
+    renderedHtml: text('rendered_html').notNull(),
+    status: text('status').notNull().default('QUEUED'),
+    resendEmailId: text('resend_email_id'),
+    lastError: text('last_error'),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true, mode: 'date' })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('idx_order_updates_order_id').on(table.orderId),
+    index('idx_order_updates_created_at').on(table.createdAt),
+    index('idx_order_updates_admin_email').on(table.adminEmail),
+  ]
+);

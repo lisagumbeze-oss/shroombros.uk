@@ -230,7 +230,8 @@ export async function updateAdminOrder(
     customerNotes: string;
     adminNotes: string;
   }>,
-  actor: AdminActor
+  actor: AdminActor,
+  options?: { suppressStatusEmail?: boolean }
 ): Promise<{ order: OrderRecordDto; statusEmailStatus: string | null } | null> {
   const db = assertDb();
   const [existing] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
@@ -293,7 +294,7 @@ export async function updateAdminOrder(
 
   const dto = toDto(updated);
   let statusEmailStatus: string | null = null;
-  if (dto.status !== previousStatus) {
+  if (dto.status !== previousStatus && !options?.suppressStatusEmail) {
     try {
       const dispatch = await sendOrderStatusUpdateEmail({
         orderReference: dto.orderReference,

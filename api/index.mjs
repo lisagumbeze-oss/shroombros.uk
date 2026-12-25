@@ -7,7 +7,7 @@ var __export = (target, all) => {
 // src/server/app.ts
 import { toNodeHandler } from "better-auth/node";
 import express from "express";
-import { desc as desc10, eq as eq12 } from "drizzle-orm";
+import { desc as desc11, eq as eq13 } from "drizzle-orm";
 
 // src/db/client.ts
 import { Pool } from "@neondatabase/serverless";
@@ -34,6 +34,7 @@ __export(schema_exports, {
   mediaAssets: () => mediaAssets,
   newsletterStatusEnum: () => newsletterStatusEnum,
   newsletterSubscribers: () => newsletterSubscribers,
+  orderUpdates: () => orderUpdates,
   orders: () => orders,
   priceAdjustments: () => priceAdjustments,
   productAvailabilityEnum: () => productAvailabilityEnum,
@@ -894,6 +895,40 @@ var priceAdjustments = pgTable(
   (table) => [
     index("idx_price_adjustments_run").on(table.adjustmentId),
     index("idx_price_adjustments_product").on(table.productId)
+  ]
+);
+var orderUpdates = pgTable(
+  "order_updates",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    updateId: text("update_id").notNull().unique(),
+    orderId: uuid("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    orderReference: text("order_reference").notNull(),
+    adminUserId: text("admin_user_id").notNull(),
+    adminEmail: text("admin_email").notNull(),
+    type: text("type").notNull(),
+    // payment | tracking | message | request
+    subtype: text("subtype").notNull(),
+    structuredFields: jsonb("structured_fields").$type().notNull().default({}),
+    note: text("note").notNull().default(""),
+    subject: text("subject").notNull(),
+    recipient: text("recipient").notNull(),
+    attachments: jsonb("attachments").$type().notNull().default([]),
+    linkedStatusChange: text("linked_status_change"),
+    copyToAdmin: boolean("copy_to_admin").notNull().default(false),
+    isTest: boolean("is_test").notNull().default(false),
+    renderedHtmlHash: text("rendered_html_hash").notNull(),
+    renderedHtml: text("rendered_html").notNull(),
+    status: text("status").notNull().default("QUEUED"),
+    resendEmailId: text("resend_email_id"),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
+  },
+  (table) => [
+    index("idx_order_updates_order_id").on(table.orderId),
+    index("idx_order_updates_created_at").on(table.createdAt),
+    index("idx_order_updates_admin_email").on(table.adminEmail)
   ]
 );
 
@@ -7779,7 +7814,7 @@ async function listAdminOrders(params) {
     }
   };
 }
-async function updateAdminOrder(id, patch, actor) {
+async function updateAdminOrder(id, patch, actor, options) {
   const db = assertDb();
   const [existing] = await db.select().from(orders).where(eq7(orders.id, id)).limit(1);
   if (!existing) return null;
@@ -7819,7 +7854,7 @@ async function updateAdminOrder(id, patch, actor) {
   });
   const dto = toDto(updated);
   let statusEmailStatus = null;
-  if (dto.status !== previousStatus) {
+  if (dto.status !== previousStatus && !options?.suppressStatusEmail) {
     try {
       const dispatch = await sendOrderStatusUpdateEmail({
         orderReference: dto.orderReference,
@@ -7867,8 +7902,814 @@ async function findOrderForTracking(orderReference, email) {
   return row ? toDto(row) : null;
 }
 
+// src/server/repositories/orderUpdatesRepository.ts
+import crypto5 from "crypto";
+import * as React2 from "react";
+import { render as render2 } from "@react-email/render";
+import { and as and7, desc as desc6, eq as eq8, gte as gte3, sql as sql7 } from "drizzle-orm";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+
+// src/server/email/templates/OrderManualUpdateEmail.tsx
+import { Button as Button12, Section as Section14, Text as Text14 } from "@react-email/components";
+import { Fragment as Fragment2, jsx as jsx14, jsxs as jsxs14 } from "react/jsx-runtime";
+function fmt4(amount) {
+  return `\xA3${Number(amount).toFixed(2)}`;
+}
+var BADGE_BY_TYPE = {
+  payment: "Order Payment Details",
+  tracking: "Tracking & Delivery Update",
+  message: "Order Update",
+  request: "Action Needed \xB7 Order Confirmation"
+};
+function OrderManualUpdateEmail(props) {
+  const {
+    type,
+    subtype,
+    orderReference,
+    orderDate,
+    customerName,
+    addressSummary,
+    items,
+    totalGbp,
+    subject,
+    note,
+    attachmentNames = [],
+    paymentMethodLabel,
+    bankName,
+    accountName,
+    accountNumber,
+    sortCodeOrIban,
+    paymentReference,
+    paymentDueDate,
+    paymentInstructions,
+    carrier,
+    trackingNumber,
+    trackingUrl,
+    shippedDate,
+    estimatedDelivery,
+    shippedItemSkus,
+    delayReason,
+    customHeadline,
+    customBodyHtml,
+    ctaLabel,
+    ctaUrl,
+    requestTopic,
+    requestQuestion,
+    responseDeadline
+  } = props;
+  const heading = type === "message" && customHeadline ? customHeadline : type === "payment" ? subtype === "payment_received" ? `Payment Received \xB7 ${orderReference}` : subtype === "payment_reminder" ? `Payment Reminder \xB7 ${orderReference}` : `Payment Details \xB7 ${orderReference}` : type === "tracking" ? subtype === "delay_notice" ? `Delivery Update \xB7 ${orderReference}` : subtype === "delivered" ? `Order Delivered \xB7 ${orderReference}` : `Tracking Details \xB7 ${orderReference}` : `Action Needed \xB7 ${orderReference}`;
+  const shippedSet = Array.isArray(shippedItemSkus) && shippedItemSkus.length > 0 ? new Set(shippedItemSkus) : null;
+  return /* @__PURE__ */ jsxs14(
+    EmailLayout,
+    {
+      previewText: subject,
+      badge: BADGE_BY_TYPE[type],
+      heading,
+      subheading: `Order ${orderReference} \xB7 ${fmt4(totalGbp)} GBP`,
+      audience: "customer",
+      children: [
+        /* @__PURE__ */ jsxs14(Text14, { style: EMAIL_STYLES.paragraph, children: [
+          "Hi ",
+          customerName,
+          ","
+        ] }),
+        type === "payment" && /* @__PURE__ */ jsxs14(Section14, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx14(Text14, { style: EMAIL_STYLES.sectionLabel, children: subtype === "payment_received" ? "Payment Confirmation" : "Payment Instructions" }),
+          /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "13px", lineHeight: "1.75", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx14("strong", { children: "Order Reference:" }),
+            " ",
+            orderReference,
+            /* @__PURE__ */ jsx14("br", {}),
+            /* @__PURE__ */ jsx14("strong", { children: "Amount Due (GBP):" }),
+            " ",
+            /* @__PURE__ */ jsx14("strong", { style: { color: EMAIL_BRAND.primary }, children: fmt4(totalGbp) }),
+            /* @__PURE__ */ jsx14("br", {}),
+            paymentMethodLabel ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Payment Method:" }),
+              " ",
+              paymentMethodLabel,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            bankName ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Bank / Provider:" }),
+              " ",
+              bankName,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            accountName ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Account / Wallet Name:" }),
+              " ",
+              accountName,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            accountNumber ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Account Number / Wallet Address:" }),
+              " ",
+              /* @__PURE__ */ jsx14("span", { style: { fontFamily: "monospace", fontWeight: 700 }, children: accountNumber }),
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            sortCodeOrIban ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Sort Code / IBAN / Network:" }),
+              " ",
+              sortCodeOrIban,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            paymentReference ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Reference to Quote:" }),
+              " ",
+              /* @__PURE__ */ jsx14("strong", { style: { color: EMAIL_BRAND.ink }, children: paymentReference }),
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            paymentDueDate ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Due Date:" }),
+              " ",
+              paymentDueDate,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null
+          ] }),
+          paymentInstructions ? /* @__PURE__ */ jsx14(Text14, { style: { ...EMAIL_STYLES.paragraph, marginTop: "12px", marginBottom: 0 }, children: paymentInstructions }) : null,
+          /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "12px", color: EMAIL_BRAND.muted, margin: "12px 0 0" }, children: [
+            "Reply directly to this email with your payment confirmation or screenshot so our team can dispatch your parcel promptly. Official payment methods are also listed at",
+            " ",
+            /* @__PURE__ */ jsx14("a", { href: `${EMAIL_BRAND.siteUrl}/payment-policy`, style: { color: EMAIL_BRAND.primary }, children: "shroombros.uk/payment-policy" }),
+            "."
+          ] })
+        ] }),
+        type === "tracking" && /* @__PURE__ */ jsxs14(Section14, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx14(Text14, { style: EMAIL_STYLES.sectionLabel, children: "Shipment & Tracking Details" }),
+          /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "13px", lineHeight: "1.75", margin: 0, color: EMAIL_BRAND.body }, children: [
+            carrier ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Carrier:" }),
+              " ",
+              carrier,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            trackingNumber ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Tracking Number:" }),
+              " ",
+              /* @__PURE__ */ jsx14("span", { style: { fontFamily: "monospace", fontWeight: 700, color: EMAIL_BRAND.ink }, children: trackingNumber }),
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            shippedDate ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Dispatch Date:" }),
+              " ",
+              shippedDate,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            estimatedDelivery ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+              /* @__PURE__ */ jsx14("strong", { children: "Estimated Delivery:" }),
+              " ",
+              estimatedDelivery,
+              /* @__PURE__ */ jsx14("br", {})
+            ] }) : null,
+            /* @__PURE__ */ jsx14("strong", { children: "Delivery Address:" }),
+            " ",
+            addressSummary
+          ] }),
+          delayReason ? /* @__PURE__ */ jsxs14(Text14, { style: { ...EMAIL_STYLES.paragraph, marginTop: "12px", marginBottom: 0 }, children: [
+            /* @__PURE__ */ jsx14("strong", { children: "Delivery Notice:" }),
+            " ",
+            delayReason
+          ] }) : null,
+          trackingUrl ? /* @__PURE__ */ jsx14(Section14, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsx14(Button12, { href: trackingUrl, style: EMAIL_STYLES.primaryButton, children: "Track Your Parcel" }) }) : null
+        ] }),
+        type === "message" && /* @__PURE__ */ jsxs14(Section14, { style: EMAIL_STYLES.card, children: [
+          customBodyHtml ? /* @__PURE__ */ jsx14(
+            "div",
+            {
+              style: { fontSize: "14px", lineHeight: "1.65", color: EMAIL_BRAND.body },
+              dangerouslySetInnerHTML: { __html: customBodyHtml }
+            }
+          ) : null,
+          ctaLabel && ctaUrl ? /* @__PURE__ */ jsx14(Section14, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsx14(Button12, { href: ctaUrl, style: EMAIL_STYLES.primaryButton, children: ctaLabel }) }) : null
+        ] }),
+        type === "request" && /* @__PURE__ */ jsxs14(Section14, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx14(Text14, { style: EMAIL_STYLES.sectionLabel, children: requestTopic || "Information Needed for Your Order" }),
+          requestQuestion ? /* @__PURE__ */ jsx14(Text14, { style: { ...EMAIL_STYLES.paragraph, marginBottom: "10px" }, children: requestQuestion }) : null,
+          responseDeadline ? /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "13px", margin: "0 0 8px", color: EMAIL_BRAND.ink }, children: [
+            /* @__PURE__ */ jsx14("strong", { children: "Please reply by:" }),
+            " ",
+            responseDeadline
+          ] }) : null,
+          /* @__PURE__ */ jsx14(Text14, { style: { fontSize: "12px", lineHeight: "1.55", margin: 0, color: EMAIL_BRAND.muted }, children: "Simply reply directly to this email with your confirmation. For your security, Shroom Bros UK will never ask for your password or full payment card number." })
+        ] }),
+        note && note.trim().length > 0 && /* @__PURE__ */ jsxs14(
+          Section14,
+          {
+            style: {
+              backgroundColor: "#fdf3f9",
+              borderLeft: `4px solid ${EMAIL_BRAND.primary}`,
+              borderRadius: "8px",
+              padding: "12px 16px",
+              margin: "16px 0"
+            },
+            children: [
+              /* @__PURE__ */ jsx14(Text14, { style: { ...EMAIL_STYLES.sectionLabel, marginBottom: "4px" }, children: "Note from Shroom Bros UK Support" }),
+              /* @__PURE__ */ jsx14(Text14, { style: { fontSize: "13px", lineHeight: "1.6", margin: 0, color: EMAIL_BRAND.body }, children: note })
+            ]
+          }
+        ),
+        attachmentNames.length > 0 && /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "12px", color: EMAIL_BRAND.muted, margin: "12px 0" }, children: [
+          /* @__PURE__ */ jsxs14("strong", { children: [
+            "Attached files (",
+            attachmentNames.length,
+            "):"
+          ] }),
+          " ",
+          attachmentNames.join(", ")
+        ] }),
+        /* @__PURE__ */ jsxs14(Section14, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsxs14(Text14, { style: EMAIL_STYLES.sectionLabel, children: [
+            "Order Summary \xB7 ",
+            orderReference,
+            " (",
+            orderDate,
+            ")"
+          ] }),
+          /* @__PURE__ */ jsx14(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { borderCollapse: "collapse", fontSize: "12px", color: EMAIL_BRAND.body },
+              children: /* @__PURE__ */ jsx14("tbody", { children: items.map((item, idx) => {
+                const isShipped = !shippedSet || shippedSet.has(item.sku);
+                return /* @__PURE__ */ jsxs14("tr", { children: [
+                  /* @__PURE__ */ jsxs14(
+                    "td",
+                    {
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "6px 8px 6px 0"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx14("strong", { style: { color: EMAIL_BRAND.ink }, children: item.name }),
+                        " (",
+                        item.variantLabel,
+                        ") \xD7 ",
+                        item.quantity,
+                        shippedSet ? /* @__PURE__ */ jsxs14(
+                          "span",
+                          {
+                            style: {
+                              marginLeft: "6px",
+                              fontSize: "11px",
+                              fontWeight: 700,
+                              color: isShipped ? "#047857" : "#b45309"
+                            },
+                            children: [
+                              "[",
+                              isShipped ? "Included in this parcel" : "Still to come",
+                              "]"
+                            ]
+                          }
+                        ) : null
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx14(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "6px 0",
+                        fontWeight: 700,
+                        whiteSpace: "nowrap"
+                      },
+                      children: fmt4(item.unitPriceGbp * item.quantity)
+                    }
+                  )
+                ] }, `${item.sku}-${idx}`);
+              }) })
+            }
+          ),
+          /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "13px", fontWeight: 700, margin: "10px 0 0", color: EMAIL_BRAND.ink }, children: [
+            "Order Total: ",
+            /* @__PURE__ */ jsx14("span", { style: { color: EMAIL_BRAND.primary }, children: fmt4(totalGbp) })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsx14(Section14, { style: { marginTop: "16px" }, children: /* @__PURE__ */ jsx14(Button12, { href: `${EMAIL_BRAND.siteUrl}/track-your-order`, style: EMAIL_STYLES.primaryButton, children: "View & Track Your Order" }) })
+      ]
+    }
+  );
+}
+
+// src/server/repositories/orderUpdatesRepository.ts
+var MAX_FILE_BYTES = 5 * 1024 * 1024;
+var MAX_TOTAL_BYTES = 10 * 1024 * 1024;
+var PER_ORDER_HOURLY_LIMIT = 10;
+var PER_ADMIN_HOURLY_LIMIT = 60;
+var PREVIEW_TTL_MS = 15 * 60 * 1e3;
+var previewStore = /* @__PURE__ */ new Map();
+function assertDb2() {
+  const db = getDb();
+  if (!db || !isDatabaseConfigured()) {
+    throw new Error("DATABASE_NOT_CONFIGURED");
+  }
+  return db;
+}
+function sanitizeCustomMessageHtml(input) {
+  let clean = input.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<iframe[\s\S]*?<\/iframe>/gi, "").replace(/<form[\s\S]*?<\/form>/gi, "").replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "").replace(/javascript:/gi, "");
+  clean = clean.replace(/<\/?([a-z0-9]+)([^>]*)>/gi, (full, tagName, attrs) => {
+    const tag = tagName.toLowerCase();
+    const isClose = full.startsWith("</");
+    if (["p", "br", "strong", "b", "em", "i", "ul", "ol", "li"].includes(tag)) {
+      return isClose ? `</${tag}>` : tag === "br" ? "<br />" : `<${tag}>`;
+    }
+    if (tag === "a") {
+      if (isClose) return "</a>";
+      const hrefMatch = attrs.match(/href\s*=\s*(?:"(https:\/\/[^"]+)"|'(https:\/\/[^']+)')/i);
+      const safeHref = hrefMatch?.[1] || hrefMatch?.[2];
+      if (!safeHref) return "";
+      return `<a href="${safeHref.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">`;
+    }
+    return "";
+  });
+  if (!/<p[\s>]/i.test(clean) && clean.trim().length > 0) {
+    clean = clean.split(/\n{2,}/).map((para) => `<p>${para.trim().replace(/\n/g, "<br />")}</p>`).join("");
+  }
+  return clean.trim();
+}
+function validateHttpsUrl(raw) {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:") return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+function validateAttachmentMagicBytes(buf, filename) {
+  const safeName = filename.replace(/[^a-zA-Z0-9._ -]/g, "_").replace(/\s+/g, " ").trim().slice(0, 120) || "attachment";
+  if (buf.length === 0) {
+    return { valid: false, detectedType: "", safeName, reason: "Empty file" };
+  }
+  if (buf.length > MAX_FILE_BYTES) {
+    return { valid: false, detectedType: "", safeName, reason: "Exceeds 5 MB file limit" };
+  }
+  if (buf.length >= 5 && buf.subarray(0, 5).toString("ascii") === "%PDF-") {
+    return { valid: true, detectedType: "application/pdf", safeName: safeName.endsWith(".pdf") ? safeName : `${safeName}.pdf` };
+  }
+  if (buf.length >= 8 && buf[0] === 137 && buf[1] === 80 && buf[2] === 78 && buf[3] === 71) {
+    return { valid: true, detectedType: "image/png", safeName: safeName.endsWith(".png") ? safeName : `${safeName}.png` };
+  }
+  if (buf.length >= 3 && buf[0] === 255 && buf[1] === 216 && buf[2] === 255) {
+    return { valid: true, detectedType: "image/jpeg", safeName: /\.(jpe?g)$/i.test(safeName) ? safeName : `${safeName}.jpg` };
+  }
+  return {
+    valid: false,
+    detectedType: "",
+    safeName,
+    reason: "Unsupported file content (only verified PDF, PNG, and JPG files are allowed)"
+  };
+}
+function sanitizePdfText(s) {
+  return s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/[^\x20-\x7E\xA3]/g, "");
+}
+async function generateOrderReceiptPdf(order) {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595.28, 841.89]);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  let y = 790;
+  page.drawText("SHROOM BROS UK \u2014 ORDER RECEIPT", {
+    x: 48,
+    y,
+    size: 16,
+    font: bold,
+    color: rgb(0.784, 0.071, 0.518)
+  });
+  y -= 24;
+  page.drawText(sanitizePdfText(`Order Reference: ${order.orderReference}   |   Status: ${order.status}`), {
+    x: 48,
+    y,
+    size: 10,
+    font: bold,
+    color: rgb(0.1, 0.1, 0.1)
+  });
+  y -= 16;
+  page.drawText(sanitizePdfText(`Customer: ${order.customerName} (${order.customerEmail})`), {
+    x: 48,
+    y,
+    size: 10,
+    font
+  });
+  y -= 14;
+  page.drawText(
+    sanitizePdfText(`Delivery: ${order.addressLine1}, ${order.city}, ${order.postcode}, ${order.country}`),
+    { x: 48, y, size: 10, font }
+  );
+  y -= 28;
+  page.drawText("Items:", { x: 48, y, size: 11, font: bold });
+  y -= 16;
+  const items = Array.isArray(order.items) ? order.items : [];
+  for (const item of items) {
+    const lineTotal = (Number(item.unitPriceGbp) * Number(item.quantity)).toFixed(2);
+    page.drawText(
+      sanitizePdfText(`${item.quantity}x ${item.name} (${item.variantLabel}) \u2014 \xA3${lineTotal}`),
+      { x: 48, y, size: 9.5, font }
+    );
+    y -= 14;
+    if (y < 100) break;
+  }
+  y -= 14;
+  page.drawText(sanitizePdfText(`Subtotal: \xA3${Number(order.subtotalGbp).toFixed(2)}`), { x: 48, y, size: 10, font });
+  y -= 14;
+  page.drawText(sanitizePdfText(`Shipping (${order.shippingLabel}): \xA3${Number(order.shippingGbp).toFixed(2)}`), {
+    x: 48,
+    y,
+    size: 10,
+    font
+  });
+  y -= 16;
+  page.drawText(sanitizePdfText(`Grand Total (GBP): \xA3${Number(order.totalGbp).toFixed(2)}`), {
+    x: 48,
+    y,
+    size: 12,
+    font: bold,
+    color: rgb(0.784, 0.071, 0.518)
+  });
+  const bytes = await doc.save();
+  return Buffer.from(bytes);
+}
+function defaultSubjectFor(type, orderReference) {
+  switch (type) {
+    case "payment":
+      return `Payment details for your order ${orderReference}`;
+    case "tracking":
+      return `Your order ${orderReference} has shipped: tracking inside`;
+    case "request":
+      return `Action needed: please confirm your details for order ${orderReference}`;
+    default:
+      return `An update on your order ${orderReference}`;
+  }
+}
+async function previewOrderUpdate(orderId, input, actor) {
+  const db = assertDb2();
+  const [order] = await db.select().from(orders).where(eq8(orders.id, orderId)).limit(1);
+  if (!order) {
+    throw new Error("ORDER_NOT_FOUND");
+  }
+  const note = String(input.note ?? "").trim().slice(0, 1e3);
+  const rawSubject = String(input.subject ?? "").trim();
+  if (/[\r\n]/.test(rawSubject)) {
+    throw new Error("Subject contains invalid header characters.");
+  }
+  const subject = (rawSubject || defaultSubjectFor(input.type, order.orderReference)).slice(0, 160);
+  const fields = input.structuredFields ?? {};
+  const warnings = [];
+  if (input.type === "payment" && order.status === "PAID" && input.subtype !== "payment_received") {
+    warnings.push("This order is already marked PAID. Double-check before sending payment instructions or reminders.");
+  }
+  if (input.type === "tracking" && (order.status === "CANCELLED" || order.status === "PENDING_PAYMENT")) {
+    warnings.push(`This order is currently ${order.status}. Confirm dispatch status before sending tracking details.`);
+  }
+  const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1e3);
+  const recentSameType = await db.select({ createdAt: orderUpdates.createdAt }).from(orderUpdates).where(
+    and7(
+      eq8(orderUpdates.orderId, orderId),
+      eq8(orderUpdates.type, input.type),
+      eq8(orderUpdates.isTest, false),
+      gte3(orderUpdates.createdAt, tenMinsAgo)
+    )
+  ).orderBy(desc6(orderUpdates.createdAt)).limit(1);
+  if (recentSameType.length > 0) {
+    warnings.push(
+      `You already sent a ${input.type} update for this order at ${recentSameType[0].createdAt.toISOString().slice(11, 16)} UTC.`
+    );
+  }
+  if (input.type === "payment") {
+    const accountNumber = String(fields.accountNumber ?? "").trim();
+    const accountName = String(fields.accountName ?? "").trim();
+    if (accountNumber || accountName) {
+      const [lastPayment] = await db.select({ structuredFields: orderUpdates.structuredFields }).from(orderUpdates).where(and7(eq8(orderUpdates.type, "payment"), eq8(orderUpdates.isTest, false))).orderBy(desc6(orderUpdates.createdAt)).limit(1);
+      if (lastPayment) {
+        const prevNum = String(lastPayment.structuredFields?.accountNumber ?? "").trim();
+        const prevName = String(lastPayment.structuredFields?.accountName ?? "").trim();
+        if (prevNum && accountNumber && prevNum !== accountNumber || prevName && accountName && prevName !== accountName) {
+          warnings.push("Details differ from your usual payment details previously sent for this store. Verify carefully before sending.");
+        }
+      }
+    }
+  }
+  const attachmentsMeta = [];
+  const attachmentPayloads = [];
+  let totalBytes = 0;
+  if (input.attachOrderReceiptPdf) {
+    const pdfBuf = await generateOrderReceiptPdf(order);
+    const filename = `Shroom-Bros-UK-Receipt-${order.orderReference}.pdf`;
+    totalBytes += pdfBuf.length;
+    attachmentsMeta.push({ name: filename, contentType: "application/pdf", sizeBytes: pdfBuf.length });
+    attachmentPayloads.push({ filename, content: pdfBuf, contentType: "application/pdf" });
+  }
+  for (const att of input.attachments ?? []) {
+    const buf = Buffer.from(String(att.base64 ?? ""), "base64");
+    const check2 = validateAttachmentMagicBytes(buf, String(att.name ?? "attachment"));
+    if (!check2.valid) {
+      throw new Error(`Invalid attachment "${att.name}": ${check2.reason}`);
+    }
+    totalBytes += buf.length;
+    if (totalBytes > MAX_TOTAL_BYTES) {
+      throw new Error("Total attachment size exceeds 10 MB limit.");
+    }
+    attachmentsMeta.push({ name: check2.safeName, contentType: check2.detectedType, sizeBytes: buf.length });
+    attachmentPayloads.push({ filename: check2.safeName, content: buf, contentType: check2.detectedType });
+  }
+  let safeTrackingUrl;
+  if (input.type === "tracking") {
+    const rawTrackingUrl = String(fields.trackingUrl ?? "").trim();
+    if (rawTrackingUrl) {
+      const validated = validateHttpsUrl(rawTrackingUrl);
+      if (!validated) {
+        throw new Error("Tracking URL must be a valid HTTPS link.");
+      }
+      safeTrackingUrl = validated;
+    }
+  }
+  let safeCustomBodyHtml;
+  let safeCtaUrl;
+  if (input.type === "message") {
+    safeCustomBodyHtml = sanitizeCustomMessageHtml(String(fields.bodyHtml ?? fields.body ?? ""));
+    const rawCta = String(fields.ctaUrl ?? "").trim();
+    if (rawCta) {
+      const validated = validateHttpsUrl(rawCta);
+      if (!validated) throw new Error("CTA URL must be a valid HTTPS link.");
+      safeCtaUrl = validated;
+    }
+  }
+  const linkedStatusChange = input.linkedStatusChange && VALID_ORDER_STATUSES.has(input.linkedStatusChange) ? input.linkedStatusChange : null;
+  const templateProps = {
+    type: input.type,
+    subtype: input.subtype || input.type,
+    orderReference: order.orderReference,
+    orderDate: order.createdAt.toISOString().slice(0, 10),
+    customerName: order.customerName,
+    addressSummary: `${order.addressLine1}, ${order.city}, ${order.postcode}, ${order.country}`,
+    items: Array.isArray(order.items) ? order.items : [],
+    totalGbp: Number(order.totalGbp),
+    subject,
+    note,
+    attachmentNames: attachmentsMeta.map((a) => a.name),
+    paymentMethodLabel: String(fields.paymentMethodLabel ?? ""),
+    bankName: String(fields.bankName ?? ""),
+    accountName: String(fields.accountName ?? ""),
+    accountNumber: String(fields.accountNumber ?? ""),
+    sortCodeOrIban: String(fields.sortCodeOrIban ?? ""),
+    paymentReference: String(fields.paymentReference ?? order.orderReference),
+    paymentDueDate: String(fields.paymentDueDate ?? ""),
+    paymentInstructions: String(fields.paymentInstructions ?? ""),
+    carrier: String(fields.carrier ?? ""),
+    trackingNumber: String(fields.trackingNumber ?? ""),
+    trackingUrl: safeTrackingUrl,
+    shippedDate: String(fields.shippedDate ?? ""),
+    estimatedDelivery: String(fields.estimatedDelivery ?? ""),
+    shippedItemSkus: Array.isArray(fields.shippedItemSkus) ? fields.shippedItemSkus.map(String) : void 0,
+    delayReason: String(fields.delayReason ?? ""),
+    customHeadline: String(fields.headline ?? ""),
+    customBodyHtml: safeCustomBodyHtml,
+    ctaLabel: String(fields.ctaLabel ?? ""),
+    ctaUrl: safeCtaUrl,
+    requestTopic: String(fields.requestTopic ?? ""),
+    requestQuestion: String(fields.requestQuestion ?? ""),
+    responseDeadline: String(fields.responseDeadline ?? "")
+  };
+  const element = React2.createElement(OrderManualUpdateEmail, templateProps);
+  const [renderedHtml, renderedText] = await Promise.all([
+    render2(element),
+    render2(element, { plainText: true })
+  ]);
+  const renderedHtmlHash = crypto5.createHash("sha256").update(renderedHtml).digest("hex");
+  const previewId = crypto5.randomBytes(16).toString("hex");
+  const now = Date.now();
+  for (const [k, v] of previewStore.entries()) {
+    if (v.expiresAt < now) previewStore.delete(k);
+  }
+  previewStore.set(previewId, {
+    previewId,
+    orderId: order.id,
+    orderReference: order.orderReference,
+    adminUserId: actor.uid,
+    adminEmail: actor.email,
+    recipient: order.customerEmail,
+    type: input.type,
+    subtype: input.subtype || input.type,
+    subject,
+    note,
+    structuredFields: fields,
+    linkedStatusChange,
+    copyToAdmin: Boolean(input.copyToAdmin),
+    renderedHtml,
+    renderedText,
+    renderedHtmlHash,
+    attachmentsMeta,
+    attachmentPayloads,
+    warnings,
+    expiresAt: now + PREVIEW_TTL_MS
+  });
+  return {
+    previewId,
+    orderReference: order.orderReference,
+    customerName: order.customerName,
+    recipient: order.customerEmail,
+    subject,
+    html: renderedHtml,
+    text: renderedText,
+    renderedHtmlHash,
+    attachments: attachmentsMeta,
+    warnings,
+    linkedStatusChange
+  };
+}
+async function sendPreviewedOrderUpdate(orderId, params, actor) {
+  const db = assertDb2();
+  const preview = previewStore.get(params.previewId);
+  if (!preview || preview.expiresAt < Date.now()) {
+    throw new Error("PREVIEW_EXPIRED: Preview expired or invalid. Please preview again before sending.");
+  }
+  if (preview.orderId !== orderId || preview.adminUserId !== actor.uid) {
+    throw new Error("PREVIEW_MISMATCH: Preview does not match this order or admin user.");
+  }
+  if (preview.type === "payment" && !params.sendTestToMe && !params.paymentDetailsChecked) {
+    throw new Error("Please confirm you have checked the payment/account details before sending.");
+  }
+  const effectiveUpdateId = params.sendTestToMe ? `test:${params.updateId}:${Date.now()}` : params.updateId;
+  if (!params.sendTestToMe) {
+    const [existing] = await db.select().from(orderUpdates).where(eq8(orderUpdates.updateId, effectiveUpdateId)).limit(1);
+    if (existing) {
+      return {
+        idempotentReplay: true,
+        update: existing
+      };
+    }
+  }
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1e3);
+  const [[orderRate], [adminRate]] = await Promise.all([
+    db.select({ cnt: sql7`count(*)::int` }).from(orderUpdates).where(and7(eq8(orderUpdates.orderId, orderId), gte3(orderUpdates.createdAt, oneHourAgo))),
+    db.select({ cnt: sql7`count(*)::int` }).from(orderUpdates).where(and7(eq8(orderUpdates.adminUserId, actor.uid), gte3(orderUpdates.createdAt, oneHourAgo)))
+  ]);
+  if ((orderRate?.cnt ?? 0) >= PER_ORDER_HOURLY_LIMIT) {
+    throw new Error(`Rate limit reached (${PER_ORDER_HOURLY_LIMIT} updates per order per hour).`);
+  }
+  if ((adminRate?.cnt ?? 0) >= PER_ADMIN_HOURLY_LIMIT) {
+    throw new Error(`Rate limit reached (${PER_ADMIN_HOURLY_LIMIT} updates per admin per hour).`);
+  }
+  const testRedirect = process.env.EMAIL_TEST_RECIPIENT?.trim();
+  const actualRecipient = params.sendTestToMe ? actor.email : testRedirect && process.env.NODE_ENV !== "production" ? testRedirect : preview.recipient;
+  const actualSubject = params.sendTestToMe ? `[TEST] ${preview.subject}` : preview.subject;
+  if (!params.sendTestToMe) {
+    const orderPatch = {};
+    if (preview.linkedStatusChange) {
+      orderPatch.status = preview.linkedStatusChange;
+    }
+    if (preview.type === "tracking") {
+      const trk = String(preview.structuredFields.trackingNumber ?? "").trim();
+      if (trk) orderPatch.trackingNumber = trk;
+    }
+    if (Object.keys(orderPatch).length > 0) {
+      await updateAdminOrder(orderId, orderPatch, actor, { suppressStatusEmail: true });
+    }
+  }
+  const config = getEmailConfigStatus();
+  const resend = getResendClient();
+  let status = "SKIPPED_UNCONFIGURED";
+  let resendEmailId = null;
+  let lastError = null;
+  if (resend && config.canSend) {
+    try {
+      const response = await resend.emails.send({
+        from: config.emailFrom,
+        to: [actualRecipient],
+        replyTo: config.supportEmail,
+        subject: actualSubject,
+        html: preview.renderedHtml,
+        text: preview.renderedText,
+        attachments: preview.attachmentPayloads.map((a) => ({
+          filename: a.filename,
+          content: a.content
+        }))
+      });
+      if (response.error) {
+        status = "FAILED";
+        lastError = response.error.message;
+      } else {
+        status = "SENT";
+        resendEmailId = response.data?.id ?? null;
+      }
+      if (!params.sendTestToMe && preview.copyToAdmin && status === "SENT") {
+        await resend.emails.send({
+          from: config.emailFrom,
+          to: [actor.email],
+          subject: `[Copy] ${preview.subject}`,
+          html: preview.renderedHtml,
+          text: preview.renderedText
+        }).catch(() => {
+        });
+      }
+    } catch (err) {
+      status = "FAILED";
+      lastError = err instanceof Error ? err.message : "Resend send failed";
+    }
+  } else {
+    status = "SKIPPED_UNCONFIGURED";
+    lastError = "Resend is not configured (set RESEND_API_KEY and RESEND_VERIFIED_DOMAIN=true).";
+  }
+  const [saved] = await db.insert(orderUpdates).values({
+    updateId: effectiveUpdateId,
+    orderId,
+    orderReference: preview.orderReference,
+    adminUserId: actor.uid,
+    adminEmail: actor.email,
+    type: preview.type,
+    subtype: preview.subtype,
+    structuredFields: preview.structuredFields,
+    note: preview.note,
+    subject: actualSubject,
+    recipient: actualRecipient,
+    attachments: preview.attachmentsMeta,
+    linkedStatusChange: params.sendTestToMe ? null : preview.linkedStatusChange,
+    copyToAdmin: params.sendTestToMe ? false : preview.copyToAdmin,
+    isTest: Boolean(params.sendTestToMe),
+    renderedHtmlHash: preview.renderedHtmlHash,
+    renderedHtml: preview.renderedHtml,
+    status,
+    resendEmailId,
+    lastError
+  }).returning();
+  await db.insert(emailOutbox).values({
+    eventId: `order-manual-update:${effectiveUpdateId}`,
+    recipient: actualRecipient,
+    sender: config.emailFrom,
+    subject: actualSubject,
+    templateId: `order-manual-update:${preview.type}`,
+    payload: { orderReference: preview.orderReference, type: preview.type, subtype: preview.subtype },
+    deliveryStatus: status,
+    resendMessageId: resendEmailId,
+    failureReason: lastError,
+    lastAttemptAt: /* @__PURE__ */ new Date()
+  });
+  await db.insert(governanceAuditLog).values({
+    entityType: "ORDER_UPDATE_EMAIL",
+    entityLabel: preview.orderReference,
+    actorUserId: actor.uid,
+    actorEmail: actor.email,
+    actorRole: actor.role,
+    action: params.sendTestToMe ? "ORDER_EMAIL_TEST_SENT" : "ORDER_EMAIL_SENT",
+    reason: `Sent ${preview.type} (${preview.subtype}) email to ${actualRecipient} \xB7 status=${status}${preview.linkedStatusChange && !params.sendTestToMe ? ` \xB7 linkedStatus=${preview.linkedStatusChange}` : ""}`
+  });
+  if (!params.sendTestToMe) {
+    previewStore.delete(params.previewId);
+  }
+  return {
+    idempotentReplay: false,
+    update: saved
+  };
+}
+async function listOrderCommunications(orderId) {
+  const db = assertDb2();
+  const [order] = await db.select().from(orders).where(eq8(orders.id, orderId)).limit(1);
+  if (!order) return null;
+  const manual = await db.select().from(orderUpdates).where(eq8(orderUpdates.orderId, orderId)).orderBy(desc6(orderUpdates.createdAt)).limit(50);
+  const autoOutbox = await db.select().from(emailOutbox).where(sql7`${emailOutbox.eventId} LIKE ${`%${order.orderReference}%`}`).orderBy(desc6(emailOutbox.createdAt)).limit(30);
+  return {
+    orderReference: order.orderReference,
+    manualUpdates: manual.map((m) => ({
+      id: m.id,
+      updateId: m.updateId,
+      type: m.type,
+      subtype: m.subtype,
+      subject: m.subject,
+      recipient: m.recipient,
+      adminEmail: m.adminEmail,
+      note: m.note,
+      attachments: m.attachments,
+      linkedStatusChange: m.linkedStatusChange,
+      copyToAdmin: m.copyToAdmin,
+      isTest: m.isTest,
+      status: m.status,
+      resendEmailId: m.resendEmailId,
+      lastError: m.lastError,
+      renderedHtml: m.renderedHtml,
+      createdAt: m.createdAt.toISOString()
+    })),
+    automaticEmails: autoOutbox.filter((e) => !e.eventId.startsWith("order-manual-update:")).map((e) => ({
+      id: e.id,
+      eventId: e.eventId,
+      templateId: e.templateId,
+      subject: e.subject,
+      recipient: e.recipient,
+      deliveryStatus: e.deliveryStatus,
+      failureReason: e.failureReason,
+      createdAt: e.createdAt.toISOString()
+    }))
+  };
+}
+
 // src/server/repositories/socialProofRepository.ts
-import { and as and7, desc as desc6, eq as eq8, gte as gte3, inArray as inArray4, lte as lte3 } from "drizzle-orm";
+import { and as and8, desc as desc7, eq as eq9, gte as gte4, inArray as inArray4, lte as lte3 } from "drizzle-orm";
 var CONFIG = {
   displaySeconds: 4,
   startDelaySeconds: 9,
@@ -7937,13 +8778,13 @@ async function getSocialProofFeed() {
     items: orders.items,
     createdAt: orders.createdAt
   }).from(orders).where(
-    and7(
+    and8(
       inArray4(orders.status, ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"]),
-      eq8(orders.excludeFromSocialProof, false),
-      gte3(orders.createdAt, windowStart),
+      eq9(orders.excludeFromSocialProof, false),
+      gte4(orders.createdAt, windowStart),
       lte3(orders.createdAt, minDelayCutoff)
     )
-  ).orderBy(desc6(orders.createdAt)).limit(50).catch(() => []);
+  ).orderBy(desc7(orders.createdAt)).limit(50).catch(() => []);
   const [publishedProducts, primaryImages] = await Promise.all([
     db.select({
       id: products.id,
@@ -7952,7 +8793,7 @@ async function getSocialProofFeed() {
       name: products.name,
       salePriceGbp: products.salePriceGbp,
       createdAt: products.createdAt
-    }).from(products).where(and7(eq8(products.workflowState, "PUBLISHED"), eq8(products.archived, false))).orderBy(desc6(products.createdAt)).limit(250),
+    }).from(products).where(and8(eq9(products.workflowState, "PUBLISHED"), eq9(products.archived, false))).orderBy(desc7(products.createdAt)).limit(250),
     db.select({
       productId: productImages.productId,
       url: productImages.url,
@@ -8069,7 +8910,7 @@ async function getSocialProofFeed() {
     productId: inventory.productId,
     quantity: inventory.quantity,
     lowStockThreshold: inventory.lowStockThreshold
-  }).from(inventory).where(and7(eq8(inventory.trackInventory, true))).limit(50).catch(() => []);
+  }).from(inventory).where(and8(eq9(inventory.trackInventory, true))).limit(50).catch(() => []);
   const publishedById = new Map(publishedProducts.map((p) => [p.id, p]));
   const addedSlugs = /* @__PURE__ */ new Set();
   for (const row of lowStockRows) {
@@ -8129,9 +8970,9 @@ async function getSocialProofFeed() {
 }
 
 // src/server/repositories/wholesaleInvoicesRepository.ts
-import crypto5 from "crypto";
-import { and as and8, desc as desc7, eq as eq9, inArray as inArray5 } from "drizzle-orm";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import crypto6 from "crypto";
+import { and as and9, desc as desc8, eq as eq10, inArray as inArray5 } from "drizzle-orm";
+import { PDFDocument as PDFDocument2, StandardFonts as StandardFonts2, rgb as rgb2 } from "pdf-lib";
 
 // src/shared/wholesale.ts
 var WHOLESALE_CONFIG = {
@@ -8225,18 +9066,18 @@ function getLineTotalGbp(basePriceGbp, salePriceGbp, qty, effectiveTierQtyOverri
 }
 
 // src/server/repositories/wholesaleInvoicesRepository.ts
-function assertDb2() {
+function assertDb3() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
     throw new Error("DATABASE_NOT_CONFIGURED");
   }
   return db;
 }
-function sanitizePdfText(input) {
+function sanitizePdfText2(input) {
   return input.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/[\u2013\u2014]/g, "-").replace(/\u2026/g, "...").replace(/[^\x20-\x7E\xA3\xA0-\xFF]/g, "");
 }
 function wrapText(text2, maxChars) {
-  const clean = sanitizePdfText(text2).trim();
+  const clean = sanitizePdfText2(text2).trim();
   if (clean.length <= maxChars) return [clean];
   const words = clean.split(/\s+/);
   const lines = [];
@@ -8277,7 +9118,7 @@ function toRecord(row) {
   };
 }
 async function createServerProformaInvoice(input) {
-  const db = assertDb2();
+  const db = assertDb3();
   const validSelections = input.selections.map((s) => ({
     productId: String(s.productId || "").trim(),
     variantId: s.variantId ? String(s.variantId).trim() : void 0,
@@ -8289,13 +9130,13 @@ async function createServerProformaInvoice(input) {
   const productIds = Array.from(new Set(validSelections.map((s) => s.productId)));
   const [productRows, variantRows, categoryRows] = await Promise.all([
     db.select().from(products).where(
-      and8(
+      and9(
         inArray5(products.id, productIds),
-        eq9(products.workflowState, "PUBLISHED"),
-        eq9(products.archived, false)
+        eq10(products.workflowState, "PUBLISHED"),
+        eq10(products.archived, false)
       )
     ),
-    db.select().from(productVariants).where(and8(inArray5(productVariants.productId, productIds), eq9(productVariants.active, true))),
+    db.select().from(productVariants).where(and9(inArray5(productVariants.productId, productIds), eq10(productVariants.active, true))),
     db.select({ id: productCategories.id, name: productCategories.name }).from(productCategories)
   ]);
   const productMap = new Map(productRows.map((p) => [p.id, p]));
@@ -8363,9 +9204,9 @@ async function createServerProformaInvoice(input) {
   const grandTotalGbp = subtotalGbp;
   const now = /* @__PURE__ */ new Date();
   const ymd = now.toISOString().slice(0, 10).replace(/-/g, "");
-  const randCode = crypto5.randomBytes(2).toString("hex").toUpperCase();
+  const randCode = crypto6.randomBytes(2).toString("hex").toUpperCase();
   const invoiceNumber = `${WHOLESALE_CONFIG.invoicePrefix}-${ymd}-${randCode}`;
-  const resumeToken = crypto5.randomBytes(18).toString("base64url");
+  const resumeToken = crypto6.randomBytes(18).toString("base64url");
   const expiresAt = new Date(
     now.getTime() + WHOLESALE_CONFIG.invoiceValidityDays * 24 * 60 * 60 * 1e3
   );
@@ -8392,21 +9233,21 @@ async function createServerProformaInvoice(input) {
   return toRecord(created);
 }
 async function buildProformaInvoicePdf(record) {
-  const pdfDoc = await PDFDocument.create();
+  const pdfDoc = await PDFDocument2.create();
   pdfDoc.setTitle(`Proforma Invoice ${record.invoiceNumber} - Shroom Bros UK`);
   pdfDoc.setAuthor("Shroom Bros UK (shroombros.uk)");
   pdfDoc.setSubject("Wholesale Proforma Invoice");
-  const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-  const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  const fontRegular = await pdfDoc.embedFont(StandardFonts2.Helvetica);
+  const fontBold = await pdfDoc.embedFont(StandardFonts2.HelveticaBold);
   const PAGE_W = 595.28;
   const PAGE_H = 841.89;
   const MARGIN = 42;
-  const PRIMARY = rgb(0.784, 0.071, 0.518);
-  const INK = rgb(0.098, 0.098, 0.098);
-  const MUTED = rgb(0.36, 0.38, 0.41);
-  const BORDER = rgb(0.88, 0.88, 0.9);
-  const SURFACE = rgb(0.973, 0.969, 0.98);
-  const EMERALD = rgb(0.016, 0.471, 0.341);
+  const PRIMARY = rgb2(0.784, 0.071, 0.518);
+  const INK = rgb2(0.098, 0.098, 0.098);
+  const MUTED = rgb2(0.36, 0.38, 0.41);
+  const BORDER = rgb2(0.88, 0.88, 0.9);
+  const SURFACE = rgb2(0.973, 0.969, 0.98);
+  const EMERALD = rgb2(0.016, 0.471, 0.341);
   const issueDateStr = new Date(record.createdAt).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "short",
@@ -8477,14 +9318,14 @@ async function buildProformaInvoicePdf(record) {
     font: fontBold,
     color: INK
   });
-  page.drawText(sanitizePdfText(`Invoice No: ${record.invoiceNumber}`), {
+  page.drawText(sanitizePdfText2(`Invoice No: ${record.invoiceNumber}`), {
     x: PAGE_W - MARGIN - 165,
     y: y - 28,
     size: 8.5,
     font: fontBold,
     color: INK
   });
-  page.drawText(sanitizePdfText(`Issued: ${issueDateStr}  |  Valid until: ${validUntilStr}`), {
+  page.drawText(sanitizePdfText2(`Issued: ${issueDateStr}  |  Valid until: ${validUntilStr}`), {
     x: PAGE_W - MARGIN - 165,
     y: y - 40,
     size: 8,
@@ -8502,7 +9343,7 @@ async function buildProformaInvoicePdf(record) {
   if (record.buyerName || record.buyerEmail || record.buyerCompany) {
     page.drawText("PREPARED FOR:", { x: MARGIN, y, size: 7.5, font: fontBold, color: PRIMARY });
     const buyerLine = [record.buyerName, record.buyerCompany, record.buyerEmail, record.buyerPhone].filter(Boolean).join("  |  ");
-    page.drawText(sanitizePdfText(buyerLine).slice(0, 95), {
+    page.drawText(sanitizePdfText2(buyerLine).slice(0, 95), {
       x: MARGIN,
       y: y - 13,
       size: 9,
@@ -8515,7 +9356,7 @@ async function buildProformaInvoicePdf(record) {
   for (let i = 0; i < record.items.length; i++) {
     const item = record.items[i];
     const nameLines = wrapText(item.name, 44);
-    const metaLine = sanitizePdfText(
+    const metaLine = sanitizePdfText2(
       `SKU: ${item.sku} | ${item.optionName}: ${item.variantLabel} | ${item.category}`
     ).slice(0, 56);
     const rowHeight = Math.max(26, nameLines.length * 11 + 14);
@@ -8554,7 +9395,7 @@ async function buildProformaInvoicePdf(record) {
       font: fontBold,
       color: INK
     });
-    page.drawText(sanitizePdfText(`\xA3${item.unitPriceGbp.toFixed(2)}`), {
+    page.drawText(sanitizePdfText2(`\xA3${item.unitPriceGbp.toFixed(2)}`), {
       x: 368,
       y: y - 4,
       size: 8.5,
@@ -8571,7 +9412,7 @@ async function buildProformaInvoicePdf(record) {
         color: item.discountPercent > 0 ? EMERALD : MUTED
       }
     );
-    page.drawText(sanitizePdfText(`\xA3${item.lineTotalGbp.toFixed(2)}`), {
+    page.drawText(sanitizePdfText2(`\xA3${item.lineTotalGbp.toFixed(2)}`), {
       x: 492,
       y: y - 4,
       size: 8.5,
@@ -8610,7 +9451,7 @@ async function buildProformaInvoicePdf(record) {
       font: bold ? fontBold : fontRegular,
       color: bold ? INK : MUTED
     });
-    page.drawText(sanitizePdfText(val), {
+    page.drawText(sanitizePdfText2(val), {
       x: PAGE_W - MARGIN - 72,
       y: rowY,
       size: bold ? 10.5 : 8.5,
@@ -8653,7 +9494,7 @@ async function buildProformaInvoicePdf(record) {
     resumeUrl
   ];
   termLines.forEach((line, idx) => {
-    page.drawText(sanitizePdfText(line).slice(0, 56), {
+    page.drawText(sanitizePdfText2(line).slice(0, 56), {
       x: MARGIN,
       y: y - 22 - idx * 11,
       size: idx === 4 ? 7 : 7.5,
@@ -8677,14 +9518,14 @@ async function buildProformaInvoicePdf(record) {
   return pdfDoc.save();
 }
 async function findProformaInvoiceByResumeToken(token) {
-  const db = assertDb2();
+  const db = assertDb3();
   const clean = token.trim();
   if (clean.length < 10 || clean.length > 80) return null;
   const [row] = await db.select({
     invoiceNumber: wholesaleInvoices.invoiceNumber,
     expiresAt: wholesaleInvoices.expiresAt,
     items: wholesaleInvoices.items
-  }).from(wholesaleInvoices).where(eq9(wholesaleInvoices.resumeToken, clean)).limit(1);
+  }).from(wholesaleInvoices).where(eq10(wholesaleInvoices.resumeToken, clean)).limit(1);
   if (!row) return null;
   const expired = row.expiresAt.getTime() < Date.now();
   return {
@@ -8699,8 +9540,8 @@ async function findProformaInvoiceByResumeToken(token) {
   };
 }
 async function listAdminWholesaleInvoices() {
-  const db = assertDb2();
-  const rows = await db.select().from(wholesaleInvoices).orderBy(desc7(wholesaleInvoices.createdAt)).limit(100);
+  const db = assertDb3();
+  const rows = await db.select().from(wholesaleInvoices).orderBy(desc8(wholesaleInvoices.createdAt)).limit(100);
   return rows.map(toRecord);
 }
 
@@ -8780,7 +9621,7 @@ function calculateSeasonalPromoDiscount(subtotalGbp, options) {
 }
 
 // src/server/repositories/governanceRepository.ts
-import { and as and9, desc as desc8, eq as eq10, ilike as ilike5, inArray as inArray6, or as or5 } from "drizzle-orm";
+import { and as and10, desc as desc9, eq as eq11, ilike as ilike5, inArray as inArray6, or as or5 } from "drizzle-orm";
 function assertDbConfigured2() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -8790,7 +9631,7 @@ function assertDbConfigured2() {
 }
 async function listStagingQueueFromDb() {
   const db = assertDbConfigured2();
-  const rows = await db.select().from(stagingImports).orderBy(desc8(stagingImports.importedAt)).limit(100);
+  const rows = await db.select().from(stagingImports).orderBy(desc9(stagingImports.importedAt)).limit(100);
   return rows.map((row) => ({
     stagingId: row.stagingCode,
     importBatchId: row.importBatchId,
@@ -8818,7 +9659,7 @@ async function listComplianceLedgerFromDb() {
     product: products,
     categoryName: productCategories.name,
     review: governanceReviews
-  }).from(products).innerJoin(productCategories, eq10(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).orderBy(desc8(products.updatedAt)).limit(100);
+  }).from(products).innerJoin(productCategories, eq11(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq11(governanceReviews.productId, products.id)).orderBy(desc9(products.updatedAt)).limit(100);
   return rows.map(({ product, categoryName, review }) => ({
     productName: product.name,
     sku: product.sku,
@@ -8877,8 +9718,8 @@ async function stageImportRecordInDb(payload, actorUid) {
 }
 async function getAuditLogFromDb(productId) {
   const db = assertDbConfigured2();
-  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc8(governanceAuditLog.createdAt)).limit(100);
-  const rows = productId ? await db.select().from(governanceAuditLog).where(eq10(governanceAuditLog.productId, productId)).orderBy(desc8(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
+  const baseQuery = db.select().from(governanceAuditLog).orderBy(desc9(governanceAuditLog.createdAt)).limit(100);
+  const rows = productId ? await db.select().from(governanceAuditLog).where(eq11(governanceAuditLog.productId, productId)).orderBy(desc9(governanceAuditLog.createdAt)).limit(100) : await baseQuery;
   return rows.map((row) => ({
     eventId: row.id,
     actorUid: row.actorUserId ?? "system",
@@ -8898,7 +9739,7 @@ async function transitionProductWorkflowInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq10(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).where(eq10(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq11(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq11(governanceReviews.productId, products.id)).where(eq11(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return {
@@ -8987,7 +9828,7 @@ async function transitionProductWorkflowInDb(params) {
       workflowState: params.targetState,
       seoNoIndex: params.targetState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq10(products.id, row.product.id));
+    }).where(eq11(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: params.targetState,
@@ -8996,7 +9837,7 @@ async function transitionProductWorkflowInDb(params) {
         reviewNotes: outcome.auditEvent.reason,
         reviewedAt: isApprovedDecision || params.targetState === "REJECTED" ? now : row.review.reviewedAt,
         updatedAt: now
-      }).where(eq10(governanceReviews.id, row.review.id));
+      }).where(eq11(governanceReviews.id, row.review.id));
     } else {
       await tx.insert(governanceReviews).values({
         productId: row.product.id,
@@ -9067,7 +9908,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       product: products,
       categoryName: productCategories.name,
       review: governanceReviews
-    }).from(products).innerJoin(productCategories, eq10(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).where(eq10(products.id, params.productId)).limit(1);
+    }).from(products).innerJoin(productCategories, eq11(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq11(governanceReviews.productId, products.id)).where(eq11(products.id, params.productId)).limit(1);
     const row = rows[0];
     if (!row) {
       return { ok: false, statusCode: 404, error: "Product record not found." };
@@ -9134,7 +9975,7 @@ async function editMaterialComplianceFieldsInDb(params) {
     });
     let nextCategoryId = row.product.categoryId;
     if (params.updates.category && params.updates.category !== row.categoryName) {
-      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq10(productCategories.name, params.updates.category)).limit(1);
+      const catRows = await tx.select({ id: productCategories.id }).from(productCategories).where(eq11(productCategories.name, params.updates.category)).limit(1);
       if (!catRows[0]) {
         return { ok: false, statusCode: 400, error: "Invalid product category." };
       }
@@ -9151,7 +9992,7 @@ async function editMaterialComplianceFieldsInDb(params) {
       workflowState: nextState,
       seoNoIndex: nextState !== "PUBLISHED",
       updatedAt: now
-    }).where(eq10(products.id, row.product.id));
+    }).where(eq11(products.id, row.product.id));
     if (row.review) {
       await tx.update(governanceReviews).set({
         workflowState: nextState,
@@ -9159,7 +10000,7 @@ async function editMaterialComplianceFieldsInDb(params) {
         lastMaterialEditAt: now,
         reviewNotes: updatedRecord.complianceReview.reviewNotes ?? row.review.reviewNotes,
         updatedAt: now
-      }).where(eq10(governanceReviews.id, row.review.id));
+      }).where(eq11(governanceReviews.id, row.review.id));
     }
     let persistedAudit = null;
     if (auditEvent) {
@@ -9233,16 +10074,16 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     };
   }
   return db.transaction(async (tx) => {
-    const conditions = [eq10(products.archived, false)];
+    const conditions = [eq11(products.archived, false)];
     if (params.productIds && params.productIds.length > 0) {
       conditions.push(inArray6(products.id, params.productIds));
     } else if (params.selectAllMatching) {
       const { q, status, categoryId } = params.selectAllMatching;
       if (categoryId && categoryId !== "ALL") {
-        conditions.push(eq10(products.categoryId, categoryId));
+        conditions.push(eq11(products.categoryId, categoryId));
       }
       if (status && status !== "ALL") {
-        conditions.push(eq10(products.workflowState, status));
+        conditions.push(eq11(products.workflowState, status));
       }
       if (q && q.trim().length > 0) {
         const pattern = `%${q.trim()}%`;
@@ -9262,7 +10103,7 @@ async function bulkTransitionProductWorkflowsInDb(params) {
     const candidates = await tx.select({
       product: products,
       review: governanceReviews
-    }).from(products).leftJoin(governanceReviews, eq10(governanceReviews.productId, products.id)).where(and9(...conditions));
+    }).from(products).leftJoin(governanceReviews, eq11(governanceReviews.productId, products.id)).where(and10(...conditions));
     if (candidates.length === 0) {
       return {
         ok: true,
@@ -10208,8 +11049,8 @@ async function discoverLiveUkEuProducts(options) {
 }
 
 // src/server/repositories/acquisitionRepository.ts
-import crypto7 from "crypto";
-import { and as and10, asc as asc4, desc as desc9, eq as eq11, ilike as ilike6, inArray as inArray7, or as or6, sql as sql7 } from "drizzle-orm";
+import crypto8 from "crypto";
+import { and as and11, asc as asc4, desc as desc10, eq as eq12, ilike as ilike6, inArray as inArray7, or as or6, sql as sql8 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
 function evaluateProductCompleteness(input) {
@@ -10458,7 +11299,7 @@ function detectDuplicatesInBatch(incoming, existingRecords) {
 }
 
 // src/acquisition/normalizer.ts
-import crypto6 from "crypto";
+import crypto7 from "crypto";
 
 // src/acquisition/eligibility.ts
 var RESTRICTED_TERMS = [
@@ -10708,7 +11549,7 @@ function normalizeAcquisitionRecord(raw) {
     rawSourceMetadata: isRestrictedExcluded ? {} : raw.rawSourceMetadata ?? {},
     isRestrictedExcluded
   });
-  const contentHash = crypto6.createHash("sha256").update(canonicalHashPayload).digest("hex");
+  const contentHash = crypto7.createHash("sha256").update(canonicalHashPayload).digest("hex");
   return {
     ok: true,
     errors: [],
@@ -10791,12 +11632,12 @@ function assertDbConfigured3() {
 }
 function makeBatchCode() {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
-  const rand = crypto7.randomBytes(2).toString("hex").toUpperCase();
+  const rand = crypto8.randomBytes(2).toString("hex").toUpperCase();
   return `IMP-${stamp}-${rand}`;
 }
 function makeStagingCode(sku) {
   const clean = sku.replace(/[^A-Z0-9-]/g, "").slice(0, 18);
-  const rand = crypto7.randomBytes(3).toString("hex").toUpperCase();
+  const rand = crypto8.randomBytes(3).toString("hex").toUpperCase();
   return `STG4-${clean}-${rand}`;
 }
 async function getAcquisitionOverview() {
@@ -10813,32 +11654,32 @@ async function getAcquisitionOverview() {
     readyCount
   ] = await Promise.all([
     db.select({
-      batchesTotal: sql7`count(*)::int`,
-      discoveredTotal: sql7`coalesce(sum(${catalogueImportBatches.recordsDiscovered}), 0)::int`
+      batchesTotal: sql8`count(*)::int`,
+      discoveredTotal: sql8`coalesce(sum(${catalogueImportBatches.recordsDiscovered}), 0)::int`
     }).from(catalogueImportBatches),
     db.select({
-      total: sql7`count(*)::int`,
-      restricted: sql7`count(*) filter (where ${stagedCatalogueProducts.isRestrictedExcluded} = true)::int`,
-      missingInfo: sql7`count(*) filter (where ${stagedCatalogueProducts.completenessStatus} in ('MISSING', 'PARTIAL', 'REQUIRES_VERIFICATION'))::int`,
-      promotedParents: sql7`count(*) filter (where ${stagedCatalogueProducts.promotedProductId} is not null)::int`
+      total: sql8`count(*)::int`,
+      restricted: sql8`count(*) filter (where ${stagedCatalogueProducts.isRestrictedExcluded} = true)::int`,
+      missingInfo: sql8`count(*) filter (where ${stagedCatalogueProducts.completenessStatus} in ('MISSING', 'PARTIAL', 'REQUIRES_VERIFICATION'))::int`,
+      promotedParents: sql8`count(*) filter (where ${stagedCatalogueProducts.promotedProductId} is not null)::int`
     }).from(stagedCatalogueProducts),
     db.select({
-      totalVariants: sql7`count(*)::int`
+      totalVariants: sql8`count(*)::int`
     }).from(stagedCatalogueVariants),
     db.select().from(productCategories),
-    db.select({ count: sql7`count(*)::int` }).from(stagedDuplicateCandidates).where(eq11(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
-    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and10(
-        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+    db.select({ count: sql8`count(*)::int` }).from(stagedDuplicateCandidates).where(eq12(stagedDuplicateCandidates.resolutionStatus, "OPEN")),
+    db.select({ count: sql8`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and11(
+        eq12(stagedCatalogueProducts.isRestrictedExcluded, false),
         inArray7(stagedCatalogueProducts.complianceStatus, [
           "PENDING_REVIEW",
           "NEEDS_LEGAL_EVIDENCE"
         ])
       )
     ),
-    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and10(
-        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+    db.select({ count: sql8`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and11(
+        eq12(stagedCatalogueProducts.isRestrictedExcluded, false),
         inArray7(stagedCatalogueProducts.rightsReviewStatus, [
           "REQUIRES_VERIFICATION",
           "MISSING_EVIDENCE",
@@ -10846,21 +11687,21 @@ async function getAcquisitionOverview() {
         ])
       )
     ),
-    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and10(
-        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
+    db.select({ count: sql8`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and11(
+        eq12(stagedCatalogueProducts.isRestrictedExcluded, false),
         inArray7(stagedCatalogueProducts.pricingReviewStatus, [
           "MISSING_PRICE",
           "PENDING_REVIEW"
         ])
       )
     ),
-    db.select({ count: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(
-      and10(
-        eq11(stagedCatalogueProducts.isRestrictedExcluded, false),
-        eq11(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
-        eq11(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
-        eq11(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
+    db.select({ count: sql8`count(*)::int` }).from(stagedCatalogueProducts).where(
+      and11(
+        eq12(stagedCatalogueProducts.isRestrictedExcluded, false),
+        eq12(stagedCatalogueProducts.completenessStatus, "COMPLETE"),
+        eq12(stagedCatalogueProducts.complianceStatus, "CLEARED_LAWFUL_MERCHANDISE"),
+        eq12(stagedCatalogueProducts.rightsReviewStatus, "CLEARED")
       )
     )
   ]);
@@ -11078,7 +11919,7 @@ async function runAcquisitionImportBatch(params) {
         if (supplierCache.has(supSlug)) {
           supplierId = supplierCache.get(supSlug);
         } else {
-          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq11(catalogueSuppliers.slug, supSlug)).limit(1);
+          const [existingSup] = await tx.select().from(catalogueSuppliers).where(eq12(catalogueSuppliers.slug, supSlug)).limit(1);
           if (existingSup) {
             supplierId = existingSup.id;
           } else {
@@ -11178,9 +12019,9 @@ async function runAcquisitionImportBatch(params) {
           rawSourceMetadata: norm.rawSourceMetadata,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq11(stagedCatalogueProducts.id, existing.id));
-        await tx.delete(stagedCatalogueVariants).where(eq11(stagedCatalogueVariants.stagedProductId, existing.id));
-        await tx.delete(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, existing.id));
+        }).where(eq12(stagedCatalogueProducts.id, existing.id));
+        await tx.delete(stagedCatalogueVariants).where(eq12(stagedCatalogueVariants.stagedProductId, existing.id));
+        await tx.delete(stagedCatalogueImages).where(eq12(stagedCatalogueImages.stagedProductId, existing.id));
         stagedProductId = existing.id;
       } else {
         recordsCreated++;
@@ -11298,13 +12139,13 @@ async function runAcquisitionImportBatch(params) {
           if (!peer.id || peer.id === stagedProductId) continue;
           const [existingPair] = await tx.select().from(stagedDuplicateCandidates).where(
             or6(
-              and10(
-                eq11(stagedDuplicateCandidates.primaryStagedId, peer.id),
-                eq11(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
+              and11(
+                eq12(stagedDuplicateCandidates.primaryStagedId, peer.id),
+                eq12(stagedDuplicateCandidates.candidateStagedId, stagedProductId)
               ),
-              and10(
-                eq11(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
-                eq11(stagedDuplicateCandidates.candidateStagedId, peer.id)
+              and11(
+                eq12(stagedDuplicateCandidates.primaryStagedId, stagedProductId),
+                eq12(stagedDuplicateCandidates.candidateStagedId, peer.id)
               )
             )
           ).limit(1);
@@ -11377,7 +12218,7 @@ async function runAcquisitionImportBatch(params) {
       reviewStatus: publishedProductIds.length > 0 ? "CLEARED_MERCH_PUBLISHED" : "PENDING_REVIEW",
       importMetrics: finalMetrics,
       completedAt: /* @__PURE__ */ new Date()
-    }).where(eq11(catalogueImportBatches.id, batchRow.id));
+    }).where(eq12(catalogueImportBatches.id, batchRow.id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_BATCH",
       entityLabel: `${batchCode} (${params.sourceName})`,
@@ -11429,10 +12270,10 @@ async function listStagedCatalogueProducts(params) {
   const offset = (params.page - 1) * params.limit;
   const conditions = [];
   if (params.completeness && params.completeness !== "ALL") {
-    conditions.push(eq11(stagedCatalogueProducts.completenessStatus, params.completeness));
+    conditions.push(eq12(stagedCatalogueProducts.completenessStatus, params.completeness));
   }
   if (params.complianceStatus && params.complianceStatus !== "ALL") {
-    conditions.push(eq11(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
+    conditions.push(eq12(stagedCatalogueProducts.complianceStatus, params.complianceStatus));
   }
   if (params.q && params.q.trim()) {
     const pattern = `%${params.q.trim()}%`;
@@ -11444,9 +12285,9 @@ async function listStagedCatalogueProducts(params) {
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and10(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
-  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc9(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
+  const whereClause = conditions.length > 0 ? and11(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql8`count(*)::int` }).from(stagedCatalogueProducts).where(whereClause);
+  const rows = await db.select().from(stagedCatalogueProducts).where(whereClause).orderBy(desc10(stagedCatalogueProducts.updatedAt), asc4(stagedCatalogueProducts.productName)).limit(params.limit).offset(offset);
   if (rows.length === 0) {
     return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
   }
@@ -11498,7 +12339,7 @@ async function listStagedCatalogueProducts(params) {
 async function updateStagedCatalogueProduct(id, updates, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq11(stagedCatalogueProducts.id, id)).limit(1);
+    const [row] = await tx.select().from(stagedCatalogueProducts).where(eq12(stagedCatalogueProducts.id, id)).limit(1);
     if (!row) {
       return { ok: false, statusCode: 404, error: "Staged product record not found." };
     }
@@ -11510,22 +12351,22 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       };
     }
     const now = /* @__PURE__ */ new Date();
-    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, id));
-    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq11(stagedCatalogueVariants.stagedProductId, id));
+    const existingImages = await tx.select().from(stagedCatalogueImages).where(eq12(stagedCatalogueImages.stagedProductId, id));
+    const existingVariants = await tx.select().from(stagedCatalogueVariants).where(eq12(stagedCatalogueVariants.stagedProductId, id));
     if (updates.imageRightsUpdates && updates.imageRightsUpdates.length > 0) {
       for (const imgUpd of updates.imageRightsUpdates) {
         await tx.update(stagedCatalogueImages).set({
           usageRightsStatus: imgUpd.usageRightsStatus,
           rightsEvidence: imgUpd.rightsEvidence
         }).where(
-          and10(
-            eq11(stagedCatalogueImages.id, imgUpd.imageId),
-            eq11(stagedCatalogueImages.stagedProductId, id)
+          and11(
+            eq12(stagedCatalogueImages.id, imgUpd.imageId),
+            eq12(stagedCatalogueImages.stagedProductId, id)
           )
         );
       }
     }
-    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, id));
+    const updatedImages = await tx.select().from(stagedCatalogueImages).where(eq12(stagedCatalogueImages.stagedProductId, id));
     const nextStorefrontDesc = updates.storefrontDescription ?? row.storefrontDescription;
     const nextShortDesc = updates.shortDescription ?? row.shortDescription;
     const nextFullDesc = nextStorefrontDesc || row.fullDescription;
@@ -11626,7 +12467,7 @@ async function updateStagedCatalogueProduct(id, updates, actor) {
       publicationBlocked: true,
       changeHistory: nextHistory,
       updatedAt: now
-    }).where(eq11(stagedCatalogueProducts.id, id));
+    }).where(eq12(stagedCatalogueProducts.id, id));
     await tx.insert(governanceAuditLog).values({
       entityType: "ACQUISITION_STAGED_PRODUCT",
       entityLabel: `${row.productName} (${row.proposedSku})`,
@@ -11664,17 +12505,17 @@ async function listStagedVariantsReview(params) {
     );
     if (expr) conditions.push(expr);
   }
-  const whereClause = conditions.length > 0 ? and10(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
+  const whereClause = conditions.length > 0 ? and11(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql8`count(*)::int` }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq11(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq12(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause);
   const rows = await db.select({
     variant: stagedCatalogueVariants,
     parent: stagedCatalogueProducts
   }).from(stagedCatalogueVariants).innerJoin(
     stagedCatalogueProducts,
-    eq11(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
+    eq12(stagedCatalogueVariants.stagedProductId, stagedCatalogueProducts.id)
   ).where(whereClause).orderBy(asc4(stagedCatalogueProducts.productName), asc4(stagedCatalogueVariants.sortOrder)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
@@ -11712,8 +12553,8 @@ async function listStagedVariantsReview(params) {
 async function listDuplicateCandidates(statusFilter = "ALL") {
   const db = assertDbConfigured3();
   const rows = await db.select().from(stagedDuplicateCandidates).where(
-    statusFilter !== "ALL" ? eq11(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
-  ).orderBy(desc9(stagedDuplicateCandidates.confidenceScore), desc9(stagedDuplicateCandidates.createdAt));
+    statusFilter !== "ALL" ? eq12(stagedDuplicateCandidates.resolutionStatus, statusFilter) : void 0
+  ).orderBy(desc10(stagedDuplicateCandidates.confidenceScore), desc10(stagedDuplicateCandidates.createdAt));
   if (rows.length === 0) return { items: [] };
   const productIds = Array.from(
     new Set(rows.flatMap((r) => [r.primaryStagedId, r.candidateStagedId]))
@@ -11761,7 +12602,7 @@ async function listDuplicateCandidates(statusFilter = "ALL") {
 async function resolveDuplicateCandidate(id, decision, notes, actor) {
   const db = assertDbConfigured3();
   return db.transaction(async (tx) => {
-    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq11(stagedDuplicateCandidates.id, id)).limit(1);
+    const [dup] = await tx.select().from(stagedDuplicateCandidates).where(eq12(stagedDuplicateCandidates.id, id)).limit(1);
     if (!dup) {
       return { ok: false, statusCode: 404, error: "Duplicate candidate record not found." };
     }
@@ -11773,9 +12614,9 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
       resolutionNotes: notes,
       resolvedAt: now,
       updatedAt: now
-    }).where(eq11(stagedDuplicateCandidates.id, id));
+    }).where(eq12(stagedDuplicateCandidates.id, id));
     if (decision === "MERGED") {
-      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq11(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
+      const [candidate] = await tx.select().from(stagedCatalogueProducts).where(eq12(stagedCatalogueProducts.id, dup.candidateStagedId)).limit(1);
       if (candidate) {
         const nextHistory = [
           ...candidate.changeHistory ?? [],
@@ -11792,7 +12633,7 @@ async function resolveDuplicateCandidate(id, decision, notes, actor) {
           additionalNotes: `Merged into primary staged record (${dup.primaryStagedId}): ${notes}`,
           changeHistory: nextHistory,
           updatedAt: now
-        }).where(eq11(stagedCatalogueProducts.id, candidate.id));
+        }).where(eq12(stagedCatalogueProducts.id, candidate.id));
       }
     }
     await tx.insert(governanceAuditLog).values({
@@ -11818,11 +12659,11 @@ async function listAcquisitionCategoryHierarchy() {
     db.select({
       primaryCategory: stagedCatalogueProducts.primaryCategory,
       subcategory: stagedCatalogueProducts.subcategory,
-      count: sql7`count(*)::int`
+      count: sql8`count(*)::int`
     }).from(stagedCatalogueProducts).groupBy(stagedCatalogueProducts.primaryCategory, stagedCatalogueProducts.subcategory),
     db.select({
       categoryId: products.categoryId,
-      count: sql7`count(*)::int`
+      count: sql8`count(*)::int`
     }).from(products).groupBy(products.categoryId)
   ]);
   const pubCountMap = new Map(publishedCounts.map((c) => [c.categoryId, Number(c.count)]));
@@ -11864,8 +12705,8 @@ async function listAcquisitionCategoryHierarchy() {
 async function listImportBatches(params) {
   const db = assertDbConfigured3();
   const offset = (params.page - 1) * params.limit;
-  const [{ total }] = await db.select({ total: sql7`count(*)::int` }).from(catalogueImportBatches);
-  const rows = await db.select().from(catalogueImportBatches).orderBy(desc9(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
+  const [{ total }] = await db.select({ total: sql8`count(*)::int` }).from(catalogueImportBatches);
+  const rows = await db.select().from(catalogueImportBatches).orderBy(desc10(catalogueImportBatches.startedAt)).limit(params.limit).offset(offset);
   return {
     total: Number(total ?? 0),
     page: params.page,
@@ -11878,7 +12719,7 @@ async function listImportBatches(params) {
   };
 }
 async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImmediately) {
-  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq11(stagedCatalogueProducts.id, stagedId)).limit(1);
+  const [staged] = await tx.select().from(stagedCatalogueProducts).where(eq12(stagedCatalogueProducts.id, stagedId)).limit(1);
   if (!staged) {
     return { ok: false, statusCode: 404, error: "Staged product record not found." };
   }
@@ -11907,11 +12748,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     return { ok: true, statusCode: 200, productId: staged.promotedProductId };
   }
   const openDuplicates = await tx.select({ id: stagedDuplicateCandidates.id }).from(stagedDuplicateCandidates).where(
-    and10(
-      eq11(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
+    and11(
+      eq12(stagedDuplicateCandidates.resolutionStatus, "OPEN"),
       or6(
-        eq11(stagedDuplicateCandidates.primaryStagedId, staged.id),
-        eq11(stagedDuplicateCandidates.candidateStagedId, staged.id)
+        eq12(stagedDuplicateCandidates.primaryStagedId, staged.id),
+        eq12(stagedDuplicateCandidates.candidateStagedId, staged.id)
       )
     )
   ).limit(1);
@@ -11923,7 +12764,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     };
   }
   const catSlug = slugifyValue(staged.primaryCategory);
-  let [cat] = await tx.select().from(productCategories).where(eq11(productCategories.slug, catSlug)).limit(1);
+  let [cat] = await tx.select().from(productCategories).where(eq12(productCategories.slug, catSlug)).limit(1);
   if (!cat) {
     const [createdCat] = await tx.insert(productCategories).values({
       slug: catSlug,
@@ -11935,13 +12776,13 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   }
   let targetSlug = staged.proposedSlug;
   let targetSku = staged.proposedSku;
-  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq11(products.slug, targetSlug)).limit(1);
+  const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq12(products.slug, targetSlug)).limit(1);
   if (slugCollision) {
-    targetSlug = `${targetSlug.slice(0, 95)}-${crypto7.randomBytes(2).toString("hex")}`;
+    targetSlug = `${targetSlug.slice(0, 95)}-${crypto8.randomBytes(2).toString("hex")}`;
   }
-  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq11(products.sku, targetSku)).limit(1);
+  const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq12(products.sku, targetSku)).limit(1);
   if (skuCollision) {
-    targetSku = `${targetSku.slice(0, 28)}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`;
+    targetSku = `${targetSku.slice(0, 28)}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`;
   }
   const now = /* @__PURE__ */ new Date();
   const hasNumericPrice = staged.proposedGbpPrice !== null;
@@ -11981,14 +12822,14 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
     featured: false,
     publicComplianceNotice: publishImmediately ? "Verified non-ingestible UK retail merchandise." : "Pending mandatory human UK retail compliance approval."
   }).returning();
-  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq11(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
+  const stagedVars = await tx.select().from(stagedCatalogueVariants).where(eq12(stagedCatalogueVariants.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueVariants.sortOrder));
   if (stagedVars.length > 0) {
     for (const v of stagedVars) {
       const optionEntries = Object.entries(v.optionValues);
       let varSku = v.sku;
-      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq11(productVariants.sku, varSku)).limit(1);
+      const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq12(productVariants.sku, varSku)).limit(1);
       if (varSkuCollision) {
-        varSku = `${varSku.slice(0, 28)}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`;
+        varSku = `${varSku.slice(0, 28)}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`;
       }
       const varPriceRaw = v.priceGbp ?? staged.proposedGbpPrice;
       const [insertedVar] = await tx.insert(productVariants).values({
@@ -12015,7 +12856,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
       });
     }
   }
-  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq11(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
+  const stagedImgs = await tx.select().from(stagedCatalogueImages).where(eq12(stagedCatalogueImages.stagedProductId, staged.id)).orderBy(asc4(stagedCatalogueImages.displayOrder));
   if (stagedImgs.length > 0) {
     const validImgs = stagedImgs.filter((img) => Boolean(img.imageUrl));
     if (validImgs.length > 0) {
@@ -12046,7 +12887,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   await tx.update(stagedCatalogueProducts).set({
     promotedProductId: createdProduct.id,
     updatedAt: now
-  }).where(eq11(stagedCatalogueProducts.id, staged.id));
+  }).where(eq12(stagedCatalogueProducts.id, staged.id));
   await tx.insert(governanceAuditLog).values({
     entityType: "PRODUCT",
     entityLabel: `${createdProduct.name} (${createdProduct.sku})`,
@@ -12143,9 +12984,9 @@ function createApp(options) {
     }
   });
   const standardJsonParser = express.json({ limit: "64kb" });
-  const acquisitionFileJsonParser = express.json({ limit: "8mb" });
+  const acquisitionFileJsonParser = express.json({ limit: "15mb" });
   app.use((req, res, next) => {
-    if (req.path === "/api/admin/acquisition/inspect-file" || req.path === "/api/admin/acquisition/import-file") {
+    if (req.path === "/api/admin/acquisition/inspect-file" || req.path === "/api/admin/acquisition/import-file" || req.path.endsWith("/updates/preview")) {
       acquisitionFileJsonParser(req, res, next);
       return;
     }
@@ -14010,6 +14851,90 @@ function createApp(options) {
       }
     }
   );
+  app.get(
+    "/api/admin/orders/:id/updates",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER", "COMPLIANCE_REVIEWER"], resolver),
+    async (req, res, next) => {
+      try {
+        const id = String(req.params.id ?? "").trim();
+        const data = await listOrderCommunications(id);
+        if (!data) {
+          res.status(404).json({ error: "Order not found." });
+          return;
+        }
+        res.status(200).json(data);
+      } catch (err) {
+        next(err);
+      }
+    }
+  );
+  app.post(
+    "/api/admin/orders/:id/updates/preview",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
+    async (req, res, next) => {
+      try {
+        const id = String(req.params.id ?? "").trim();
+        const body = req.body ?? {};
+        if (!["payment", "tracking", "message", "request"].includes(body.type)) {
+          res.status(400).json({ error: "Invalid update type." });
+          return;
+        }
+        const preview = await previewOrderUpdate(id, body, {
+          uid: req.principal.uid,
+          email: req.principal.email,
+          role: req.principal.role
+        });
+        res.status(200).json(preview);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unable to preview email.";
+        if (msg === "ORDER_NOT_FOUND") {
+          res.status(404).json({ error: "Order not found." });
+          return;
+        }
+        if (msg.startsWith("Invalid ") || msg.includes("limit") || msg.includes("HTTPS")) {
+          res.status(400).json({ error: msg });
+          return;
+        }
+        next(err);
+      }
+    }
+  );
+  app.post(
+    "/api/admin/orders/:id/updates/send",
+    requireServerRoles(["OWNER_ADMIN", "CATALOGUE_MANAGER"], resolver),
+    async (req, res, next) => {
+      try {
+        const id = String(req.params.id ?? "").trim();
+        const body = req.body ?? {};
+        if (!body.previewId || !body.updateId) {
+          res.status(400).json({ error: "previewId and updateId are required." });
+          return;
+        }
+        const result = await sendPreviewedOrderUpdate(
+          id,
+          {
+            previewId: String(body.previewId),
+            updateId: String(body.updateId),
+            paymentDetailsChecked: Boolean(body.paymentDetailsChecked),
+            sendTestToMe: Boolean(body.sendTestToMe)
+          },
+          {
+            uid: req.principal.uid,
+            email: req.principal.email,
+            role: req.principal.role
+          }
+        );
+        res.status(200).json(result);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Unable to send order update email.";
+        if (msg.startsWith("PREVIEW_") || msg.startsWith("Rate limit") || msg.startsWith("Please confirm")) {
+          res.status(400).json({ error: msg });
+          return;
+        }
+        next(err);
+      }
+    }
+  );
   app.post("/api/wholesale/invoice/pdf", publicFormRateLimiter, async (req, res, next) => {
     try {
       res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -14145,7 +15070,7 @@ function createApp(options) {
           res.status(503).json({ error: "DATABASE_NOT_CONFIGURED" });
           return;
         }
-        const rows = await db.select().from(contactSubmissions).where(eq12(contactSubmissions.topic, "Wholesale & Bulk Inquiry")).orderBy(desc10(contactSubmissions.createdAt)).limit(100);
+        const rows = await db.select().from(contactSubmissions).where(eq13(contactSubmissions.topic, "Wholesale & Bulk Inquiry")).orderBy(desc11(contactSubmissions.createdAt)).limit(100);
         res.status(200).json({
           items: rows.map((r) => ({
             id: r.id,
@@ -14393,7 +15318,7 @@ function createApp(options) {
         contentType: mediaAssets.contentType,
         sha256: mediaAssets.sha256,
         dataBase64: mediaAssets.dataBase64
-      }).from(mediaAssets).where(eq12(mediaAssets.id, id)).limit(1);
+      }).from(mediaAssets).where(eq13(mediaAssets.id, id)).limit(1);
       if (!asset) {
         res.status(404).end();
         return;
