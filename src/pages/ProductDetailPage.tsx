@@ -15,10 +15,11 @@ import {
   Truck,
 } from 'lucide-react';
 import { ProductCard } from '../components/ui/ProductCard';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
 import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { useBag } from '../context/BagContext';
+import { useContactContext } from '../context/ContactContext';
 import { useRouter } from '../context/RouterContext';
 import {
   fetchPublishedCatalogueWithMeta,
@@ -39,6 +40,7 @@ type DetailTab = 'description' | 'additional' | 'shipping';
 export function ProductDetailPage({ slug }: ProductDetailPageProps) {
   const { navigate } = useRouter();
   const { addToBag } = useBag();
+  const { setProductContext } = useContactContext();
 
   const [product, setProduct] = useState<PublicProduct | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,6 +72,22 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       active = false;
     };
   }, [slug]);
+
+  useEffect(() => {
+    if (!product) {
+      setProductContext(null);
+      return;
+    }
+    setProductContext({
+      slug: product.slug,
+      name: product.name,
+      category: product.category,
+      variantId: selectedVariant?.id,
+      variantLabel: selectedVariant?.label,
+      quantity,
+    });
+    return () => setProductContext(null);
+  }, [product, selectedVariant, quantity, setProductContext]);
 
   // Fetch Related Products (same category), Cross-Category "You May Also Like", and track Recently Viewed
   useEffect(() => {
@@ -496,18 +514,20 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                     >
                       <span>Request UK Pricing &amp; Order Enquiry</span>
                     </button>
-                    <a
-                      href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-                        `Hi Shroom Bros UK, I'm viewing "${product.name}"${selectedVariant ? ` (${selectedVariant.label})` : ''} at ${SITE_CONFIG.domain}/shop/${product.slug} and would like to enquire about ordering.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Enquire on WhatsApp"
-                      className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/50 bg-[#f8fdf9] px-6 text-sm font-bold text-[#128C7E] transition-colors hover:border-[#25D366]"
-                    >
-                      <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
-                      <span>Enquire on WhatsApp</span>
-                    </a>
+                    <ContactIconRow
+                      variant="product-page"
+                      location="product_page"
+                      productName={product.name}
+                      productId={product.id}
+                      category={product.category}
+                      pageType="product_detail"
+                      caption="Ask about this product"
+                      params={{
+                        p: product.slug,
+                        v: selectedVariant?.id,
+                        q: quantity > 1 ? quantity : undefined,
+                      }}
+                    />
                   </>
                 ) : (
                   <>
@@ -638,18 +658,20 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                       );
                     })()}
 
-                    <a
-                      href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-                        `Hi Shroom Bros UK, I'm viewing "${product.name}"${selectedVariant ? ` (${selectedVariant.label} — ${formatGbpOrEnquiry(effectivePrice, false)})` : ''} at ${SITE_CONFIG.domain}/shop/${product.slug}. Could you help me with this product?`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Chat on WhatsApp"
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/45 bg-[#f8fdf9] px-5 text-xs font-bold text-[#128C7E] transition-colors hover:border-[#25D366]"
-                    >
-                      <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
-                      <span>Questions? Chat on WhatsApp</span>
-                    </a>
+                    <ContactIconRow
+                      variant="product-page"
+                      location="product_page"
+                      productName={product.name}
+                      productId={product.id}
+                      category={product.category}
+                      pageType="product_detail"
+                      caption="Ask about this product"
+                      params={{
+                        p: product.slug,
+                        v: selectedVariant?.id,
+                        q: quantity > 1 ? quantity : undefined,
+                      }}
+                    />
                   </>
                 )}
               </div>

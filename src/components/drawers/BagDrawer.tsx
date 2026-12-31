@@ -3,8 +3,10 @@ import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
 import { formatGbp } from '../../shared/compliance';
+import { serializeCartItemsParam } from '../../shared/contactChannels';
 import { calculateSeasonalPromoDiscount } from '../../shared/seasonalPromo';
 import { getNextTier } from '../../shared/wholesale';
+import { ContactIconRow } from '../ui/ContactIcons';
 import { MediaFrame } from '../ui/MediaFrame';
 
 export function BagDrawer() {
@@ -261,6 +263,18 @@ export function BagDrawer() {
               >
                 Clear
               </button>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-charcoal/10 pt-3">
+              <span className="text-xs font-semibold text-charcoal-muted">
+                Need help with your order?
+              </span>
+              <ContactIconRow
+                variant="card"
+                location="cart"
+                pageType="bag_drawer"
+                params={{ ctx: 'cart', items: serializeCartItemsParam(items) }}
+              />
             </div>
           </div>
         )}

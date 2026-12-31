@@ -1,6 +1,6 @@
 import React from 'react';
 import { Clock, Globe, PackageCheck, Plane, ShieldCheck, Sparkles, Truck } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
 
@@ -137,15 +137,12 @@ export function DeliveryReturnsPage() {
           </button>
           .
         </span>
-        <a
-          href={SITE_CONFIG.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-bold text-white hover:bg-[#1ebe5d]"
-        >
-          <WhatsAppIcon className="h-4 w-4 text-white" />
-          <span>Chat on WhatsApp</span>
-        </a>
+        <ContactIconRow
+          variant="compact-buttons"
+          location="policy"
+          pageType="delivery_returns"
+          params={{ ctx: 'general', page: '/shipping-policy', title: 'Shipping & Delivery' }}
+        />
       </div>
     </div>
   );

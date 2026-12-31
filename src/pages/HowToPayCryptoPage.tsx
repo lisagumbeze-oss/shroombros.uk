@@ -8,7 +8,7 @@ import {
   Sparkles,
   Wallet,
 } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
 
@@ -84,10 +84,6 @@ export function HowToPayCryptoPage() {
   const [activeProvider, setActiveProvider] = useState<ProviderKey>('moonpay');
   const currentGuide = PROVIDERS.find((p) => p.id === activeProvider) ?? PROVIDERS[0];
 
-  const whatsappScreenshotLink = `${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-    `Hi Shroom Bros UK, I'm ready to send my completed crypto payment screenshot for my order on ${SITE_CONFIG.domain}.`
-  )}`;
-
   return (
     <div className="bg-white">
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -118,15 +114,14 @@ export function HowToPayCryptoPage() {
               <span>Shop &amp; Save 5%</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <a
-              href={whatsappScreenshotLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#25D366] px-5 text-sm font-bold text-white hover:bg-[#1ebe5d]"
-            >
-              <WhatsAppIcon className="h-4 w-4 text-white" />
-              <span>Need Help? Chat on WhatsApp</span>
-            </a>
+            <ContactIconRow
+              variant="buttons"
+              location="crypto"
+              pageType="how_to_pay_crypto"
+              params={{ ctx: 'crypto' }}
+              whatsappLabel="Need Help? WhatsApp"
+              telegramLabel="Message on Telegram"
+            />
           </div>
         </section>
 
@@ -239,16 +234,15 @@ export function HowToPayCryptoPage() {
               </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap gap-2.5">
-              <a
-                href={whatsappScreenshotLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-bold text-white shadow-xs hover:bg-[#1ebe5d]"
-              >
-                <WhatsAppIcon className="h-4 w-4 text-white" />
-                <span>Send via WhatsApp</span>
-              </a>
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <ContactIconRow
+                variant="compact-buttons"
+                location="crypto"
+                pageType="how_to_pay_crypto"
+                params={{ ctx: 'crypto' }}
+                whatsappLabel="Send via WhatsApp"
+                telegramLabel="Send via Telegram"
+              />
               <a
                 href={`mailto:${SITE_CONFIG.supportEmail}?subject=${encodeURIComponent(
                   'Crypto Payment Screenshot — Shroom Bros UK'

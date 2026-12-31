@@ -7,6 +7,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { ProductCard } from '../components/ui/ProductCard';
 import { useRouter } from '../context/RouterContext';
 import { applyRouteSeo, setDynamicJsonLd } from '../lib/seo';
@@ -491,6 +492,16 @@ export function ShopPage() {
             >
               Reset Filters
             </button>
+            <div className="mt-6 flex flex-col items-center gap-2">
+              <span className="text-xs text-charcoal-muted">Can&apos;t find what you&apos;re looking for?</span>
+              <ContactIconRow
+                variant="compact-buttons"
+                location="search_empty"
+                pageType="shop_empty"
+                params={{ ctx: 'general', page: '/shop', title: 'Shop Search' }}
+                className="justify-center"
+              />
+            </div>
           </div>
         ) : (
           <>

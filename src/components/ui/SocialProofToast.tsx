@@ -220,7 +220,7 @@ export function SocialProofToast() {
       onBlur={() => {
         pausedRef.current = false;
       }}
-      className="sb-modal-in fixed right-4 bottom-36 left-4 z-40 mx-auto max-w-[340px] sm:right-auto sm:mx-0 md:bottom-20 md:left-5"
+      className="sb-modal-in fixed right-3 bottom-[238px] left-3 z-40 mx-auto max-w-[330px] sm:right-auto sm:bottom-20 sm:left-[76px] sm:mx-0 md:bottom-5 md:left-[80px]"
     >
       <div className="relative flex items-center gap-3 rounded-2xl border border-[#eaeaec] bg-white/97 p-3 pr-9 shadow-[0_12px_32px_rgba(25,25,25,0.14)] backdrop-blur-md">
         <a

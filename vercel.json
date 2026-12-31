@@ -25,6 +25,14 @@
       "destination": "/api?__vercel_path=rss.xml"
     },
     {
+      "source": "/contact/whatsapp",
+      "destination": "/api?__vercel_path=contact/whatsapp"
+    },
+    {
+      "source": "/contact/telegram",
+      "destination": "/api?__vercel_path=contact/telegram"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api?__vercel_path=$1"
     },

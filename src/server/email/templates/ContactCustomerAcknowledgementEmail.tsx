@@ -66,8 +66,14 @@ export function ContactCustomerAcknowledgementEmail({
       </Text>
 
       <Section style={{ marginTop: '14px' }}>
-        <Button href={EMAIL_BRAND.whatsappUrl} style={EMAIL_STYLES.whatsappButton}>
+        <Button
+          href={EMAIL_BRAND.whatsappUrl}
+          style={{ ...EMAIL_STYLES.whatsappButton, marginRight: '10px', marginBottom: '8px' }}
+        >
           Chat on WhatsApp
+        </Button>
+        <Button href={EMAIL_BRAND.telegramUrl} style={EMAIL_STYLES.telegramButton}>
+          Message on Telegram
         </Button>
       </Section>
     </EmailLayout>

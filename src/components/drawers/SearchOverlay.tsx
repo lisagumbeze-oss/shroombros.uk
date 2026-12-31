@@ -5,6 +5,7 @@ import { fetchPublishedCatalogueWithMeta } from '../../services/catalogueClient'
 import { getProductPriceDisplay } from '../../shared/compliance';
 import { PUBLIC_DEMO_PRODUCTS } from '../../shared/demoCatalogue';
 import type { PublicProduct } from '../../shared/types';
+import { ContactIconRow } from '../ui/ContactIcons';
 import { MediaFrame } from '../ui/MediaFrame';
 
 interface SearchOverlayProps {
@@ -140,8 +141,22 @@ export function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
 
           {results.length === 0 ? (
             <div className="rounded-lg border border-charcoal/10 bg-cream p-6 text-center text-sm text-charcoal-muted">
-              No published merchandise matched &ldquo;{query}&rdquo;. Staged unpublished items are
-              excluded from public search.
+              <p>
+                No published merchandise matched &ldquo;{query}&rdquo;. Staged unpublished items are
+                excluded from public search.
+              </p>
+              <div className="mt-4 flex flex-col items-center gap-2">
+                <span className="text-xs font-semibold text-charcoal">
+                  Looking for something specific? Ask our team:
+                </span>
+                <ContactIconRow
+                  variant="compact-buttons"
+                  location="search_empty"
+                  pageType="search_overlay"
+                  params={{ ctx: 'general', page: '/shop', title: 'Product Search' }}
+                  className="justify-center"
+                />
+              </div>
             </div>
           ) : (
             <ul className="divide-y divide-charcoal/10">

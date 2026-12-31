@@ -9,7 +9,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { ProductCard } from '../components/ui/ProductCard';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { useRouter } from '../context/RouterContext';
 import { fetchPublishedCatalogueWithMeta } from '../services/catalogueClient';
 import { SITE_CONFIG } from '../services/config';
@@ -278,15 +278,13 @@ export function DealsPage() {
               </li>
               <li>• Promoter: Shroom Bros UK ({SITE_CONFIG.domain}).</li>
             </ul>
-            <a
-              href={SITE_CONFIG.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs font-bold text-white hover:bg-[#1ebe5d]"
-            >
-              <WhatsAppIcon className="h-4 w-4 text-white" />
-              <span>Questions? Chat on WhatsApp</span>
-            </a>
+            <ContactIconRow
+              variant="compact-buttons"
+              location="contact_page"
+              pageType="deals"
+              params={{ ctx: 'general', page: '/deals', title: 'Winter Deals' }}
+              className="mt-5"
+            />
           </div>
 
           <div className="space-y-3 lg:col-span-7">

@@ -28,7 +28,11 @@ const PRIVACY_SECTIONS = [
     body: 'We may display anonymized notices of recent verified purchases (product name and general city or country only — never names, emails, addresses, or order numbers). You can opt out at checkout using the privacy checkbox so your order is never included.',
   },
   {
-    title: '7. Your Rights & Privacy Enquiries',
+    title: '7. Messaging Channels (WhatsApp & Telegram)',
+    body: 'If you contact us through WhatsApp or Telegram, your account name and number are visible to us and handled under those services’ terms. Prefilled enquiry messages never include your personal account data from this website unless you choose to type it.',
+  },
+  {
+    title: '8. Your Rights & Privacy Enquiries',
     body: `You may request access to, correction of, or deletion of your personal data at any time by emailing ${SITE_CONFIG.supportEmail}.`,
   },
 ];

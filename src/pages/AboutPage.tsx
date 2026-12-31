@@ -9,7 +9,7 @@ import {
   Star,
   Truck,
 } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
 
@@ -107,17 +107,14 @@ export function AboutPage() {
                   <span>Explore Our Shop</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
-                <a
-                  href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-                    `Hi Shroom Bros UK, I'm reading your About page on ${SITE_CONFIG.domain}/about and have a question.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-[#25D366]/50 bg-white px-5 text-sm font-bold text-[#128C7E] transition-colors hover:border-[#25D366] hover:bg-[#f2fbf5]"
-                >
-                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-                  <span>Chat with #DABRO</span>
-                </a>
+                <ContactIconRow
+                  variant="buttons"
+                  location="contact_page"
+                  pageType="about"
+                  params={{ ctx: 'general', page: '/about', title: 'About Us' }}
+                  whatsappLabel="Chat on WhatsApp"
+                  telegramLabel="Message on Telegram"
+                />
               </div>
             </div>
 

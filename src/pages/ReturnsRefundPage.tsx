@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertCircle, CheckCircle2, RotateCcw, ShieldCheck, Sparkles } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { SITE_CONFIG } from '../services/config';
 
 export function ReturnsRefundPage() {
@@ -89,17 +89,12 @@ export function ReturnsRefundPage() {
             {SITE_CONFIG.supportEmail}
           </a>
         </span>
-        <a
-          href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-            `Hi Shroom Bros UK, I need help with a return or refund enquiry on ${SITE_CONFIG.domain}.`
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-bold text-white hover:bg-[#1ebe5d]"
-        >
-          <WhatsAppIcon className="h-4 w-4 text-white" />
-          <span>Contact on WhatsApp</span>
-        </a>
+        <ContactIconRow
+          variant="compact-buttons"
+          location="policy"
+          pageType="returns_refund"
+          params={{ ctx: 'returns' }}
+        />
       </div>
     </div>
   );

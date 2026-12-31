@@ -25,7 +25,8 @@ export const EMAIL_BRAND = {
   canvas: '#f4f3f7',
   logoUrl: 'https://shroombros.uk/logo.png',
   siteUrl: 'https://shroombros.uk',
-  whatsappUrl: 'https://wa.me/447456046099',
+  whatsappUrl: 'https://shroombros.uk/contact/whatsapp?ctx=email&loc=email',
+  telegramUrl: 'https://shroombros.uk/contact/telegram?ctx=email&loc=email',
   supportEmail: 'support@shroombros.uk',
 } as const;
 
@@ -80,6 +81,16 @@ export const EMAIL_STYLES = {
   },
   whatsappButton: {
     backgroundColor: '#25D366',
+    borderRadius: '8px',
+    color: '#ffffff',
+    display: 'inline-block',
+    fontSize: '13px',
+    fontWeight: 700,
+    padding: '12px 22px',
+    textDecoration: 'none',
+  },
+  telegramButton: {
+    backgroundColor: '#229ED9',
     borderRadius: '8px',
     color: '#ffffff',
     display: 'inline-block',
@@ -261,6 +272,13 @@ export function EmailLayout({
                 style={{ color: '#128C7E', textDecoration: 'underline' }}
               >
                 Chat on WhatsApp
+              </Link>{' '}
+              ·{' '}
+              <Link
+                href={EMAIL_BRAND.telegramUrl}
+                style={{ color: '#1b86ba', textDecoration: 'underline' }}
+              >
+                Message on Telegram
               </Link>
             </Text>
           </Section>

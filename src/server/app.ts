@@ -25,6 +25,10 @@ import {
 } from './email/emailService.ts';
 import { getEmailConfigStatus } from './email/resendClient.ts';
 import { validateServerEnv } from './env.ts';
+import {
+  createSignedOrderContactToken,
+  handleContactChannelRedirect,
+} from './contactRedirect.ts';
 import { createRateLimitMiddleware } from './rateLimit.ts';
 import {
   adjustVariantInventory,
@@ -2167,6 +2171,7 @@ export function createApp(options?: CreateAppOptions): Express {
         accepted: true,
         orderId: savedOrder.id,
         orderReference: savedOrder.orderReference,
+        contactOrderToken: createSignedOrderContactToken(savedOrder.orderReference),
         shippingMethod,
         shippingLabel,
         subtotalGbp,
@@ -2208,6 +2213,7 @@ export function createApp(options?: CreateAppOptions): Express {
         found: true,
         order: {
           orderReference: order.orderReference,
+          contactOrderToken: createSignedOrderContactToken(order.orderReference),
           status: order.status,
           shippingLabel: order.shippingLabel,
           shippingGbp: order.shippingGbp,
@@ -2812,6 +2818,15 @@ export function createApp(options?: CreateAppOptions): Express {
 
   app.get('/sitemap.xml', handleSitemapRequest);
   app.get('/api/sitemap.xml', handleSitemapRequest);
+
+  // Server-side WhatsApp & Telegram contact redirect endpoints (noindex, rate-limited, no open redirect)
+  const contactRedirectRateLimiter = createRateLimitMiddleware({
+    bucketName: 'contact-redirect',
+    windowMs: 60_000,
+    maxRequests: 60,
+  });
+  app.get('/contact/:channel', contactRedirectRateLimiter, handleContactChannelRedirect);
+  app.get('/api/contact/:channel', contactRedirectRateLimiter, handleContactChannelRedirect);
 
   // Dynamic RSS 2.0 Feed for Shroom Bros UK Blog & Auto-Blog Engine
   const handleRssRequest = async (_req: Request, res: Response) => {

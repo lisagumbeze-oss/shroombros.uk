@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
 import { AccountPlaceholderModal } from './components/drawers/AccountPlaceholderModal';
 import { BagDrawer } from './components/drawers/BagDrawer';
 import { SearchOverlay } from './components/drawers/SearchOverlay';
@@ -10,13 +9,14 @@ import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { InternalLinkMesh } from './components/seo/InternalLinkMesh';
 import { QuestionFaqSection } from './components/seo/QuestionFaqSection';
 import { QuickAnswerBox } from './components/seo/QuickAnswerBox';
+import { ContactDock } from './components/ui/ContactDock';
+import { ContactIconRow } from './components/ui/ContactIcons';
 import { SocialProofToast } from './components/ui/SocialProofToast';
-import { WhatsAppIcon } from './components/ui/WhatsAppIcon';
 import { BagProvider } from './context/BagContext';
+import { ContactProvider } from './context/ContactContext';
 import { RouterProvider, useRouter } from './context/RouterContext';
 import { initRevealObserver, prefersReducedMotionOrSaveData } from './lib/motion';
 import { applyDefaultSeoForPath, setDynamicJsonLd } from './lib/seo';
-import { SITE_CONFIG } from './services/config';
 import { AboutPage } from './pages/AboutPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 import { BlogPage } from './pages/BlogPage';
@@ -143,6 +143,16 @@ function StorefrontRoutes() {
       >
         Return to Homepage
       </button>
+      <div className="mt-6 flex flex-col items-center gap-2">
+        <p className="text-xs text-charcoal-muted">Need help finding a product?</p>
+        <ContactIconRow
+          variant="compact-buttons"
+          location="404"
+          pageType="404"
+          params={{ ctx: 'general', page: currentPath, title: 'Page Not Found' }}
+          className="justify-center"
+        />
+      </div>
     </div>
   );
 }
@@ -151,7 +161,6 @@ function AppShell() {
   const { currentPath } = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [showBackToTop, setShowBackToTop] = useState(false);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -160,7 +169,6 @@ function AppShell() {
     const updateScroll = () => {
       rafId = 0;
       const y = window.scrollY;
-      setShowBackToTop(y > 240);
       if (!reduced && progressBarRef.current) {
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
         const ratio = docHeight > 0 ? Math.min(1, Math.max(0, y / docHeight)) : 0;
@@ -192,7 +200,7 @@ function AppShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream pb-16 text-charcoal md:pb-0">
+    <div id="top-of-page" tabIndex={-1} className="relative flex min-h-screen flex-col bg-cream pb-16 text-charcoal outline-none md:pb-0">
       <div ref={progressBarRef} aria-hidden="true" className="sb-scroll-progress" />
       <a
         href="#main-content"
@@ -235,33 +243,7 @@ function AppShell() {
 
       <MobileBottomNav onOpenSearch={() => setSearchOpen(true)} />
       <SocialProofToast />
-
-      <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2.5 md:bottom-5 md:left-5">
-        <a
-          href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-            `Hi Shroom Bros UK, I'm currently browsing ${SITE_CONFIG.domain}${currentPath} and have a question.`
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
-          title="Chat on WhatsApp"
-          className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#25D366]/50 bg-white/95 text-[#25D366] shadow-[0_6px_22px_rgba(37,211,102,0.22)] backdrop-blur-sm transition-transform hover:scale-105 hover:border-[#25D366]"
-        >
-          <WhatsAppIcon className="h-6 w-6" />
-        </a>
-
-        {showBackToTop && (
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to top"
-            title="Back to top"
-            className="sb-modal-in sb-btn-press inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#eaeaec] bg-white/95 text-charcoal shadow-[0_6px_22px_rgba(36,39,45,0.12)] backdrop-blur-sm hover:border-forest hover:text-forest"
-          >
-            <ArrowUp className="h-5 w-5" aria-hidden="true" />
-          </button>
-        )}
-      </div>
+      <ContactDock hasOpenOverlay={searchOpen || accountOpen} />
     </div>
   );
 }
@@ -270,7 +252,9 @@ export default function App() {
   return (
     <RouterProvider>
       <BagProvider>
-        <AppShell />
+        <ContactProvider>
+          <AppShell />
+        </ContactProvider>
       </BagProvider>
     </RouterProvider>
   );

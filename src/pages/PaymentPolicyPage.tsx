@@ -1,6 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Landmark, ShieldCheck, Sparkles } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
 
@@ -130,20 +130,17 @@ export function PaymentPolicyPage() {
             {SITE_CONFIG.supportEmail}
           </a>
         </span>
-        <div className="flex flex-wrap gap-2.5">
-          <a
-            href={SITE_CONFIG.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs font-bold text-white hover:bg-[#1ebe5d]"
-          >
-            <WhatsAppIcon className="h-4 w-4 text-white" />
-            <span>WhatsApp Support</span>
-          </a>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ContactIconRow
+            variant="compact-buttons"
+            location="policy"
+            pageType="payment_policy"
+            params={{ ctx: 'general', page: '/payment-policy', title: 'Payment Policy' }}
+          />
           <button
             type="button"
             onClick={() => navigate('/shop')}
-            className="min-h-[40px] rounded-xl bg-forest px-4 text-xs font-bold text-white hover:bg-forest-deep"
+            className="min-h-[44px] rounded-xl bg-forest px-4 text-xs font-bold text-white hover:bg-forest-deep"
           >
             Browse Shop
           </button>

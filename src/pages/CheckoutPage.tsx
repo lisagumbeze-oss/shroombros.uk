@@ -10,7 +10,8 @@ import {
   ShoppingBag,
   Truck,
 } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
+import { useContactContext } from '../context/ContactContext';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { SITE_CONFIG } from '../services/config';
@@ -136,6 +137,7 @@ const PAYMENT_OPTIONS: Array<{
 
 export function CheckoutPage() {
   const { navigate } = useRouter();
+  const { setOrderContext } = useContactContext();
   const {
     items,
     subtotalGbp,
@@ -161,6 +163,7 @@ export function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [confirmedOrder, setConfirmedOrder] = useState<{
     orderReference: string;
+    contactOrderToken?: string;
     totalGbp: number;
     shippingGbp: number;
     cryptoDiscountGbp: number;
@@ -236,15 +239,23 @@ export function CheckoutPage() {
         setError(data.error || 'Unable to submit order. Please check your details.');
         return;
       }
-      setConfirmedOrder({
+      const nextConfirmed = {
         orderReference: data.orderReference,
+        contactOrderToken:
+          typeof data.contactOrderToken === 'string' ? data.contactOrderToken : undefined,
         totalGbp: data.totalGbp,
         shippingGbp: data.shippingGbp,
         cryptoDiscountGbp: Number(data.cryptoDiscountGbp ?? 0),
         shippingLabel: data.shippingLabel || selectedShipping.shortLabel,
         paymentMethod,
         email: email.trim(),
-      });
+      };
+      setConfirmedOrder(nextConfirmed);
+      setOrderContext(
+        nextConfirmed.contactOrderToken
+          ? { orderToken: nextConfirmed.contactOrderToken }
+          : null
+      );
       clearBag();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch {
@@ -255,9 +266,6 @@ export function CheckoutPage() {
   };
 
   if (confirmedOrder) {
-    const whatsappText = encodeURIComponent(
-      `Hi Shroom Bros UK, I just placed order ${confirmedOrder.orderReference} (${formatGbp(confirmedOrder.totalGbp)} · ${confirmedOrder.shippingLabel}). Please share payment instructions.`
-    );
     return (
       <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6 lg:py-16">
         <div className="light-card rounded-2xl p-6 text-center sm:p-10">
@@ -302,20 +310,23 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <a
-              href={`${SITE_CONFIG.whatsappUrl}?text=${whatsappText}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#25D366] px-6 text-sm font-bold text-white shadow-sm hover:bg-[#1ebe5d]"
-            >
-              <WhatsAppIcon className="h-4 w-4 text-white" />
-              <span>Complete Payment via WhatsApp</span>
-            </a>
+          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+            <ContactIconRow
+              variant="buttons"
+              location="order"
+              pageType="order_confirmation"
+              params={{
+                ctx: 'order',
+                ot: confirmedOrder.contactOrderToken,
+              }}
+              whatsappLabel="Complete Payment via WhatsApp"
+              telegramLabel="Message on Telegram"
+              className="justify-center"
+            />
             <button
               type="button"
               onClick={() => navigate('/shop')}
-              className="min-h-[46px] rounded-xl border border-[#eaeaec] bg-white px-6 text-sm font-bold text-charcoal hover:border-forest hover:text-forest"
+              className="min-h-[44px] rounded-xl border border-[#eaeaec] bg-white px-6 text-sm font-bold text-charcoal hover:border-forest hover:text-forest"
             >
               Continue Shopping
             </button>

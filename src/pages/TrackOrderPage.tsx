@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, PackageSearch, Truck } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
+import { useContactContext } from '../context/ContactContext';
 import { SITE_CONFIG } from '../services/config';
 import { formatGbp } from '../shared/compliance';
 
 interface TrackedOrder {
   orderReference: string;
+  contactOrderToken?: string;
   status: string;
   shippingLabel: string;
   shippingGbp: number;
@@ -35,11 +37,21 @@ const STATUS_LABELS: Record<string, { label: string; color: string }> = {
 };
 
 export function TrackOrderPage() {
+  const { setOrderContext } = useContactContext();
   const [orderId, setOrderId] = useState('');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
+
+  useEffect(() => {
+    setOrderContext(
+      trackedOrder?.contactOrderToken
+        ? { orderToken: trackedOrder.contactOrderToken }
+        : null
+    );
+    return () => setOrderContext(null);
+  }, [trackedOrder, setOrderContext]);
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,15 +206,15 @@ export function TrackOrderPage() {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#eaeaec] pt-5 text-xs text-charcoal-muted">
           <span>Need tracking assistance? Email {SITE_CONFIG.supportEmail}</span>
-          <a
-            href={SITE_CONFIG.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-bold text-[#128C7E] hover:underline"
-          >
-            <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-            <span>Chat on WhatsApp</span>
-          </a>
+          <ContactIconRow
+            variant="compact-buttons"
+            location="order"
+            pageType="track_order"
+            params={{
+              ctx: 'order',
+              ot: trackedOrder?.contactOrderToken,
+            }}
+          />
         </div>
       </div>
     </div>

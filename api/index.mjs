@@ -984,11 +984,11 @@ async function checkDatabaseConnectivity() {
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { fromNodeHeaders } from "better-auth/node";
-import { and, eq as eq2, sql as sql2 } from "drizzle-orm";
+import { and as and2, eq as eq3, sql as sql3 } from "drizzle-orm";
 
 // src/server/email/emailService.ts
 import { render } from "@react-email/render";
-import { eq, inArray } from "drizzle-orm";
+import { eq as eq2, inArray as inArray2 } from "drizzle-orm";
 import * as React from "react";
 
 // src/server/email/resendClient.ts
@@ -1063,7 +1063,8 @@ var EMAIL_BRAND = {
   canvas: "#f4f3f7",
   logoUrl: "https://shroombros.uk/logo.png",
   siteUrl: "https://shroombros.uk",
-  whatsappUrl: "https://wa.me/447456046099",
+  whatsappUrl: "https://shroombros.uk/contact/whatsapp?ctx=email&loc=email",
+  telegramUrl: "https://shroombros.uk/contact/telegram?ctx=email&loc=email",
   supportEmail: "support@shroombros.uk"
 };
 var EMAIL_STYLES = {
@@ -1117,6 +1118,16 @@ var EMAIL_STYLES = {
   },
   whatsappButton: {
     backgroundColor: "#25D366",
+    borderRadius: "8px",
+    color: "#ffffff",
+    display: "inline-block",
+    fontSize: "13px",
+    fontWeight: 700,
+    padding: "12px 22px",
+    textDecoration: "none"
+  },
+  telegramButton: {
+    backgroundColor: "#229ED9",
     borderRadius: "8px",
     color: "#ffffff",
     display: "inline-block",
@@ -1305,6 +1316,17 @@ function EmailLayout({
                               href: EMAIL_BRAND.whatsappUrl,
                               style: { color: "#128C7E", textDecoration: "underline" },
                               children: "Chat on WhatsApp"
+                            }
+                          ),
+                          " ",
+                          "\xB7",
+                          " ",
+                          /* @__PURE__ */ jsx(
+                            Link,
+                            {
+                              href: EMAIL_BRAND.telegramUrl,
+                              style: { color: "#1b86ba", textDecoration: "underline" },
+                              children: "Message on Telegram"
                             }
                           )
                         ]
@@ -1497,7 +1519,17 @@ function ContactCustomerAcknowledgementEmail({
           /* @__PURE__ */ jsx4("strong", { children: referenceCode }),
           "."
         ] }),
-        /* @__PURE__ */ jsx4(Section4, { style: { marginTop: "14px" }, children: /* @__PURE__ */ jsx4(Button3, { href: EMAIL_BRAND.whatsappUrl, style: EMAIL_STYLES.whatsappButton, children: "Chat on WhatsApp" }) })
+        /* @__PURE__ */ jsxs4(Section4, { style: { marginTop: "14px" }, children: [
+          /* @__PURE__ */ jsx4(
+            Button3,
+            {
+              href: EMAIL_BRAND.whatsappUrl,
+              style: { ...EMAIL_STYLES.whatsappButton, marginRight: "10px", marginBottom: "8px" },
+              children: "Chat on WhatsApp"
+            }
+          ),
+          /* @__PURE__ */ jsx4(Button3, { href: EMAIL_BRAND.telegramUrl, style: EMAIL_STYLES.telegramButton, children: "Message on Telegram" })
+        ] })
       ]
     }
   );
@@ -1950,1799 +1982,53 @@ function OrderAdminNotificationEmail({
 
 // src/server/email/templates/OrderCustomerConfirmationEmail.tsx
 import { Button as Button8, Section as Section10, Text as Text10 } from "@react-email/components";
-import { jsx as jsx10, jsxs as jsxs10 } from "react/jsx-runtime";
-function fmt2(amount) {
-  return `\xA3${Number(amount).toFixed(2)}`;
-}
-function OrderCustomerConfirmationEmail({
-  orderReference,
-  customerName,
-  addressLine1,
-  city,
-  postcode,
-  country,
-  shippingLabel,
-  shippingGbp,
-  subtotalGbp,
-  cryptoDiscountGbp = 0,
-  totalGbp,
-  paymentMethod,
-  items,
-  customerNotes,
-  supportEmail = EMAIL_BRAND.supportEmail
-}) {
-  const paymentLabel = paymentMethod === "crypto" ? "Cryptocurrency (BTC / ETH / LTC / Monero)" : "UK Bank Transfer (Faster Payments)";
-  const whatsappText = encodeURIComponent(
-    `Hi Shroom Bros UK, I just placed order ${orderReference} (${fmt2(totalGbp)}). Please share payment instructions.`
-  );
-  return /* @__PURE__ */ jsxs10(
-    EmailLayout,
-    {
-      previewText: `Order ${orderReference} received \u2014 Total ${fmt2(totalGbp)}`,
-      badge: "Customer Order Confirmation",
-      heading: `Thank you for your order, ${customerName}!`,
-      subheading: `Order Reference: ${orderReference}`,
-      audience: "customer",
-      supportEmail,
-      children: [
-        /* @__PURE__ */ jsxs10(Text10, { style: EMAIL_STYLES.paragraph, children: [
-          "We have received your order on ",
-          /* @__PURE__ */ jsx10("strong", { children: "Shroom Bros UK" }),
-          ". Below is your order summary and next steps to complete payment for fast, discreet dispatch."
-        ] }),
-        /* @__PURE__ */ jsxs10(Section10, { style: EMAIL_STYLES.card, children: [
-          /* @__PURE__ */ jsx10(Text10, { style: EMAIL_STYLES.sectionLabel, children: "Order Summary" }),
-          /* @__PURE__ */ jsxs10(
-            "table",
-            {
-              width: "100%",
-              cellPadding: 0,
-              cellSpacing: 0,
-              style: { borderCollapse: "collapse", fontSize: "13px", color: EMAIL_BRAND.body },
-              children: [
-                /* @__PURE__ */ jsx10("thead", { children: /* @__PURE__ */ jsxs10("tr", { children: [
-                  /* @__PURE__ */ jsx10(
-                    "th",
-                    {
-                      align: "left",
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "0 0 8px",
-                        fontSize: "11px",
-                        color: EMAIL_BRAND.muted,
-                        textTransform: "uppercase"
-                      },
-                      children: "Item"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx10(
-                    "th",
-                    {
-                      align: "right",
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "0 0 8px",
-                        fontSize: "11px",
-                        color: EMAIL_BRAND.muted,
-                        textTransform: "uppercase"
-                      },
-                      children: "Total"
-                    }
-                  )
-                ] }) }),
-                /* @__PURE__ */ jsx10("tbody", { children: items.map((item, idx) => /* @__PURE__ */ jsxs10("tr", { children: [
-                  /* @__PURE__ */ jsxs10(
-                    "td",
-                    {
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "10px 8px 10px 0"
-                      },
-                      children: [
-                        /* @__PURE__ */ jsx10("strong", { style: { color: EMAIL_BRAND.ink }, children: item.name }),
-                        /* @__PURE__ */ jsx10("br", {}),
-                        /* @__PURE__ */ jsxs10("span", { style: { fontSize: "12px", color: EMAIL_BRAND.muted }, children: [
-                          item.variantLabel,
-                          " \xD7 ",
-                          item.quantity,
-                          " (",
-                          fmt2(item.unitPriceGbp),
-                          " each)"
-                        ] })
-                      ]
-                    }
-                  ),
-                  /* @__PURE__ */ jsx10(
-                    "td",
-                    {
-                      align: "right",
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "10px 0",
-                        fontWeight: 700,
-                        color: EMAIL_BRAND.ink,
-                        whiteSpace: "nowrap"
-                      },
-                      children: fmt2(item.unitPriceGbp * item.quantity)
-                    }
-                  )
-                ] }, `${item.sku}-${idx}`)) })
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsx10(
-            "table",
-            {
-              width: "100%",
-              cellPadding: 0,
-              cellSpacing: 0,
-              style: { marginTop: "12px", fontSize: "13px", color: EMAIL_BRAND.body },
-              children: /* @__PURE__ */ jsxs10("tbody", { children: [
-                /* @__PURE__ */ jsxs10("tr", { children: [
-                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: "Subtotal" }),
-                  /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: fmt2(subtotalGbp) })
-                ] }),
-                cryptoDiscountGbp > 0 ? /* @__PURE__ */ jsxs10("tr", { children: [
-                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: "#047857", fontWeight: 600 }, children: "5% Crypto Payment Discount" }),
-                  /* @__PURE__ */ jsxs10("td", { align: "right", style: { padding: "4px 0", color: "#047857", fontWeight: 700 }, children: [
-                    "-",
-                    fmt2(cryptoDiscountGbp)
-                  ] })
-                ] }) : null,
-                /* @__PURE__ */ jsxs10("tr", { children: [
-                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: shippingLabel }),
-                  /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: shippingGbp === 0 ? "Free" : fmt2(shippingGbp) })
-                ] }),
-                /* @__PURE__ */ jsxs10("tr", { children: [
-                  /* @__PURE__ */ jsx10(
-                    "td",
-                    {
-                      style: {
-                        padding: "10px 0 0",
-                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
-                        fontSize: "15px",
-                        fontWeight: 700,
-                        color: EMAIL_BRAND.ink
-                      },
-                      children: "Order Total (GBP)"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx10(
-                    "td",
-                    {
-                      align: "right",
-                      style: {
-                        padding: "10px 0 0",
-                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
-                        fontSize: "16px",
-                        fontWeight: 700,
-                        color: EMAIL_BRAND.primary
-                      },
-                      children: fmt2(totalGbp)
-                    }
-                  )
-                ] })
-              ] })
-            }
-          )
-        ] }),
-        /* @__PURE__ */ jsxs10(Section10, { style: EMAIL_STYLES.card, children: [
-          /* @__PURE__ */ jsx10(Text10, { style: EMAIL_STYLES.sectionLabel, children: "Delivery & Payment" }),
-          /* @__PURE__ */ jsxs10(Text10, { style: { fontSize: "13px", lineHeight: "1.65", margin: "0 0 8px", color: EMAIL_BRAND.body }, children: [
-            /* @__PURE__ */ jsx10("strong", { children: "Shipping Method:" }),
-            " ",
-            shippingLabel,
-            /* @__PURE__ */ jsx10("br", {}),
-            /* @__PURE__ */ jsx10("strong", { children: "Delivery Address:" }),
-            " ",
-            addressLine1,
-            ", ",
-            city,
-            ", ",
-            postcode,
-            ", ",
-            country,
-            /* @__PURE__ */ jsx10("br", {}),
-            /* @__PURE__ */ jsx10("strong", { children: "Payment Method:" }),
-            " ",
-            paymentLabel
-          ] }),
-          customerNotes ? /* @__PURE__ */ jsxs10(Text10, { style: { fontSize: "12px", lineHeight: "1.5", margin: "8px 0 0", color: EMAIL_BRAND.muted }, children: [
-            /* @__PURE__ */ jsx10("strong", { children: "Delivery Notes:" }),
-            " ",
-            customerNotes
-          ] }) : null
-        ] }),
-        /* @__PURE__ */ jsxs10(Text10, { style: EMAIL_STYLES.paragraph, children: [
-          /* @__PURE__ */ jsx10("strong", { children: "Next Step:" }),
-          " Our dispatch team will send your",
-          " ",
-          paymentMethod === "crypto" ? "cryptocurrency wallet details" : "UK bank transfer details",
-          " ",
-          "shortly. For instant payment instructions and same-day dispatch, tap WhatsApp below and quote ",
-          /* @__PURE__ */ jsx10("strong", { children: orderReference }),
-          "."
-        ] }),
-        /* @__PURE__ */ jsxs10(Section10, { style: { marginTop: "18px" }, children: [
-          /* @__PURE__ */ jsx10(
-            Button8,
-            {
-              href: `${EMAIL_BRAND.whatsappUrl}?text=${whatsappText}`,
-              style: { ...EMAIL_STYLES.whatsappButton, marginRight: "10px", marginBottom: "8px" },
-              children: "Complete Payment via WhatsApp"
-            }
-          ),
-          /* @__PURE__ */ jsx10(
-            Button8,
-            {
-              href: `${EMAIL_BRAND.siteUrl}/track-your-order`,
-              style: EMAIL_STYLES.secondaryButton,
-              children: "Track Your Order"
-            }
-          )
-        ] })
-      ]
-    }
-  );
-}
 
-// src/server/email/templates/OrderStatusUpdateEmail.tsx
-import { Button as Button9, Section as Section11, Text as Text11 } from "@react-email/components";
-import { jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
-var STATUS_COPY = {
-  PENDING_PAYMENT: {
-    label: "Pending Payment",
-    headline: "Your order is awaiting payment",
-    message: "Your order is currently marked as Pending Payment. If you need payment instructions for UK Bank Transfer or Cryptocurrency, please reply to this email or message us on WhatsApp.",
-    pillBg: "#fef3c7",
-    pillColor: "#92400e"
-  },
-  PAID: {
-    label: "Payment Confirmed",
-    headline: "We have received your payment!",
-    message: "Thank you \u2014 your payment has been confirmed. Your order is now queued with our dispatch team for discreet preparation and packing.",
-    pillBg: "#d1fae5",
-    pillColor: "#065f46"
-  },
-  PROCESSING: {
-    label: "Processing & Packing",
-    headline: "Your order is being prepared",
-    message: "Our team is currently packing your items in discreet, smell-proof packaging. You will receive another update as soon as your parcel is handed to the courier.",
-    pillBg: "#e0f2fe",
-    pillColor: "#075985"
-  },
-  SHIPPED: {
-    label: "Shipped / Dispatched",
-    headline: "Your order is on its way!",
-    message: "Great news \u2014 your Shroom Bros UK parcel has been dispatched via tracked delivery. You can follow your parcel using the tracking details below.",
-    pillBg: "#e0e7ff",
-    pillColor: "#3730a3"
-  },
-  DELIVERED: {
-    label: "Delivered",
-    headline: "Your order has been delivered",
-    message: "Your order has been marked as delivered. Thank you for shopping with Shroom Bros UK \u2014 we appreciate your trust and look forward to serving you again.",
-    pillBg: "#dcfce7",
-    pillColor: "#166534"
-  },
-  CANCELLED: {
-    label: "Cancelled",
-    headline: "Your order has been cancelled",
-    message: "This order has been marked as cancelled. If you believe this was in error or would like to place a new order, please reply to this email or message us on WhatsApp.",
-    pillBg: "#fee2e2",
-    pillColor: "#991b1b"
-  }
-};
-function OrderStatusUpdateEmail({
-  orderReference,
-  customerName,
-  newStatus,
-  shippingLabel,
-  trackingNumber,
-  addressSummary,
-  totalGbp,
-  supportEmail = EMAIL_BRAND.supportEmail
-}) {
-  const meta = STATUS_COPY[newStatus] ?? STATUS_COPY.PROCESSING;
-  const whatsappText = encodeURIComponent(
-    `Hi Shroom Bros UK, I have a question regarding my order ${orderReference} (Status: ${meta.label}).`
-  );
-  return /* @__PURE__ */ jsxs11(
-    EmailLayout,
-    {
-      previewText: `Order ${orderReference} status updated: ${meta.label}`,
-      badge: "Customer Copy \xB7 Order Update",
-      heading: meta.headline,
-      subheading: `Order Reference: ${orderReference}`,
-      audience: "customer",
-      supportEmail,
-      children: [
-        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
-          "Hello ",
-          customerName,
-          ","
-        ] }),
-        /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.paragraph, children: meta.message }),
-        /* @__PURE__ */ jsxs11(Section11, { style: EMAIL_STYLES.card, children: [
-          /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.sectionLabel, children: "Current Order Status" }),
-          /* @__PURE__ */ jsx11(
-            Text11,
-            {
-              style: {
-                backgroundColor: meta.pillBg,
-                color: meta.pillColor,
-                borderRadius: "999px",
-                display: "inline-block",
-                fontSize: "12px",
-                fontWeight: 700,
-                margin: "0 0 14px",
-                padding: "5px 12px"
-              },
-              children: meta.label
-            }
-          ),
-          /* @__PURE__ */ jsxs11(Text11, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
-            /* @__PURE__ */ jsx11("strong", { children: "Order Reference:" }),
-            " ",
-            orderReference,
-            /* @__PURE__ */ jsx11("br", {}),
-            /* @__PURE__ */ jsx11("strong", { children: "Shipping Method:" }),
-            " ",
-            shippingLabel,
-            /* @__PURE__ */ jsx11("br", {}),
-            /* @__PURE__ */ jsx11("strong", { children: "Destination:" }),
-            " ",
-            addressSummary,
-            /* @__PURE__ */ jsx11("br", {}),
-            /* @__PURE__ */ jsx11("strong", { children: "Order Total:" }),
-            " \xA3",
-            Number(totalGbp).toFixed(2)
-          ] }),
-          trackingNumber ? /* @__PURE__ */ jsxs11(
-            Text11,
-            {
-              style: {
-                backgroundColor: "#eef2ff",
-                border: "1px solid #c7d2fe",
-                borderRadius: "8px",
-                color: "#312e81",
-                fontSize: "13px",
-                lineHeight: "1.6",
-                margin: "14px 0 0",
-                padding: "10px 14px"
-              },
-              children: [
-                /* @__PURE__ */ jsx11("strong", { children: "Courier Tracking Number:" }),
-                " ",
-                /* @__PURE__ */ jsx11("span", { style: { fontFamily: "monospace", fontWeight: 700 }, children: trackingNumber })
-              ]
-            }
-          ) : null
-        ] }),
-        /* @__PURE__ */ jsxs11(Section11, { style: { marginTop: "18px" }, children: [
-          /* @__PURE__ */ jsx11(
-            Button9,
-            {
-              href: `${EMAIL_BRAND.siteUrl}/track-your-order`,
-              style: { ...EMAIL_STYLES.primaryButton, marginRight: "10px", marginBottom: "8px" },
-              children: "Track Your Order"
-            }
-          ),
-          /* @__PURE__ */ jsx11(
-            Button9,
-            {
-              href: `${EMAIL_BRAND.whatsappUrl}?text=${whatsappText}`,
-              style: EMAIL_STYLES.whatsappButton,
-              children: "Chat on WhatsApp"
-            }
-          )
-        ] })
-      ]
-    }
-  );
-}
-
-// src/server/email/templates/PasswordResetEmail.tsx
-import { Button as Button10, Section as Section12, Text as Text12 } from "@react-email/components";
-import { jsx as jsx12, jsxs as jsxs12 } from "react/jsx-runtime";
-function PasswordResetEmail({
-  recipientName,
-  resetUrl,
-  supportEmail
-}) {
-  return /* @__PURE__ */ jsxs12(
-    EmailLayout,
-    {
-      previewText: "Reset your Shroom Bros UK password",
-      badge: "Account Security",
-      heading: "Password Reset Request",
-      audience: "customer",
-      supportEmail,
-      children: [
-        /* @__PURE__ */ jsxs12(Text12, { style: EMAIL_STYLES.paragraph, children: [
-          "Hello ",
-          recipientName,
-          ","
-        ] }),
-        /* @__PURE__ */ jsxs12(Text12, { style: EMAIL_STYLES.paragraph, children: [
-          "We received a request to reset the password for your ",
-          /* @__PURE__ */ jsx12("strong", { children: "Shroom Bros UK" }),
-          " ",
-          "account. Use the secure button below to choose a new password."
-        ] }),
-        /* @__PURE__ */ jsx12(Section12, { style: { margin: "20px 0" }, children: /* @__PURE__ */ jsx12(Button10, { href: resetUrl, style: EMAIL_STYLES.primaryButton, children: "Reset Password" }) }),
-        /* @__PURE__ */ jsx12(Text12, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not request a password reset, you can safely ignore this message\u2014your password will remain unchanged." })
-      ]
-    }
-  );
-}
-
-// src/server/email/templates/WholesaleProformaInvoiceEmail.tsx
-import { Button as Button11, Section as Section13, Text as Text13 } from "@react-email/components";
-import { jsx as jsx13, jsxs as jsxs13 } from "react/jsx-runtime";
-function fmt3(amount) {
-  return `\xA3${Number(amount).toFixed(2)}`;
-}
-function WholesaleProformaInvoiceEmail({
-  invoiceNumber,
-  buyerName,
-  buyerEmail,
-  buyerNotes,
-  issuedAtFormatted,
-  validUntilFormatted,
-  totalUnits,
-  retailSubtotalGbp,
-  tierSavingsGbp,
-  grandTotalGbp,
-  resumeUrl,
-  items,
-  audience = "customer",
-  supportEmail = EMAIL_BRAND.supportEmail
-}) {
-  const isAdmin = audience === "admin";
-  return /* @__PURE__ */ jsxs13(
-    EmailLayout,
-    {
-      previewText: `Proforma Invoice ${invoiceNumber} \u2014 ${fmt3(grandTotalGbp)} (${totalUnits} units)`,
-      badge: isAdmin ? "Admin Copy \xB7 Wholesale Invoice Lead" : "Proforma Invoice",
-      heading: `Proforma Invoice \xB7 ${invoiceNumber}`,
-      subheading: `Issued ${issuedAtFormatted} \xB7 Valid until ${validUntilFormatted}`,
-      audience,
-      supportEmail,
-      children: [
-        /* @__PURE__ */ jsx13(Text13, { style: EMAIL_STYLES.paragraph, children: isAdmin ? `A buyer (${buyerName || "Wholesale Customer"} \xB7 ${buyerEmail}) requested a copy of Proforma Invoice ${invoiceNumber} and asked Shroom Bros UK to follow up.` : `Hello ${buyerName || "there"}, here is your Shroom Bros UK Proforma Invoice for your selected wholesale items. This is a price quote and order summary (not a payment receipt).` }),
-        /* @__PURE__ */ jsxs13(Section13, { style: EMAIL_STYLES.card, children: [
-          /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.sectionLabel, children: [
-            "Selected Products (",
-            items.length,
-            " line",
-            items.length === 1 ? "" : "s",
-            " \xB7 ",
-            totalUnits,
-            " units)"
-          ] }),
-          /* @__PURE__ */ jsxs13(
-            "table",
-            {
-              width: "100%",
-              cellPadding: 0,
-              cellSpacing: 0,
-              style: { borderCollapse: "collapse", fontSize: "12px", color: EMAIL_BRAND.body },
-              children: [
-                /* @__PURE__ */ jsx13("thead", { children: /* @__PURE__ */ jsxs13("tr", { children: [
-                  /* @__PURE__ */ jsx13(
-                    "th",
-                    {
-                      align: "left",
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "0 0 8px",
-                        fontSize: "11px",
-                        color: EMAIL_BRAND.muted,
-                        textTransform: "uppercase"
-                      },
-                      children: "Item & Variant"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx13(
-                    "th",
-                    {
-                      align: "right",
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "0 0 8px",
-                        fontSize: "11px",
-                        color: EMAIL_BRAND.muted,
-                        textTransform: "uppercase"
-                      },
-                      children: "Line Total"
-                    }
-                  )
-                ] }) }),
-                /* @__PURE__ */ jsx13("tbody", { children: items.map((line, i) => /* @__PURE__ */ jsxs13("tr", { children: [
-                  /* @__PURE__ */ jsxs13(
-                    "td",
-                    {
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "9px 8px 9px 0"
-                      },
-                      children: [
-                        /* @__PURE__ */ jsx13("strong", { style: { color: EMAIL_BRAND.ink }, children: line.name }),
-                        /* @__PURE__ */ jsx13("br", {}),
-                        /* @__PURE__ */ jsxs13("span", { style: { color: EMAIL_BRAND.muted }, children: [
-                          "SKU: ",
-                          line.sku,
-                          " \xB7 ",
-                          line.variantLabel,
-                          " \xB7 Qty ",
-                          line.quantity,
-                          " \xD7",
-                          " ",
-                          fmt3(line.unitPriceGbp),
-                          line.discountPercent > 0 ? ` (${line.tierLabel}, -${line.discountPercent}%)` : ""
-                        ] })
-                      ]
-                    }
-                  ),
-                  /* @__PURE__ */ jsx13(
-                    "td",
-                    {
-                      align: "right",
-                      style: {
-                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
-                        padding: "9px 0",
-                        fontWeight: 700,
-                        color: EMAIL_BRAND.ink,
-                        whiteSpace: "nowrap"
-                      },
-                      children: fmt3(line.lineTotalGbp)
-                    }
-                  )
-                ] }, `${line.sku}-${i}`)) })
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsx13(
-            "table",
-            {
-              width: "100%",
-              cellPadding: 0,
-              cellSpacing: 0,
-              style: { marginTop: "12px", fontSize: "13px", color: EMAIL_BRAND.body },
-              children: /* @__PURE__ */ jsxs13("tbody", { children: [
-                /* @__PURE__ */ jsxs13("tr", { children: [
-                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: EMAIL_BRAND.muted }, children: "Retail Subtotal" }),
-                  /* @__PURE__ */ jsx13("td", { align: "right", style: { padding: "3px 0" }, children: fmt3(retailSubtotalGbp) })
-                ] }),
-                tierSavingsGbp > 0 ? /* @__PURE__ */ jsxs13("tr", { children: [
-                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: "#047857", fontWeight: 700 }, children: "Wholesale Tier Savings" }),
-                  /* @__PURE__ */ jsxs13("td", { align: "right", style: { padding: "3px 0", color: "#047857", fontWeight: 700 }, children: [
-                    "-",
-                    fmt3(tierSavingsGbp)
-                  ] })
-                ] }) : null,
-                /* @__PURE__ */ jsxs13("tr", { children: [
-                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: EMAIL_BRAND.muted }, children: "Shipping" }),
-                  /* @__PURE__ */ jsx13("td", { align: "right", style: { padding: "3px 0" }, children: grandTotalGbp > 500 ? "Free UK Priority (over \xA3500)" : "Calculated at checkout" })
-                ] }),
-                /* @__PURE__ */ jsxs13("tr", { children: [
-                  /* @__PURE__ */ jsx13(
-                    "td",
-                    {
-                      style: {
-                        padding: "10px 0 0",
-                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
-                        fontSize: "15px",
-                        fontWeight: 700,
-                        color: EMAIL_BRAND.ink
-                      },
-                      children: "Estimated Total (GBP)"
-                    }
-                  ),
-                  /* @__PURE__ */ jsx13(
-                    "td",
-                    {
-                      align: "right",
-                      style: {
-                        padding: "10px 0 0",
-                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
-                        fontSize: "16px",
-                        fontWeight: 700,
-                        color: EMAIL_BRAND.primary
-                      },
-                      children: fmt3(grandTotalGbp)
-                    }
-                  )
-                ] })
-              ] })
-            }
-          )
-        ] }),
-        buyerNotes ? /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.mutedParagraph, children: [
-          /* @__PURE__ */ jsx13("strong", { children: "Notes:" }),
-          " ",
-          buyerNotes
-        ] }) : null,
-        /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.mutedParagraph, children: [
-          "Prices valid until ",
-          /* @__PURE__ */ jsx13("strong", { children: validUntilFormatted }),
-          " (subject to stock availability). Pay with Cryptocurrency at checkout for an extra ",
-          /* @__PURE__ */ jsx13("strong", { children: "5% OFF" }),
-          "."
-        ] }),
-        /* @__PURE__ */ jsx13(Section13, { style: { marginTop: "16px" }, children: /* @__PURE__ */ jsx13(Button11, { href: resumeUrl, style: EMAIL_STYLES.primaryButton, children: "Resume Your Wholesale Order" }) })
-      ]
-    }
-  );
-}
-
-// src/server/email/emailService.ts
-var memoryOutboxStore = /* @__PURE__ */ new Map();
-async function renderTemplateToHtmlAndText(templateId, props) {
-  let element;
-  switch (templateId) {
-    case "contact-support-notification":
-      element = React.createElement(
-        ContactSupportNotificationEmail,
-        props
-      );
-      break;
-    case "contact-customer-acknowledgement":
-      element = React.createElement(
-        ContactCustomerAcknowledgementEmail,
-        props
-      );
-      break;
-    case "order-customer-confirmation":
-      element = React.createElement(
-        OrderCustomerConfirmationEmail,
-        props
-      );
-      break;
-    case "order-admin-notification":
-      element = React.createElement(
-        OrderAdminNotificationEmail,
-        props
-      );
-      break;
-    case "order-status-update":
-      element = React.createElement(
-        OrderStatusUpdateEmail,
-        props
-      );
-      break;
-    case "wholesale-proforma-invoice":
-      element = React.createElement(
-        WholesaleProformaInvoiceEmail,
-        props
-      );
-      break;
-    case "newsletter-confirmation":
-      element = React.createElement(
-        NewsletterConfirmationEmail,
-        props
-      );
-      break;
-    case "newsletter-admin-notification":
-      element = React.createElement(
-        NewsletterAdminNotificationEmail,
-        props
-      );
-      break;
-    case "password-reset":
-      element = React.createElement(
-        PasswordResetEmail,
-        props
-      );
-      break;
-    case "email-verification":
-      element = React.createElement(
-        EmailVerificationEmail,
-        props
-      );
-      break;
-    case "admin-product-review":
-      element = React.createElement(
-        AdminProductReviewEmail,
-        props
-      );
-      break;
-    case "admin-account-notification":
-      element = React.createElement(
-        AdminAccountNotificationEmail,
-        props
-      );
-      break;
-  }
-  const [html, text2] = await Promise.all([
-    render(element),
-    render(element, { plainText: true })
-  ]);
-  return { html, text: text2 };
-}
-async function findOutboxByEventId(eventId, useMemoryOnly) {
-  const db = useMemoryOnly ? null : getDb();
-  if (!db) {
-    return memoryOutboxStore.get(eventId) ?? null;
-  }
-  const rows = await db.select().from(emailOutbox).where(eq(emailOutbox.eventId, eventId)).limit(1);
-  const row = rows[0];
-  if (!row) return null;
-  return {
-    eventId: row.eventId,
-    recipient: row.recipient,
-    sender: row.sender,
-    subject: row.subject,
-    templateId: row.templateId,
-    deliveryStatus: row.deliveryStatus,
-    resendMessageId: row.resendMessageId ?? null,
-    retryCount: row.retryCount,
-    failureReason: row.failureReason ?? null,
-    payload: row.payload,
-    persistedToDatabase: true,
-    lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null
-  };
-}
-async function upsertOutboxRecord(record, useMemoryOnly) {
-  const db = useMemoryOnly ? null : getDb();
-  if (!db) {
-    memoryOutboxStore.set(record.eventId, {
-      ...record,
-      persistedToDatabase: false,
-      lastAttemptAt: record.lastAttemptAt ? record.lastAttemptAt.toISOString() : null
-    });
-    return false;
-  }
-  await db.insert(emailOutbox).values({
-    eventId: record.eventId,
-    recipient: record.recipient,
-    sender: record.sender,
-    subject: record.subject,
-    templateId: record.templateId,
-    deliveryStatus: record.deliveryStatus,
-    resendMessageId: record.resendMessageId,
-    retryCount: record.retryCount,
-    failureReason: record.failureReason,
-    payload: record.payload,
-    lastAttemptAt: record.lastAttemptAt
-  }).onConflictDoUpdate({
-    target: emailOutbox.eventId,
-    set: {
-      deliveryStatus: record.deliveryStatus,
-      resendMessageId: record.resendMessageId,
-      retryCount: record.retryCount,
-      failureReason: record.failureReason,
-      lastAttemptAt: record.lastAttemptAt
-    }
-  });
-  return true;
-}
-async function dispatchTransactionalEmail(params, transportOptions) {
-  const useMemoryOnly = Boolean(transportOptions?.useMemoryOutboxForTest);
-  const existing = await findOutboxByEventId(params.eventId, useMemoryOnly);
-  if (existing && existing.deliveryStatus === "SENT") {
-    return {
-      eventId: existing.eventId,
-      deliveryStatus: "SENT",
-      resendMessageId: existing.resendMessageId,
-      deduplicated: true,
-      persistedToDatabase: existing.persistedToDatabase,
-      failureReason: null
-    };
-  }
-  const config = getEmailConfigStatus();
-  const senderAddress = config.emailFrom;
-  const senderClient = transportOptions?.senderOverride ?? getResendClient();
-  const priorRetries = existing?.retryCount ?? 0;
-  let rendered;
-  try {
-    rendered = await renderTemplateToHtmlAndText(params.templateId, params.templateProps);
-  } catch (renderErr) {
-    const reason = renderErr instanceof Error ? renderErr.message : "Email template rendering failed.";
-    const persisted2 = await upsertOutboxRecord(
-      {
-        eventId: params.eventId,
-        recipient: params.recipient,
-        sender: senderAddress,
-        subject: params.subject,
-        templateId: params.templateId,
-        deliveryStatus: "FAILED",
-        resendMessageId: null,
-        retryCount: priorRetries + 1,
-        failureReason: reason,
-        payload: params.templateProps,
-        lastAttemptAt: /* @__PURE__ */ new Date()
-      },
-      useMemoryOnly
-    );
-    return {
-      eventId: params.eventId,
-      deliveryStatus: "FAILED",
-      resendMessageId: null,
-      deduplicated: false,
-      persistedToDatabase: persisted2,
-      failureReason: reason
-    };
-  }
-  let persisted = await upsertOutboxRecord(
-    {
-      eventId: params.eventId,
-      recipient: params.recipient,
-      sender: senderAddress,
-      subject: params.subject,
-      templateId: params.templateId,
-      deliveryStatus: "QUEUED",
-      resendMessageId: existing?.resendMessageId ?? null,
-      retryCount: priorRetries,
-      failureReason: null,
-      payload: params.templateProps,
-      lastAttemptAt: /* @__PURE__ */ new Date()
-    },
-    useMemoryOnly
-  );
-  if (!senderClient) {
-    const reason = config.reasonIfDisabled ?? "Resend email transport is not configured.";
-    persisted = await upsertOutboxRecord(
-      {
-        eventId: params.eventId,
-        recipient: params.recipient,
-        sender: senderAddress,
-        subject: params.subject,
-        templateId: params.templateId,
-        deliveryStatus: "SKIPPED_UNCONFIGURED",
-        resendMessageId: null,
-        retryCount: priorRetries,
-        failureReason: reason,
-        payload: params.templateProps,
-        lastAttemptAt: /* @__PURE__ */ new Date()
-      },
-      useMemoryOnly
-    );
-    return {
-      eventId: params.eventId,
-      deliveryStatus: "SKIPPED_UNCONFIGURED",
-      resendMessageId: null,
-      deduplicated: false,
-      persistedToDatabase: persisted,
-      failureReason: reason
-    };
-  }
-  try {
-    const response = await senderClient.emails.send(
-      {
-        from: senderAddress,
-        to: params.recipient,
-        subject: params.subject,
-        html: rendered.html,
-        text: rendered.text,
-        replyTo: params.replyTo,
-        attachments: params.attachments
-      },
-      { idempotencyKey: params.eventId }
-    );
-    if (response.error) {
-      const failureReason = response.error.message || "Resend API rejected delivery request.";
-      persisted = await upsertOutboxRecord(
-        {
-          eventId: params.eventId,
-          recipient: params.recipient,
-          sender: senderAddress,
-          subject: params.subject,
-          templateId: params.templateId,
-          deliveryStatus: "FAILED",
-          resendMessageId: null,
-          retryCount: priorRetries + 1,
-          failureReason,
-          payload: params.templateProps,
-          lastAttemptAt: /* @__PURE__ */ new Date()
-        },
-        useMemoryOnly
-      );
-      return {
-        eventId: params.eventId,
-        deliveryStatus: "FAILED",
-        resendMessageId: null,
-        deduplicated: false,
-        persistedToDatabase: persisted,
-        failureReason
-      };
-    }
-    const messageId = response.data?.id ?? null;
-    persisted = await upsertOutboxRecord(
-      {
-        eventId: params.eventId,
-        recipient: params.recipient,
-        sender: senderAddress,
-        subject: params.subject,
-        templateId: params.templateId,
-        deliveryStatus: "SENT",
-        resendMessageId: messageId,
-        retryCount: priorRetries,
-        failureReason: null,
-        payload: params.templateProps,
-        lastAttemptAt: /* @__PURE__ */ new Date()
-      },
-      useMemoryOnly
-    );
-    return {
-      eventId: params.eventId,
-      deliveryStatus: "SENT",
-      resendMessageId: messageId,
-      deduplicated: false,
-      persistedToDatabase: persisted,
-      failureReason: null
-    };
-  } catch (err) {
-    const failureReason = err instanceof Error ? err.message : "Unexpected Resend transport error.";
-    persisted = await upsertOutboxRecord(
-      {
-        eventId: params.eventId,
-        recipient: params.recipient,
-        sender: senderAddress,
-        subject: params.subject,
-        templateId: params.templateId,
-        deliveryStatus: "FAILED",
-        resendMessageId: null,
-        retryCount: priorRetries + 1,
-        failureReason,
-        payload: params.templateProps,
-        lastAttemptAt: /* @__PURE__ */ new Date()
-      },
-      useMemoryOnly
-    );
-    return {
-      eventId: params.eventId,
-      deliveryStatus: "FAILED",
-      resendMessageId: null,
-      deduplicated: false,
-      persistedToDatabase: persisted,
-      failureReason
-    };
-  }
-}
-async function retryFailedOutboxEmails(transportOptions) {
-  const maxRetries = transportOptions?.maxRetries ?? 3;
-  const targetEventId = transportOptions?.eventId?.trim();
-  const useMemoryOnly = Boolean(transportOptions?.useMemoryOutboxForTest);
-  const db = useMemoryOnly ? null : getDb();
-  let candidates = [];
-  if (!db) {
-    candidates = Array.from(memoryOutboxStore.values()).filter(
-      (item) => (item.deliveryStatus === "FAILED" || item.deliveryStatus === "QUEUED") && item.retryCount < maxRetries && (!targetEventId || item.eventId === targetEventId)
-    );
-  } else {
-    const rows = await db.select().from(emailOutbox).where(inArray(emailOutbox.deliveryStatus, ["FAILED", "QUEUED"]));
-    candidates = rows.filter(
-      (row) => row.retryCount < maxRetries && (!targetEventId || row.eventId === targetEventId)
-    ).map((row) => ({
-      eventId: row.eventId,
-      recipient: row.recipient,
-      sender: row.sender,
-      subject: row.subject,
-      templateId: row.templateId,
-      deliveryStatus: row.deliveryStatus,
-      resendMessageId: row.resendMessageId ?? null,
-      retryCount: row.retryCount,
-      failureReason: row.failureReason ?? null,
-      payload: row.payload,
-      persistedToDatabase: true,
-      lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null
-    }));
-  }
-  const results = [];
-  for (const candidate of candidates) {
-    const outcome = await dispatchTransactionalEmail(
-      {
-        eventId: candidate.eventId,
-        recipient: candidate.recipient,
-        subject: candidate.subject,
-        templateId: candidate.templateId,
-        templateProps: candidate.payload
-      },
-      transportOptions
-    );
-    results.push(outcome);
-  }
-  return results;
-}
-async function listOutboxRecords(options) {
-  const limit = Math.min(Math.max(options?.limit ?? 50, 1), 200);
-  const useMemoryOnly = Boolean(options?.useMemoryOutboxForTest);
-  const db = useMemoryOnly ? null : getDb();
-  if (!db) {
-    return Array.from(memoryOutboxStore.values()).slice(0, limit);
-  }
-  const rows = await db.select().from(emailOutbox).limit(limit);
-  return rows.map((row) => ({
-    eventId: row.eventId,
-    recipient: row.recipient,
-    sender: row.sender,
-    subject: row.subject,
-    templateId: row.templateId,
-    deliveryStatus: row.deliveryStatus,
-    resendMessageId: row.resendMessageId ?? null,
-    retryCount: row.retryCount,
-    failureReason: row.failureReason ?? null,
-    payload: row.payload,
-    persistedToDatabase: true,
-    lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null
-  }));
-}
-async function sendContactFormEmails(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  const [supportNotification, customerAcknowledgement] = await Promise.all([
-    dispatchTransactionalEmail(
-      {
-        eventId: `contact-support:${params.referenceCode}`,
-        recipient: supportEmail,
-        subject: `[Shroom Bros UK Inquiry] ${params.topic} (${params.referenceCode})`,
-        templateId: "contact-support-notification",
-        replyTo: params.email,
-        templateProps: {
-          referenceCode: params.referenceCode,
-          senderName: params.name,
-          senderEmail: params.email,
-          topic: params.topic,
-          message: params.message
-        }
-      },
-      transportOptions
-    ),
-    dispatchTransactionalEmail(
-      {
-        eventId: `contact-ack:${params.referenceCode}`,
-        recipient: params.email,
-        subject: `We received your Shroom Bros UK inquiry (${params.referenceCode})`,
-        templateId: "contact-customer-acknowledgement",
-        replyTo: supportEmail,
-        templateProps: {
-          referenceCode: params.referenceCode,
-          customerName: params.name,
-          topic: params.topic,
-          message: params.message,
-          supportEmail
-        }
-      },
-      transportOptions
-    )
-  ]);
-  return { supportNotification, customerAcknowledgement };
-}
-async function sendOrderEmails(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  const [adminNotification, customerConfirmation] = await Promise.all([
-    dispatchTransactionalEmail(
-      {
-        eventId: `order-admin:${params.orderReference}`,
-        recipient: supportEmail,
-        subject: `[New Order] ${params.orderReference} \u2014 \xA3${params.totalGbp.toFixed(2)} (${params.customerName})`,
-        templateId: "order-admin-notification",
-        replyTo: params.customerEmail,
-        templateProps: {
-          orderReference: params.orderReference,
-          orderCreatedAt: params.orderCreatedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
-          customerName: params.customerName,
-          customerEmail: params.customerEmail,
-          customerPhone: params.customerPhone,
-          addressLine1: params.addressLine1,
-          city: params.city,
-          postcode: params.postcode,
-          country: params.country,
-          shippingMethod: params.shippingMethod,
-          shippingLabel: params.shippingLabel,
-          shippingGbp: params.shippingGbp,
-          subtotalGbp: params.subtotalGbp,
-          bulkSavingsGbp: params.bulkSavingsGbp ?? 0,
-          seasonalDiscountGbp: params.seasonalDiscountGbp ?? 0,
-          seasonalPromoLabel: params.seasonalPromoLabel ?? null,
-          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
-          totalGbp: params.totalGbp,
-          paymentMethod: params.paymentMethod,
-          items: params.items,
-          customerNotes: params.customerNotes ?? "",
-          excludeFromSocialProof: Boolean(params.excludeFromSocialProof)
-        }
-      },
-      transportOptions
-    ),
-    dispatchTransactionalEmail(
-      {
-        eventId: `order-customer:${params.orderReference}`,
-        recipient: params.customerEmail,
-        subject: `Order Confirmation \xB7 ${params.orderReference} \u2014 Shroom Bros UK`,
-        templateId: "order-customer-confirmation",
-        replyTo: supportEmail,
-        templateProps: {
-          orderReference: params.orderReference,
-          customerName: params.customerName,
-          customerEmail: params.customerEmail,
-          addressLine1: params.addressLine1,
-          city: params.city,
-          postcode: params.postcode,
-          country: params.country,
-          shippingLabel: params.shippingLabel,
-          shippingGbp: params.shippingGbp,
-          subtotalGbp: params.subtotalGbp,
-          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
-          totalGbp: params.totalGbp,
-          paymentMethod: params.paymentMethod,
-          items: params.items,
-          customerNotes: params.customerNotes ?? "",
-          supportEmail
-        }
-      },
-      transportOptions
-    )
-  ]);
-  return { adminNotification, customerConfirmation };
-}
-var ORDER_STATUS_SUBJECT_LABELS = {
-  PENDING_PAYMENT: "Pending Payment",
-  PAID: "Payment Confirmed",
-  PROCESSING: "Processing & Packing",
-  SHIPPED: "Shipped / Dispatched",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled"
-};
-async function sendOrderStatusUpdateEmail(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  const statusLabel = ORDER_STATUS_SUBJECT_LABELS[params.newStatus] ?? params.newStatus;
-  return dispatchTransactionalEmail(
-    {
-      eventId: `order-status:${params.orderReference}:${params.newStatus}:${Date.now()}`,
-      recipient: params.customerEmail,
-      subject: `Order ${params.orderReference} Update: ${statusLabel} \u2014 Shroom Bros UK`,
-      templateId: "order-status-update",
-      replyTo: supportEmail,
-      templateProps: {
-        orderReference: params.orderReference,
-        customerName: params.customerName,
-        previousStatus: params.previousStatus,
-        newStatus: params.newStatus,
-        shippingLabel: params.shippingLabel,
-        trackingNumber: params.trackingNumber ?? "",
-        addressSummary: params.addressSummary,
-        totalGbp: params.totalGbp,
-        supportEmail
-      }
-    },
-    transportOptions
-  );
-}
-async function sendWholesaleProformaInvoiceEmail(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  const attachments = params.pdfBuffer && params.pdfFilename ? [{ filename: params.pdfFilename, content: params.pdfBuffer }] : void 0;
-  const buyerDispatch = await dispatchTransactionalEmail(
-    {
-      eventId: `wholesale-invoice-buyer:${params.invoiceNumber}`,
-      recipient: params.buyerEmail,
-      subject: `Your proforma invoice ${params.invoiceNumber} from Shroom Bros UK`,
-      templateId: "wholesale-proforma-invoice",
-      replyTo: supportEmail,
-      attachments,
-      templateProps: {
-        ...params,
-        pdfBuffer: void 0,
-        audience: "customer",
-        supportEmail
-      }
-    },
-    transportOptions
-  );
-  let adminDispatch;
-  if (params.copyToStore) {
-    adminDispatch = await dispatchTransactionalEmail(
-      {
-        eventId: `wholesale-invoice-admin:${params.invoiceNumber}`,
-        recipient: supportEmail,
-        subject: `[Wholesale Invoice Lead] ${params.invoiceNumber} \u2014 \xA3${params.grandTotalGbp.toFixed(2)}`,
-        templateId: "wholesale-proforma-invoice",
-        replyTo: params.buyerEmail,
-        attachments,
-        templateProps: {
-          ...params,
-          pdfBuffer: void 0,
-          audience: "admin",
-          supportEmail
-        }
-      },
-      transportOptions
-    );
-  }
-  return { buyerDispatch, adminDispatch };
-}
-async function sendNewsletterConfirmationEmail(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  const [customerCopy] = await Promise.all([
-    dispatchTransactionalEmail(
-      {
-        eventId: `newsletter-confirm:${params.subscriberId}`,
-        recipient: params.email,
-        subject: "Shroom Bros UK \u2014 Newsletter Subscription Confirmed",
-        templateId: "newsletter-confirmation",
-        replyTo: supportEmail,
-        templateProps: {
-          subscriberEmail: params.email,
-          unsubscribeUrl: params.unsubscribeUrl,
-          supportEmail
-        }
-      },
-      transportOptions
-    ),
-    dispatchTransactionalEmail(
-      {
-        eventId: `newsletter-admin:${params.subscriberId}`,
-        recipient: supportEmail,
-        subject: `[New Subscriber] ${params.email}`,
-        templateId: "newsletter-admin-notification",
-        replyTo: params.email,
-        templateProps: {
-          subscriberEmail: params.email,
-          consentSource: params.consentSource ?? "storefront",
-          subscribedAt: (/* @__PURE__ */ new Date()).toISOString()
-        }
-      },
-      transportOptions
-    )
-  ]);
-  return customerCopy;
-}
-async function sendPasswordResetEmail(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  return dispatchTransactionalEmail(
-    {
-      eventId: `password-reset:${params.userId}:${params.tokenSuffix}`,
-      recipient: params.email,
-      subject: "Reset your Shroom Bros UK password",
-      templateId: "password-reset",
-      replyTo: supportEmail,
-      templateProps: {
-        recipientName: params.recipientName,
-        resetUrl: params.resetUrl,
-        supportEmail
-      }
-    },
-    transportOptions
-  );
-}
-async function sendEmailVerificationEmail(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  return dispatchTransactionalEmail(
-    {
-      eventId: `email-verify:${params.userId}:${params.tokenSuffix}`,
-      recipient: params.email,
-      subject: "Verify your Shroom Bros UK email address",
-      templateId: "email-verification",
-      replyTo: supportEmail,
-      templateProps: {
-        recipientName: params.recipientName,
-        verificationUrl: params.verificationUrl,
-        supportEmail
-      }
-    },
-    transportOptions
-  );
-}
-async function sendAdminProductReviewNotification(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  return dispatchTransactionalEmail(
-    {
-      eventId: `admin-review:${params.auditEventId}`,
-      recipient: params.recipientEmail ?? supportEmail,
-      subject: `[Governance] ${params.sku} transitioned to ${params.toState}`,
-      templateId: "admin-product-review",
-      templateProps: {
-        productId: params.productId,
-        productName: params.productName,
-        sku: params.sku,
-        action: params.action,
-        fromState: params.fromState,
-        toState: params.toState,
-        actorRole: params.actorRole,
-        reason: params.reason
-      }
-    },
-    transportOptions
-  );
-}
-async function sendAdminAccountNotification(params, transportOptions) {
-  const { supportEmail } = getEmailConfigStatus();
-  return dispatchTransactionalEmail(
-    {
-      eventId: `admin-account:${params.eventKey}`,
-      recipient: supportEmail,
-      subject: `[RBAC] Staff role updated for ${params.targetEmail}`,
-      templateId: "admin-account-notification",
-      templateProps: {
-        targetEmail: params.targetEmail,
-        assignedRole: params.assignedRole,
-        assignedByEmail: params.assignedByEmail,
-        timestamp: params.timestamp
-      }
-    },
-    transportOptions
-  );
-}
-
-// src/server/auth.ts
-function cleanEnvValue2(raw) {
-  const trimmed = raw?.trim() ?? "";
-  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
-    return trimmed.slice(1, -1).trim();
-  }
-  return trimmed;
-}
-function isAuthSecretConfigured() {
-  const secret = cleanEnvValue2(process.env.BETTER_AUTH_SECRET);
-  return secret.length >= 32 && !secret.includes("MY_BETTER_AUTH_SECRET") && !secret.includes("REPLACE_WITH");
-}
-function isDeployedVercelRuntime() {
-  return process.env.VERCEL === "1" || process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
-}
-function normalizeOriginCandidate(raw, isHostOnly = false) {
-  const trimmed = cleanEnvValue2(raw);
-  if (!trimmed || trimmed.startsWith("MY_") || trimmed.includes("REPLACE_WITH")) {
-    return null;
-  }
-  const withScheme = !/^https?:\/\//i.test(trimmed) && (isHostOnly || !trimmed.includes("://")) ? `https://${trimmed}` : trimmed;
-  try {
-    return new URL(withScheme).origin;
-  } catch {
-    return null;
-  }
-}
-function resolveBetterAuthBaseUrl() {
-  const explicitAuth = normalizeOriginCandidate(process.env.BETTER_AUTH_URL);
-  if (explicitAuth) return explicitAuth;
-  const explicitApp = normalizeOriginCandidate(process.env.APP_URL);
-  if (explicitApp) return explicitApp;
-  const vercelUrl = normalizeOriginCandidate(process.env.VERCEL_URL, true);
-  if (vercelUrl) return vercelUrl;
-  if (isDeployedVercelRuntime()) {
-    return "https://shroombros.uk";
-  }
-  return "http://localhost:3000";
-}
-function getAuthReadinessStatus() {
-  const databaseConfigured = isDatabaseConfigured();
-  const secretConfigured = isAuthSecretConfigured();
-  const baseUrl = resolveBetterAuthBaseUrl();
-  const invalidLocalhostOnVercel = isDeployedVercelRuntime() && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(baseUrl);
-  const configured = databaseConfigured && secretConfigured && !invalidLocalhostOnVercel;
-  let reasonIfDisabled;
-  if (!databaseConfigured) {
-    reasonIfDisabled = "Neon DATABASE_URL is not configured.";
-  } else if (!secretConfigured) {
-    reasonIfDisabled = "BETTER_AUTH_SECRET (minimum 32 characters) is not configured.";
-  } else if (invalidLocalhostOnVercel) {
-    reasonIfDisabled = "BETTER_AUTH_URL / APP_URL must not point to localhost in a deployed Vercel environment.";
-  }
-  return {
-    provider: "better-auth",
-    configured,
-    databaseConfigured,
-    secretConfigured,
-    baseUrl,
-    reasonIfDisabled
-  };
-}
-function buildAuthInstance() {
-  const db = getDb();
-  const readiness = getAuthReadinessStatus();
-  if (!db || !readiness.configured) {
-    return null;
-  }
-  const baseURL = readiness.baseUrl;
-  const isProd = process.env.NODE_ENV === "production";
-  const useHttpsCookies = isProd || baseURL.startsWith("https://");
-  const trustedOriginsSet = /* @__PURE__ */ new Set([
-    baseURL,
-    "https://www.shroombros.uk",
-    "https://shroombros.uk"
-  ]);
-  if (!isDeployedVercelRuntime() && !isProd) {
-    trustedOriginsSet.add("http://localhost:3000");
-    trustedOriginsSet.add("http://127.0.0.1:3000");
-  }
-  for (const [candidate, hostOnly] of [
-    [process.env.APP_URL, false],
-    [process.env.BETTER_AUTH_URL, false],
-    [process.env.VERCEL_URL, true],
-    [process.env.VERCEL_BRANCH_URL, true]
-  ]) {
-    const origin = normalizeOriginCandidate(candidate, hostOnly);
-    if (origin) {
-      trustedOriginsSet.add(origin);
-    }
-  }
-  return betterAuth({
-    appName: "Shroom Bros UK",
-    baseURL,
-    basePath: "/api/auth",
-    secret: cleanEnvValue2(process.env.BETTER_AUTH_SECRET),
-    database: drizzleAdapter(db, {
-      provider: "pg",
-      schema: schema_exports,
-      usePlural: true
-    }),
-    trustedOrigins: Array.from(trustedOriginsSet),
-    emailAndPassword: {
-      enabled: true,
-      requireEmailVerification: true,
-      minPasswordLength: 10,
-      maxPasswordLength: 128,
-      async sendResetPassword({ user, url, token }) {
-        await sendPasswordResetEmail({
-          userId: user.id,
-          email: user.email,
-          recipientName: user.name || user.email,
-          resetUrl: url,
-          tokenSuffix: token.slice(-12)
-        });
-      }
-    },
-    emailVerification: {
-      sendOnSignUp: true,
-      autoSignInAfterVerification: false,
-      expiresIn: 60 * 60,
-      async sendVerificationEmail({ user, url, token }) {
-        await sendEmailVerificationEmail({
-          userId: user.id,
-          email: user.email,
-          recipientName: user.name || user.email,
-          verificationUrl: url,
-          tokenSuffix: token.slice(-12)
-        });
-      }
-    },
-    session: {
-      expiresIn: 60 * 60 * 24 * 7,
-      updateAge: 60 * 60 * 24
-    },
-    advanced: {
-      ipAddress: {
-        ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for", "x-real-ip"]
-      },
-      useSecureCookies: useHttpsCookies,
-      defaultCookieAttributes: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/"
-      }
-    }
-  });
-}
-var globalAuthCache = globalThis;
-function getBetterAuth() {
-  if (!isDatabaseConfigured() || !isAuthSecretConfigured()) {
-    return null;
-  }
-  if (!globalAuthCache.__sbBetterAuth) {
-    const instance = buildAuthInstance();
-    if (!instance) return null;
-    globalAuthCache.__sbBetterAuth = instance;
-  }
-  return globalAuthCache.__sbBetterAuth;
-}
-async function resolveServerAuthSession(nodeHeaders) {
-  const auth = getBetterAuth();
-  const db = getDb();
-  if (!auth || !db) {
-    return null;
-  }
-  const sessionResult = await auth.api.getSession({
-    headers: fromNodeHeaders(nodeHeaders)
-  });
-  if (!sessionResult || !sessionResult.user || !sessionResult.session) {
-    return null;
-  }
-  const roleRows = await db.select({ role: staffRoles.role }).from(staffRoles).where(and(eq2(staffRoles.userId, sessionResult.user.id), eq2(staffRoles.active, true))).limit(1);
-  const resolvedRole = roleRows[0]?.role ?? "CUSTOMER";
-  return {
-    userId: sessionResult.user.id,
-    email: sessionResult.user.email,
-    name: sessionResult.user.name,
-    emailVerified: Boolean(sessionResult.user.emailVerified),
-    role: resolvedRole,
-    sessionId: sessionResult.session.id
-  };
-}
-async function assignStaffRoleInDb(params) {
-  const db = getDb();
-  if (!db) {
-    return { ok: false, statusCode: 503, error: "Database is not configured." };
-  }
-  const cleanEmail = params.targetEmail.trim().toLowerCase();
-  const now = /* @__PURE__ */ new Date();
-  const txResult = await db.transaction(async (tx) => {
-    const userRows = await tx.select({ id: users.id, email: users.email, name: users.name }).from(users).where(eq2(users.email, cleanEmail)).limit(1);
-    const targetUser = userRows[0];
-    if (!targetUser) {
-      return {
-        ok: false,
-        statusCode: 404,
-        error: `No registered Better Auth user found for ${cleanEmail}.`
-      };
-    }
-    const currentRoleRows = await tx.select().from(staffRoles).where(eq2(staffRoles.userId, targetUser.id)).limit(1);
-    const existingRole = currentRoleRows[0];
-    const isCurrentlyActiveOwner = existingRole?.role === "OWNER_ADMIN" && existingRole.active === true;
-    const wouldRemoveOwnerPrivilege = isCurrentlyActiveOwner && (!params.active || params.role !== "OWNER_ADMIN");
-    if (wouldRemoveOwnerPrivilege) {
-      const [{ ownerCount }] = await tx.select({ ownerCount: sql2`count(*)::int` }).from(staffRoles).where(and(eq2(staffRoles.role, "OWNER_ADMIN"), eq2(staffRoles.active, true)));
-      if ((ownerCount ?? 0) <= 1) {
-        return {
-          ok: false,
-          statusCode: 409,
-          error: "Cannot revoke or demote the last active OWNER_ADMIN without provisioning another active OWNER_ADMIN first."
-        };
-      }
-    }
-    await tx.insert(staffRoles).values({
-      userId: targetUser.id,
-      role: params.role,
-      assignedByUserId: params.assignedByUserId,
-      active: params.active,
-      assignedAt: now,
-      updatedAt: now
-    }).onConflictDoUpdate({
-      target: staffRoles.userId,
-      set: {
-        role: params.role,
-        assignedByUserId: params.assignedByUserId,
-        active: params.active,
-        updatedAt: now
-      }
-    });
-    await tx.insert(governanceAuditLog).values({
-      entityType: "STAFF",
-      entityLabel: targetUser.email,
-      productId: null,
-      actorUserId: params.assignedByUserId,
-      actorEmail: params.assignedByEmail,
-      actorRole: "OWNER_ADMIN",
-      action: params.active ? "STAFF_ROLE_UPDATED" : "STAFF_ACCESS_DEACTIVATED",
-      fromState: null,
-      toState: null,
-      reason: params.reason?.trim() || `Owner updated role for ${targetUser.email} to ${params.role} (active=${params.active}).`,
-      revisionSnapshot: {
-        targetUserId: targetUser.id,
-        targetEmail: targetUser.email,
-        previousRole: existingRole?.role ?? "CUSTOMER",
-        previousActive: existingRole?.active ?? false,
-        newRole: params.role,
-        newActive: params.active
-      }
-    });
-    return { ok: true, targetUser };
-  });
-  if (!txResult.ok) {
-    return txResult;
-  }
-  let emailNotificationStatus = "SKIPPED_UNCONFIGURED";
-  try {
-    const emailOutcome = await sendAdminAccountNotification({
-      eventKey: `${txResult.targetUser.id}:${params.role}:${now.toISOString()}`,
-      targetEmail: txResult.targetUser.email,
-      assignedRole: params.active ? params.role : `${params.role} (REVOKED)`,
-      assignedByEmail: params.assignedByEmail,
-      timestamp: now.toISOString()
-    });
-    emailNotificationStatus = emailOutcome.deliveryStatus;
-  } catch {
-    emailNotificationStatus = "FAILED";
-  }
-  return { ok: true, statusCode: 200, emailNotificationStatus };
-}
-async function listStaffRolesFromDb() {
-  const db = getDb();
-  if (!db) {
-    throw new Error("DATABASE_NOT_CONFIGURED");
-  }
-  const rows = await db.select({
-    userId: staffRoles.userId,
-    email: users.email,
-    name: users.name,
-    role: staffRoles.role,
-    active: staffRoles.active,
-    assignedAt: staffRoles.assignedAt
-  }).from(staffRoles).innerJoin(users, eq2(staffRoles.userId, users.id));
-  return rows.map((row) => ({
-    userId: row.userId,
-    email: row.email,
-    name: row.name,
-    role: row.role,
-    active: row.active,
-    assignedAt: row.assignedAt.toISOString()
-  }));
-}
-
-// src/server/authRbac.ts
-var ALL_USER_ROLES = /* @__PURE__ */ new Set([
-  "OWNER_ADMIN",
-  "COMPLIANCE_REVIEWER",
-  "CATALOGUE_MANAGER",
-  "CUSTOMER"
-]);
-var betterAuthSessionResolver = {
-  isAuthActive() {
-    return getAuthReadinessStatus().configured;
-  },
-  async resolvePrincipal(req) {
-    const session = await resolveServerAuthSession(req.headers);
-    if (!session) {
-      return null;
-    }
-    return {
-      uid: session.userId,
-      email: session.email,
-      name: session.name,
-      role: session.role,
-      sessionVerifiedByServer: true
-    };
-  }
-};
-function requireServerRoles(allowedRoles, resolver = betterAuthSessionResolver) {
-  const allowedSet = new Set(allowedRoles);
-  return async (req, res, next) => {
-    try {
-      if (!resolver.isAuthActive()) {
-        res.status(401).json({
-          error: "Authentication required.",
-          code: "AUTH_NOT_ACTIVE_FAIL_CLOSED",
-          message: "Governance and privileged endpoints fail closed until Better Auth and Neon PostgreSQL RBAC are configured."
-        });
-        return;
-      }
-      const principal = await resolver.resolvePrincipal(req);
-      if (!principal || !principal.sessionVerifiedByServer) {
-        res.status(401).json({
-          error: "Authenticated staff session required.",
-          code: "UNAUTHORIZED"
-        });
-        return;
-      }
-      if (!ALL_USER_ROLES.has(principal.role) || !allowedSet.has(principal.role)) {
-        res.status(403).json({
-          error: "Insufficient permissions for this resource.",
-          code: "FORBIDDEN"
-        });
-        return;
-      }
-      req.principal = principal;
-      next();
-    } catch {
-      res.status(401).json({
-        error: "Authentication verification failed.",
-        code: "UNAUTHORIZED"
-      });
-    }
-  };
-}
-
-// src/server/env.ts
-import fs from "fs";
-import path from "path";
-function stripSurroundingQuotes(raw) {
-  const trimmed = raw?.trim() ?? "";
-  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
-    return trimmed.slice(1, -1).trim();
-  }
-  return trimmed;
-}
-function parseOptionalHttpOrigin(rawValue, varName, isVercel) {
-  const cleaned = stripSurroundingQuotes(rawValue);
-  if (!cleaned || cleaned === "MY_APP_URL" || cleaned.startsWith("MY_") || cleaned.includes("REPLACE_WITH")) {
-    return null;
-  }
-  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
-  try {
-    const parsedUrl = new URL(withScheme);
-    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
-      if (isVercel) {
-        console.warn(`[env] Ignoring invalid ${varName} protocol "${parsedUrl.protocol}".`);
-        return null;
-      }
-      throw new Error(`Invalid ${varName} protocol "${parsedUrl.protocol}". Use http: or https:.`);
-    }
-    return parsedUrl.origin;
-  } catch (err) {
-    if (isVercel) {
-      console.warn(`[env] Ignoring malformed ${varName} "${cleaned}".`);
-      return null;
-    }
-    if (err instanceof Error && err.message.startsWith("Invalid ")) throw err;
-    throw new Error(`Invalid ${varName} "${cleaned}". Expected a valid http(s) URL.`);
-  }
-}
-function validateServerEnv(options) {
-  const isVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
-  const rawNodeEnv = stripSurroundingQuotes(process.env.NODE_ENV) || "development";
-  const nodeEnv = rawNodeEnv === "production" || rawNodeEnv === "test" || rawNodeEnv === "development" ? rawNodeEnv : isVercel ? "production" : (() => {
-    throw new Error(
-      `Invalid NODE_ENV "${rawNodeEnv}". Expected "development", "production", or "test".`
-    );
-  })();
-  const rawPort = stripSurroundingQuotes(process.env.PORT) || "3000";
-  const parsedPort = Number(rawPort);
-  const port = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : isVercel ? 3e3 : (() => {
-    throw new Error(`Invalid PORT "${rawPort}". Expected an integer between 1 and 65535.`);
-  })();
-  const appOrigin = parseOptionalHttpOrigin(process.env.APP_URL, "APP_URL", isVercel);
-  const betterAuthOrigin = parseOptionalHttpOrigin(
-    process.env.BETTER_AUTH_URL,
-    "BETTER_AUTH_URL",
-    isVercel
-  );
-  const isProduction = nodeEnv === "production";
-  if (options?.requireStandaloneDist && isProduction && !isVercel && options.projectRootDir) {
-    const distDir = path.resolve(options.projectRootDir, "dist");
-    const distIndex = path.join(distDir, "index.html");
-    if (!fs.existsSync(distIndex)) {
-      throw new Error(
-        `Missing production frontend build at "${distIndex}". Run "npm run build" before starting standalone server.`
-      );
-    }
-  }
-  return {
-    port,
-    nodeEnv,
-    isProduction,
-    isVercel,
-    appOrigin,
-    betterAuthOrigin
-  };
-}
-
-// src/server/rateLimit.ts
-var rateLimitStores = /* @__PURE__ */ new Map();
-function extractClientIp(req) {
-  const forwarded = req.header("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return req.ip || req.socket?.remoteAddress || "unknown";
-}
-function createRateLimitMiddleware(options) {
-  let store = rateLimitStores.get(options.bucketName);
-  if (!store) {
-    store = /* @__PURE__ */ new Map();
-    rateLimitStores.set(options.bucketName, store);
-  }
-  return (req, res, next) => {
-    const clientIp = extractClientIp(req);
-    const now = Date.now();
-    const cutoff = now - options.windowMs;
-    const bucket = store.get(clientIp) ?? { timestamps: [] };
-    bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
-    res.setHeader("X-RateLimit-Limit", String(options.maxRequests));
-    if (bucket.timestamps.length >= options.maxRequests) {
-      const oldest = bucket.timestamps[0] ?? now;
-      const retryAfterSec = Math.max(1, Math.ceil((oldest + options.windowMs - now) / 1e3));
-      res.setHeader("X-RateLimit-Remaining", "0");
-      res.setHeader("Retry-After", String(retryAfterSec));
-      res.status(429).json({
-        error: "Too many requests. Please wait before trying again.",
-        code: "RATE_LIMITED",
-        retryAfterSeconds: retryAfterSec
-      });
-      return;
-    }
-    bucket.timestamps.push(now);
-    store.set(clientIp, bucket);
-    res.setHeader(
-      "X-RateLimit-Remaining",
-      String(Math.max(0, options.maxRequests - bucket.timestamps.length))
-    );
-    next();
-  };
-}
-
-// src/server/repositories/adminRepository.ts
+// src/server/contactRedirect.ts
 import crypto2 from "crypto";
-import { and as and2, asc, desc, eq as eq3, gte, ilike, inArray as inArray2, lte, or, sql as sql3 } from "drizzle-orm";
+
+// contact-channels.config.json
+var contact_channels_config_default = {
+  enabled: true,
+  linkMode: "server",
+  whatsapp: {
+    enabled: true
+  },
+  telegram: {
+    enabled: true
+  },
+  dock: {
+    side: "left",
+    backToTop: true,
+    showAfterScrollPx: 300
+  },
+  iconStyle: "brand",
+  showPriceInMessage: true,
+  messageTemplates: {
+    product: {
+      greeting: "Hello {Brand}, I'm interested in this product:",
+      closing: "Is it available?"
+    },
+    cart: {
+      greeting: "Hello {Brand}, I need help with my cart:"
+    },
+    wholesale: {
+      greeting: "Hello {Brand}, I'm interested in wholesale/bulk pricing:"
+    },
+    order: {
+      greeting: "Hello {Brand}, I have a question about my order #{orderNumber}."
+    },
+    general: {
+      greeting: "Hello {Brand}, I have a question while browsing:"
+    }
+  },
+  excludePages: [
+    "/admin"
+  ],
+  telegramClipboardFallback: false
+};
+
+// src/shared/contactChannels.ts
+var CONTACT_CHANNELS_CONFIG = contact_channels_config_default;
 
 // src/shared/compliance.ts
 var MATERIAL_COMPLIANCE_FIELDS = [
@@ -3768,6 +2054,55 @@ var BLOCKLISTED_TERMS = [
 function containsIntakeBlocklistedTerms(input) {
   const lower = input.toLowerCase();
   return BLOCKLISTED_TERMS.some((term) => lower.includes(term));
+}
+function formatGbp(amount) {
+  if (amount === null || amount === void 0 || !Number.isFinite(amount)) {
+    return "\xA30.00";
+  }
+  return `\xA3${amount.toFixed(2)}`;
+}
+function formatGbpOrEnquiry(amount, enquiryOnly = false) {
+  if (enquiryOnly || amount === null || amount === void 0 || !Number.isFinite(amount)) {
+    return "Price on Enquiry";
+  }
+  return `\xA3${amount.toFixed(2)}`;
+}
+function getProductPriceDisplay(product) {
+  const variantPrices = product.variants.map((v) => v.salePriceGbp ?? v.priceGbp).filter((p) => p !== null && p !== void 0 && Number.isFinite(p));
+  const variantCount = product.variants.length;
+  if (variantPrices.length > 0) {
+    const min = Math.min(...variantPrices);
+    const max = Math.max(...variantPrices);
+    if (max > min) {
+      return {
+        label: `\xA3${min.toFixed(2)} \u2013 \xA3${max.toFixed(2)}`,
+        hasRange: true,
+        hasSale: false,
+        strikePrice: null,
+        variantCount
+      };
+    }
+    const first = product.variants[0];
+    const base2 = first?.priceGbp ?? product.priceGbp;
+    const isSale2 = base2 !== null && Number.isFinite(base2) && min < base2;
+    return {
+      label: formatGbpOrEnquiry(min, product.enquiryOnly),
+      hasRange: false,
+      hasSale: isSale2,
+      strikePrice: isSale2 ? base2 : null,
+      variantCount
+    };
+  }
+  const effective = product.salePriceGbp ?? product.priceGbp;
+  const base = product.priceGbp;
+  const isSale = effective !== null && base !== null && Number.isFinite(effective) && effective < base;
+  return {
+    label: formatGbpOrEnquiry(effective, product.enquiryOnly ?? effective === null),
+    hasRange: false,
+    hasSale: isSale,
+    strikePrice: isSale ? base : null,
+    variantCount
+  };
 }
 function toPublicProduct(record) {
   return {
@@ -3926,1382 +2261,99 @@ function transitionGovernanceState(params) {
   };
 }
 
-// src/server/repositories/adminRepository.ts
-function assertDbConfigured() {
-  const db = getDb();
-  if (!db || !isDatabaseConfigured()) {
-    throw new Error("DATABASE_NOT_CONFIGURED");
-  }
-  return db;
-}
-async function getAdminOverviewMetrics() {
-  const db = assertDbConfigured();
-  const [stateCounts, invMetrics, recentRows, orderMetrics] = await Promise.all([
-    db.select({
-      workflowState: products.workflowState,
-      archived: products.archived,
-      count: sql3`count(*)::int`
-    }).from(products).groupBy(products.workflowState, products.archived),
-    db.select({
-      totalInventoryItems: sql3`count(*)::int`,
-      totalUnitsOnHand: sql3`coalesce(sum(${inventory.quantity}), 0)::int`,
-      lowStockProducts: sql3`count(*) filter (where ${inventory.trackInventory} = true and ${inventory.quantity} <= ${inventory.lowStockThreshold})::int`
-    }).from(inventory),
-    db.select().from(governanceAuditLog).orderBy(desc(governanceAuditLog.createdAt)).limit(12),
-    db.select({
-      totalOrders: sql3`count(*)::int`,
-      pendingOrders: sql3`count(*) filter (where ${orders.status} in ('PENDING_PAYMENT', 'PAID', 'PROCESSING'))::int`,
-      totalRevenueGbp: sql3`coalesce(sum(${orders.totalGbp}) filter (where ${orders.status} <> 'CANCELLED'), 0)::float8`
-    }).from(orders).catch(() => [{ totalOrders: 0, pendingOrders: 0, totalRevenueGbp: 0 }])
-  ]);
-  let totalPublishedProducts = 0;
-  let draftProducts = 0;
-  let pendingProductReviews = 0;
-  let productsUnderReview = 0;
-  let approvedAwaitingPublication = 0;
-  let rejectedProducts = 0;
-  let suspendedProducts = 0;
-  let archivedProducts = 0;
-  for (const row of stateCounts) {
-    const c = Number(row.count) || 0;
-    if (row.archived) {
-      archivedProducts += c;
-      continue;
-    }
-    switch (row.workflowState) {
-      case "PUBLISHED":
-        totalPublishedProducts += c;
-        break;
-      case "PENDING_REVIEW":
-        pendingProductReviews += c;
-        draftProducts += c;
-        break;
-      case "NEEDS_MORE_INFORMATION":
-        draftProducts += c;
-        break;
-      case "UNDER_REVIEW":
-        productsUnderReview += c;
-        break;
-      case "APPROVED":
-        approvedAwaitingPublication += c;
-        break;
-      case "REJECTED":
-        rejectedProducts += c;
-        break;
-      case "SUSPENDED":
-        suspendedProducts += c;
-        break;
-    }
-  }
-  return {
-    metrics: {
-      totalPublishedProducts,
-      draftProducts,
-      pendingProductReviews,
-      productsUnderReview,
-      approvedAwaitingPublication,
-      rejectedProducts,
-      suspendedProducts,
-      archivedProducts,
-      totalInventoryItems: Number(invMetrics[0]?.totalInventoryItems ?? 0),
-      totalUnitsOnHand: Number(invMetrics[0]?.totalUnitsOnHand ?? 0),
-      lowStockProducts: Number(invMetrics[0]?.lowStockProducts ?? 0),
-      totalOrders: Number(orderMetrics[0]?.totalOrders ?? 0),
-      pendingOrders: Number(orderMetrics[0]?.pendingOrders ?? 0),
-      totalRevenueGbp: Math.round((Number(orderMetrics[0]?.totalRevenueGbp ?? 0) + Number.EPSILON) * 100) / 100
+// src/shared/wholesale.ts
+var WHOLESALE_CONFIG = {
+  enabled: true,
+  moq: 6,
+  maxLineQty: 500,
+  tierCountingMode: "wholeCart",
+  stackWithSale: false,
+  invoiceValidityDays: 7,
+  invoicePrefix: "PI",
+  tiers: [
+    { id: "retail", label: "Retail", minQty: 1, maxQty: 5, discountPercent: 0 },
+    { id: "bulk-1", label: "Bulk 1", minQty: 6, maxQty: 11, discountPercent: 10 },
+    { id: "bulk-2", label: "Bulk 2", minQty: 12, maxQty: 24, discountPercent: 15 },
+    {
+      id: "bulk-3",
+      label: "Bulk 3",
+      badge: "Most Popular",
+      minQty: 25,
+      maxQty: 49,
+      discountPercent: 20
     },
-    recentActivities: recentRows.map((row) => ({
-      id: row.id,
-      entityType: row.entityType,
-      entityLabel: row.entityLabel || row.productId || "System",
-      actorEmail: row.actorEmail || row.actorUserId || "system",
-      actorRole: row.actorRole,
-      action: row.action,
-      fromState: row.fromState,
-      toState: row.toState,
-      reason: row.reason,
-      createdAt: row.createdAt.toISOString()
-    }))
+    { id: "bulk-4", label: "Bulk 4", minQty: 50, maxQty: 99, discountPercent: 25 },
+    {
+      id: "bulk-5",
+      label: "Bulk 5",
+      badge: "Best Value",
+      minQty: 100,
+      maxQty: null,
+      discountPercent: 30
+    }
+  ]
+};
+function toPence(gbp) {
+  return Math.round(gbp * 100);
+}
+function fromPence(pence) {
+  return Math.round(pence) / 100;
+}
+function getTierForQty(qty) {
+  const safeQty = Math.max(1, Math.floor(qty));
+  for (let i = WHOLESALE_CONFIG.tiers.length - 1; i >= 0; i--) {
+    const tier = WHOLESALE_CONFIG.tiers[i];
+    if (safeQty >= tier.minQty) {
+      return tier;
+    }
+  }
+  return WHOLESALE_CONFIG.tiers[0];
+}
+function getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, effectiveTierQty) {
+  const tier = getTierForQty(effectiveTierQty);
+  const basePence = Math.max(0, toPence(basePriceGbp));
+  const salePence = typeof salePriceGbp === "number" && Number.isFinite(salePriceGbp) && salePriceGbp > 0 ? toPence(salePriceGbp) : null;
+  const effectiveRetailPence = salePence !== null && salePence < basePence ? salePence : basePence;
+  if (!WHOLESALE_CONFIG.enabled || tier.discountPercent <= 0) {
+    return {
+      unitPricePence: effectiveRetailPence,
+      regularUnitPricePence: effectiveRetailPence,
+      tier,
+      appliedDiscountPercent: 0
+    };
+  }
+  const discountBasePence = WHOLESALE_CONFIG.stackWithSale ? effectiveRetailPence : basePence;
+  const tieredPence = Math.round(discountBasePence * (100 - tier.discountPercent) / 100);
+  const finalUnitPence = Math.min(effectiveRetailPence, tieredPence);
+  const effectiveDiscountPct = effectiveRetailPence > 0 ? Math.round((effectiveRetailPence - finalUnitPence) / effectiveRetailPence * 100) : 0;
+  return {
+    unitPricePence: finalUnitPence,
+    regularUnitPricePence: effectiveRetailPence,
+    tier,
+    appliedDiscountPercent: effectiveDiscountPct > 0 ? tier.discountPercent : 0
   };
 }
-async function listAdminProducts(params) {
-  const db = assertDbConfigured();
-  const offset = (params.page - 1) * params.limit;
-  const conditions = [];
-  if (!params.includeArchived) {
-    conditions.push(eq3(products.archived, false));
-  }
-  if (params.categoryId && params.categoryId !== "ALL") {
-    conditions.push(eq3(products.categoryId, params.categoryId));
-  }
-  if (params.status && params.status !== "ALL") {
-    conditions.push(eq3(products.workflowState, params.status));
-  }
-  if (params.q && params.q.trim().length > 0) {
-    const pattern = `%${params.q.trim()}%`;
-    const expr = or(ilike(products.name, pattern), ilike(products.sku, pattern));
-    if (expr) conditions.push(expr);
-  }
-  const whereClause = conditions.length > 0 ? and2(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql3`count(*)::int` }).from(products).where(whereClause);
-  const rows = await db.select({
-    product: products,
-    categoryName: productCategories.name,
-    categorySlug: productCategories.slug,
-    review: governanceReviews
-  }).from(products).innerJoin(productCategories, eq3(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq3(governanceReviews.productId, products.id)).where(whereClause).orderBy(desc(products.updatedAt), asc(products.name)).limit(params.limit).offset(offset);
-  if (rows.length === 0) {
-    return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
-  }
-  const ids = rows.map((r) => r.product.id);
-  const [imgRows, varRows, invRows] = await Promise.all([
-    db.select().from(productImages).where(inArray2(productImages.productId, ids)).orderBy(asc(productImages.sortOrder)),
-    db.select().from(productVariants).where(inArray2(productVariants.productId, ids)).orderBy(asc(productVariants.sortOrder)),
-    db.select().from(inventory).where(inArray2(inventory.productId, ids))
-  ]);
-  const invByVariant = new Map(invRows.map((i) => [i.variantId, i]));
-  const items = rows.map(({ product, categoryName, categorySlug, review }) => {
-    const imgs = imgRows.filter((i) => i.productId === product.id);
-    const vars = varRows.filter((v) => v.productId === product.id).map((v) => {
-      const inv = invByVariant.get(v.id);
-      return {
-        id: v.id,
-        sku: v.sku,
-        label: v.label,
-        optionName: v.optionName,
-        optionValue: v.optionValue,
-        priceGbp: v.priceGbp !== null ? Number(v.priceGbp) : null,
-        salePriceGbp: v.salePriceGbp !== null ? Number(v.salePriceGbp) : null,
-        quantity: inv?.quantity ?? 0,
-        lowStockThreshold: inv?.lowStockThreshold ?? 5,
-        availability: inv?.availability ?? v.availability
-      };
-    });
-    const totalStock = vars.reduce((sum, v) => sum + v.quantity, 0);
-    return {
-      id: product.id,
-      slug: product.slug,
-      sku: product.sku,
-      name: product.name,
-      brand: product.brand,
-      subtitle: product.subtitle,
-      description: product.description,
-      materialsAndComposition: product.materialsAndComposition,
-      categoryId: product.categoryId,
-      categoryName,
-      categorySlug,
-      priceGbp: product.priceGbp !== null ? Number(product.priceGbp) : null,
-      salePriceGbp: product.salePriceGbp !== null ? Number(product.salePriceGbp) : null,
-      enquiryOnly: product.enquiryOnly || product.priceGbp === null,
-      seoTitle: product.seoTitle,
-      seoDescription: product.seoDescription,
-      seoNoIndex: product.seoNoIndex,
-      workflowState: product.workflowState,
-      archived: product.archived,
-      featured: product.featured,
-      isDemo: product.isDemo,
-      totalStock,
-      images: imgs.map((i) => ({
-        id: i.id,
-        url: i.url,
-        alt: i.alt,
-        isPrimary: i.isPrimary
-      })),
-      variants: vars,
-      review: review ? {
-        legalEligibilityVerified: review.legalEligibilityVerified,
-        controlledSubstanceCleared: review.controlledSubstanceCleared,
-        reviewNotes: review.reviewNotes,
-        reviewedAt: review.reviewedAt?.toISOString() ?? null,
-        lastMaterialEditAt: review.lastMaterialEditAt?.toISOString() ?? null
-      } : null,
-      createdAt: product.createdAt.toISOString(),
-      updatedAt: product.updatedAt.toISOString()
-    };
-  });
-  return { items, total: Number(total ?? 0), page: params.page, limit: params.limit };
-}
-async function createAdminProduct(payload, actor) {
-  const db = assertDbConfigured();
-  const flagged = containsIntakeBlocklistedTerms(
-    `${payload.name} ${payload.materialsAndComposition} ${payload.description}`
-  );
-  if (flagged) {
-    return {
-      ok: false,
-      statusCode: 400,
-      error: `Controlled-substance term "${flagged}" is prohibited.`
-    };
-  }
-  return db.transaction(async (tx) => {
-    const [cat] = await tx.select().from(productCategories).where(eq3(productCategories.id, payload.categoryId)).limit(1);
-    if (!cat) {
-      return { ok: false, statusCode: 400, error: "Selected category does not exist." };
-    }
-    const dup = await tx.select({ id: products.id }).from(products).where(or(eq3(products.sku, payload.sku), eq3(products.slug, payload.slug))).limit(1);
-    if (dup[0]) {
-      return {
-        ok: false,
-        statusCode: 409,
-        error: "A product with that SKU or slug already exists."
-      };
-    }
-    const shouldPublishNow = payload.publishNow && actor.role === "OWNER_ADMIN";
-    const initialWorkflow = shouldPublishNow ? "PUBLISHED" : "PENDING_REVIEW";
-    const now = /* @__PURE__ */ new Date();
-    const [inserted] = await tx.insert(products).values({
-      categoryId: payload.categoryId,
-      slug: payload.slug,
-      sku: payload.sku,
-      name: payload.name,
-      subtitle: payload.subtitle,
-      description: payload.description,
-      details: [payload.materialsAndComposition],
-      materialsAndComposition: payload.materialsAndComposition,
-      currency: "GBP",
-      priceGbp: payload.priceGbp !== null ? payload.priceGbp.toFixed(2) : null,
-      salePriceGbp: payload.salePriceGbp !== null ? payload.salePriceGbp.toFixed(2) : null,
-      enquiryOnly: payload.enquiryOnly || payload.priceGbp === null,
-      searchKeywords: [cat.name.toLowerCase(), payload.sku.toLowerCase()],
-      searchTags: [cat.name],
-      materialSummary: payload.materialsAndComposition.slice(0, 120),
-      searchableText: `${payload.name} ${payload.subtitle} ${payload.materialsAndComposition} ${cat.name}`,
-      seoTitle: payload.seoTitle,
-      seoDescription: payload.seoDescription,
-      seoNoIndex: !shouldPublishNow,
-      workflowState: initialWorkflow,
-      archived: false,
-      isDemo: false,
-      featured: payload.featured
-    }).returning();
-    for (let i = 0; i < payload.images.length; i++) {
-      const img = payload.images[i];
-      await tx.insert(productImages).values({
-        productId: inserted.id,
-        url: img.url,
-        alt: img.alt || payload.name,
-        aspectRatio: "4:3",
-        isPrimary: img.isPrimary || i === 0,
-        sortOrder: i
-      });
-    }
-    for (let i = 0; i < payload.variants.length; i++) {
-      const v = payload.variants[i];
-      const [insertedVar] = await tx.insert(productVariants).values({
-        productId: inserted.id,
-        sku: v.sku,
-        label: v.label,
-        optionName: v.optionName,
-        optionValue: v.optionValue,
-        priceGbp: v.priceGbp !== null ? v.priceGbp.toFixed(2) : null,
-        salePriceGbp: v.salePriceGbp !== null ? v.salePriceGbp.toFixed(2) : null,
-        availability: v.availability,
-        sortOrder: i
-      }).returning();
-      await tx.insert(inventory).values({
-        productId: inserted.id,
-        variantId: insertedVar.id,
-        quantity: v.quantity,
-        lowStockThreshold: v.lowStockThreshold,
-        trackInventory: true,
-        availability: v.availability
-      });
-    }
-    await tx.insert(governanceReviews).values({
-      productId: inserted.id,
-      reviewerUserId: shouldPublishNow ? actor.uid : null,
-      workflowState: initialWorkflow,
-      legalEligibilityVerified: shouldPublishNow,
-      controlledSubstanceCleared: shouldPublishNow,
-      reviewedAt: shouldPublishNow ? now : null,
-      reviewNotes: shouldPublishNow ? "Created and published directly by OWNER_ADMIN via Admin Catalogue." : "Created via Admin Product Catalogue; awaiting compliance review."
-    });
-    await tx.insert(governanceAuditLog).values({
-      entityType: "PRODUCT",
-      entityLabel: `${inserted.name} (${inserted.sku})`,
-      productId: inserted.id,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: shouldPublishNow ? "PRODUCT_CREATED_PUBLISHED" : "PRODUCT_CREATED",
-      fromState: initialWorkflow,
-      toState: initialWorkflow,
-      reason: payload.reason || (shouldPublishNow ? "Created and published new retail merchandise listing." : "Created new product draft in PENDING_REVIEW."),
-      revisionSnapshot: {
-        sku: inserted.sku,
-        slug: inserted.slug,
-        priceGbp: payload.priceGbp,
-        enquiryOnly: payload.enquiryOnly
-      }
-    });
-    return { ok: true, statusCode: 201, productId: inserted.id };
-  });
-}
-async function updateAdminProduct(productId, payload, actor) {
-  const db = assertDbConfigured();
-  const flagged = containsIntakeBlocklistedTerms(
-    `${payload.name} ${payload.materialsAndComposition} ${payload.description}`
-  );
-  if (flagged) {
-    return {
-      ok: false,
-      statusCode: 400,
-      error: `Controlled-substance term "${flagged}" is prohibited.`
-    };
-  }
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(products).where(eq3(products.id, productId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Product not found." };
-    }
-    const [cat] = await tx.select().from(productCategories).where(eq3(productCategories.id, payload.categoryId)).limit(1);
-    if (!cat) {
-      return { ok: false, statusCode: 400, error: "Selected category does not exist." };
-    }
-    const materialChanged = existing.name !== payload.name || existing.sku !== payload.sku || existing.categoryId !== payload.categoryId || existing.description !== payload.description || existing.materialsAndComposition !== payload.materialsAndComposition;
-    const wasApprovedOrPublished = existing.workflowState === "APPROVED" || existing.workflowState === "PUBLISHED";
-    const keepPublishedByOwner = actor.role === "OWNER_ADMIN" && payload.publishNow;
-    const mustResetToPending = materialChanged && wasApprovedOrPublished && !keepPublishedByOwner;
-    const nextState = keepPublishedByOwner ? "PUBLISHED" : mustResetToPending ? "PENDING_REVIEW" : existing.workflowState;
-    const now = /* @__PURE__ */ new Date();
-    await tx.update(products).set({
-      categoryId: payload.categoryId,
-      slug: payload.slug,
-      sku: payload.sku,
-      name: payload.name,
-      subtitle: payload.subtitle,
-      description: payload.description,
-      materialsAndComposition: payload.materialsAndComposition,
-      priceGbp: payload.priceGbp !== null ? payload.priceGbp.toFixed(2) : null,
-      salePriceGbp: payload.salePriceGbp !== null ? payload.salePriceGbp.toFixed(2) : null,
-      enquiryOnly: payload.enquiryOnly || payload.priceGbp === null,
-      seoTitle: payload.seoTitle,
-      seoDescription: payload.seoDescription,
-      seoNoIndex: nextState !== "PUBLISHED",
-      workflowState: nextState,
-      featured: payload.featured,
-      searchableText: `${payload.name} ${payload.subtitle} ${payload.materialsAndComposition} ${cat.name}`,
-      updatedAt: now
-    }).where(eq3(products.id, productId));
-    await tx.delete(productImages).where(eq3(productImages.productId, productId));
-    for (let i = 0; i < payload.images.length; i++) {
-      const img = payload.images[i];
-      await tx.insert(productImages).values({
-        productId,
-        url: img.url,
-        alt: img.alt || payload.name,
-        aspectRatio: "4:3",
-        isPrimary: img.isPrimary || i === 0,
-        sortOrder: i
-      });
-    }
-    const existingVars = await tx.select().from(productVariants).where(eq3(productVariants.productId, productId)).orderBy(asc(productVariants.sortOrder));
-    const existingInvRows = await tx.select().from(inventory).where(eq3(inventory.productId, productId));
-    const existingVarById = new Map(existingVars.map((v) => [v.id, v]));
-    const existingVarBySku = new Map(existingVars.map((v) => [v.sku, v]));
-    const invByVariantId = new Map(existingInvRows.map((i) => [i.variantId, i]));
-    const keptVariantIds = /* @__PURE__ */ new Set();
-    const toProcess = payload.variants.map((v, idx) => {
-      const matched = (v.id ? existingVarById.get(v.id) : void 0) ?? existingVarBySku.get(v.sku);
-      if (matched) keptVariantIds.add(matched.id);
-      return { input: v, matched, idx };
-    });
-    const removedIds = existingVars.filter((ev) => !keptVariantIds.has(ev.id)).map((ev) => ev.id);
-    if (removedIds.length > 0) {
-      await tx.delete(productVariants).where(inArray2(productVariants.id, removedIds));
-    }
-    for (const { input, matched, idx } of toProcess) {
-      if (matched) {
-        await tx.update(productVariants).set({
-          sku: input.sku,
-          label: input.label,
-          optionName: input.optionName,
-          optionValue: input.optionValue,
-          priceGbp: input.priceGbp !== null ? input.priceGbp.toFixed(2) : null,
-          salePriceGbp: input.salePriceGbp !== null ? input.salePriceGbp.toFixed(2) : null,
-          availability: input.availability,
-          sortOrder: idx,
-          updatedAt: now
-        }).where(eq3(productVariants.id, matched.id));
-        const inv = invByVariantId.get(matched.id);
-        if (inv) {
-          await tx.update(inventory).set({
-            quantity: input.quantity,
-            availability: input.availability,
-            lowStockThreshold: input.lowStockThreshold,
-            updatedAt: now
-          }).where(eq3(inventory.id, inv.id));
-          if (inv.quantity !== input.quantity) {
-            await tx.insert(inventoryAdjustments).values({
-              inventoryId: inv.id,
-              productId,
-              variantId: matched.id,
-              sku: input.sku,
-              previousQuantity: inv.quantity,
-              quantityDelta: input.quantity - inv.quantity,
-              newQuantity: input.quantity,
-              reason: payload.reason || "Updated via product editor",
-              actorUserId: actor.uid,
-              actorEmail: actor.email
-            });
-          }
-        } else {
-          await tx.insert(inventory).values({
-            productId,
-            variantId: matched.id,
-            quantity: input.quantity,
-            lowStockThreshold: input.lowStockThreshold,
-            trackInventory: true,
-            availability: input.availability
-          });
-        }
-      } else {
-        const [insertedVar] = await tx.insert(productVariants).values({
-          productId,
-          sku: input.sku,
-          label: input.label,
-          optionName: input.optionName,
-          optionValue: input.optionValue,
-          priceGbp: input.priceGbp !== null ? input.priceGbp.toFixed(2) : null,
-          salePriceGbp: input.salePriceGbp !== null ? input.salePriceGbp.toFixed(2) : null,
-          availability: input.availability,
-          sortOrder: idx
-        }).returning();
-        await tx.insert(inventory).values({
-          productId,
-          variantId: insertedVar.id,
-          quantity: input.quantity,
-          lowStockThreshold: input.lowStockThreshold,
-          trackInventory: true,
-          availability: input.availability
-        });
-      }
-    }
-    if (mustResetToPending) {
-      await tx.update(governanceReviews).set({
-        workflowState: "PENDING_REVIEW",
-        legalEligibilityVerified: false,
-        lastMaterialEditAt: now,
-        reviewNotes: `Material fields (${MATERIAL_COMPLIANCE_FIELDS.join(", ")}) edited; re-review required.`,
-        updatedAt: now
-      }).where(eq3(governanceReviews.productId, productId));
-    }
-    await tx.insert(governanceAuditLog).values({
-      entityType: "PRODUCT",
-      entityLabel: `${payload.name} (${payload.sku})`,
-      productId,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: mustResetToPending ? "MATERIAL_EDIT_REQUIRES_REREVIEW" : "PRODUCT_UPDATED",
-      fromState: existing.workflowState,
-      toState: nextState,
-      reason: payload.reason || (mustResetToPending ? "Material compliance fields updated; product reset to PENDING_REVIEW." : "Updated product listing & variants."),
-      revisionSnapshot: {
-        previousName: existing.name,
-        newName: payload.name,
-        previousPriceGbp: existing.priceGbp !== null ? Number(existing.priceGbp) : null,
-        newPriceGbp: payload.priceGbp,
-        variantCount: payload.variants.length,
-        materialChanged
-      }
-    });
-    return {
-      ok: true,
-      statusCode: 200,
-      resetToPending: mustResetToPending,
-      workflowState: nextState
-    };
-  });
-}
-async function toggleAdminProductStatus(productId, active, reason, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(products).where(eq3(products.id, productId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Product not found." };
-    }
-    if (active) {
-      const flagged = containsIntakeBlocklistedTerms(
-        `${existing.name} ${existing.materialsAndComposition} ${existing.description}`
-      );
-      if (flagged) {
-        return {
-          ok: false,
-          statusCode: 400,
-          error: `Cannot activate product containing controlled-substance term "${flagged}".`
-        };
-      }
-    }
-    const now = /* @__PURE__ */ new Date();
-    const nextState = active ? "PUBLISHED" : "SUSPENDED";
-    await tx.update(products).set({
-      workflowState: nextState,
-      seoNoIndex: !active,
-      archived: false,
-      updatedAt: now
-    }).where(eq3(products.id, productId));
-    const [review] = await tx.select().from(governanceReviews).where(eq3(governanceReviews.productId, productId)).limit(1);
-    if (review) {
-      await tx.update(governanceReviews).set({
-        workflowState: nextState,
-        legalEligibilityVerified: active ? true : review.legalEligibilityVerified,
-        controlledSubstanceCleared: active ? true : review.controlledSubstanceCleared,
-        reviewedAt: active ? now : review.reviewedAt,
-        reviewNotes: reason,
-        updatedAt: now
-      }).where(eq3(governanceReviews.id, review.id));
-    } else {
-      await tx.insert(governanceReviews).values({
-        productId,
-        reviewerUserId: actor.uid,
-        workflowState: nextState,
-        legalEligibilityVerified: active,
-        controlledSubstanceCleared: active,
-        reviewedAt: active ? now : null,
-        reviewNotes: reason
-      });
-    }
-    await tx.insert(governanceAuditLog).values({
-      entityType: "PRODUCT",
-      entityLabel: `${existing.name} (${existing.sku})`,
-      productId,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: active ? "PUBLISHED" : "SUSPENDED",
-      fromState: existing.workflowState,
-      toState: nextState,
-      reason
-    });
-    return { ok: true, statusCode: 200, workflowState: nextState };
-  });
-}
-async function deleteAdminProduct(productId, reason, actor) {
-  if (actor.role !== "OWNER_ADMIN") {
-    return {
-      ok: false,
-      statusCode: 403,
-      error: "Only OWNER_ADMIN principals may permanently delete catalogue products."
-    };
-  }
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(products).where(eq3(products.id, productId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Product not found." };
-    }
-    await tx.insert(governanceAuditLog).values({
-      entityType: "PRODUCT",
-      entityLabel: `${existing.name} (${existing.sku})`,
-      productId: null,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "PRODUCT_DELETED",
-      fromState: existing.workflowState,
-      toState: null,
-      reason,
-      revisionSnapshot: {
-        deletedProductId: existing.id,
-        sku: existing.sku,
-        slug: existing.slug,
-        name: existing.name,
-        priceGbp: existing.priceGbp !== null ? Number(existing.priceGbp) : null
-      }
-    });
-    await tx.delete(products).where(eq3(products.id, productId));
-    return { ok: true, statusCode: 200 };
-  });
-}
-async function archiveAdminProduct(productId, reason, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(products).where(eq3(products.id, productId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Product not found." };
-    }
-    if (existing.workflowState === "PUBLISHED") {
-      return {
-        ok: false,
-        statusCode: 409,
-        error: "Published products must be suspended before archiving."
-      };
-    }
-    await tx.update(products).set({ archived: true, seoNoIndex: true, updatedAt: /* @__PURE__ */ new Date() }).where(eq3(products.id, productId));
-    await tx.insert(governanceAuditLog).values({
-      entityType: "PRODUCT",
-      entityLabel: `${existing.name} (${existing.sku})`,
-      productId,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "PRODUCT_ARCHIVED",
-      fromState: existing.workflowState,
-      toState: existing.workflowState,
-      reason
-    });
-    return { ok: true, statusCode: 200 };
-  });
-}
-async function listAdminCategories() {
-  const db = assertDbConfigured();
-  const rows = await db.select({
-    category: productCategories,
-    productCount: sql3`count(${products.id})::int`
-  }).from(productCategories).leftJoin(products, and2(eq3(products.categoryId, productCategories.id), eq3(products.archived, false))).groupBy(productCategories.id).orderBy(asc(productCategories.sortOrder), asc(productCategories.name));
-  return rows.map(({ category, productCount }) => ({
-    id: category.id,
-    slug: category.slug,
-    name: category.name,
-    description: category.description,
-    sortOrder: category.sortOrder,
-    active: category.active,
-    productCount: Number(productCount ?? 0),
-    createdAt: category.createdAt.toISOString(),
-    updatedAt: category.updatedAt.toISOString()
-  }));
-}
-async function createAdminCategory(input, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const dup = await tx.select({ id: productCategories.id }).from(productCategories).where(or(eq3(productCategories.slug, input.slug), eq3(productCategories.name, input.name))).limit(1);
-    if (dup[0]) {
-      return {
-        ok: false,
-        statusCode: 409,
-        error: "A category with that name or slug already exists."
-      };
-    }
-    const [created] = await tx.insert(productCategories).values(input).returning();
-    await tx.insert(governanceAuditLog).values({
-      entityType: "CATEGORY",
-      entityLabel: created.name,
-      productId: null,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "CATEGORY_CREATED",
-      fromState: null,
-      toState: null,
-      reason: `Created category "${created.name}" (${created.slug}).`
-    });
-    return { ok: true, statusCode: 201, category: created };
-  });
-}
-async function updateAdminCategory(categoryId, input, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(productCategories).where(eq3(productCategories.id, categoryId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Category not found." };
-    }
-    const [updated] = await tx.update(productCategories).set({ ...input, updatedAt: /* @__PURE__ */ new Date() }).where(eq3(productCategories.id, categoryId)).returning();
-    await tx.insert(governanceAuditLog).values({
-      entityType: "CATEGORY",
-      entityLabel: updated.name,
-      productId: null,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "CATEGORY_UPDATED",
-      fromState: null,
-      toState: null,
-      reason: `Updated category "${updated.name}" (active=${updated.active}).`
-    });
-    return { ok: true, statusCode: 200, category: updated };
-  });
-}
-async function deleteOrReassignAdminCategory(categoryId, reassignToCategoryId, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(productCategories).where(eq3(productCategories.id, categoryId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Category not found." };
-    }
-    const [{ refCount }] = await tx.select({ refCount: sql3`count(*)::int` }).from(products).where(eq3(products.categoryId, categoryId));
-    const assignedProducts = Number(refCount ?? 0);
-    if (assignedProducts > 0) {
-      if (!reassignToCategoryId || reassignToCategoryId === categoryId) {
-        return {
-          ok: false,
-          statusCode: 409,
-          error: `Category contains ${assignedProducts} product(s). Select a target category to reassign them before deleting.`
-        };
-      }
-      const [targetCat] = await tx.select().from(productCategories).where(eq3(productCategories.id, reassignToCategoryId)).limit(1);
-      if (!targetCat) {
-        return { ok: false, statusCode: 400, error: "Target reassignment category not found." };
-      }
-      await tx.update(products).set({ categoryId: reassignToCategoryId, updatedAt: /* @__PURE__ */ new Date() }).where(eq3(products.categoryId, categoryId));
-    }
-    await tx.delete(productCategories).where(eq3(productCategories.id, categoryId));
-    await tx.insert(governanceAuditLog).values({
-      entityType: "CATEGORY",
-      entityLabel: existing.name,
-      productId: null,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "CATEGORY_DELETED",
-      fromState: null,
-      toState: null,
-      reason: assignedProducts > 0 ? `Deleted category "${existing.name}" after reassigning ${assignedProducts} product(s).` : `Deleted empty category "${existing.name}".`
-    });
-    return { ok: true, statusCode: 200, reassignedCount: assignedProducts };
-  });
-}
-async function listAdminInventory(params) {
-  const db = assertDbConfigured();
-  const offset = (params.page - 1) * params.limit;
-  const conditions = [eq3(products.archived, false)];
-  if (params.lowStockOnly) {
-    conditions.push(sql3`${inventory.quantity} <= ${inventory.lowStockThreshold}`);
-  }
-  if (params.q && params.q.trim().length > 0) {
-    const pattern = `%${params.q.trim()}%`;
-    const expr = or(
-      ilike(productVariants.sku, pattern),
-      ilike(products.name, pattern),
-      ilike(products.sku, pattern)
-    );
-    if (expr) conditions.push(expr);
-  }
-  const whereClause = and2(...conditions);
-  const [{ total }] = await db.select({ total: sql3`count(*)::int` }).from(inventory).innerJoin(productVariants, eq3(inventory.variantId, productVariants.id)).innerJoin(products, eq3(inventory.productId, products.id)).where(whereClause);
-  const [rows, adjustmentRows] = await Promise.all([
-    db.select({
-      inv: inventory,
-      variant: productVariants,
-      productName: products.name,
-      productSlug: products.slug,
-      productState: products.workflowState
-    }).from(inventory).innerJoin(productVariants, eq3(inventory.variantId, productVariants.id)).innerJoin(products, eq3(inventory.productId, products.id)).where(whereClause).orderBy(asc(inventory.quantity), asc(productVariants.sku)).limit(params.limit).offset(offset),
-    db.select().from(inventoryAdjustments).orderBy(desc(inventoryAdjustments.createdAt)).limit(25)
-  ]);
+function getLineTotalGbp(basePriceGbp, salePriceGbp, qty, effectiveTierQtyOverride) {
+  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
+  const tierQty = effectiveTierQtyOverride !== void 0 ? Math.max(safeQty, Math.floor(effectiveTierQtyOverride)) : safeQty;
+  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, tierQty);
+  const lineTotalPence = calc.unitPricePence * safeQty;
+  const regularLineTotalPence = calc.regularUnitPricePence * safeQty;
+  const savingsPence = Math.max(0, regularLineTotalPence - lineTotalPence);
   return {
-    items: rows.map((r) => ({
-      inventoryId: r.inv.id,
-      productId: r.inv.productId,
-      variantId: r.variant.id,
-      productName: r.productName,
-      productSlug: r.productSlug,
-      productState: r.productState,
-      sku: r.variant.sku,
-      variantLabel: r.variant.label,
-      quantity: r.inv.quantity,
-      lowStockThreshold: r.inv.lowStockThreshold,
-      trackInventory: r.inv.trackInventory,
-      availability: r.inv.availability,
-      isLowStock: r.inv.trackInventory && r.inv.quantity <= r.inv.lowStockThreshold,
-      updatedAt: r.inv.updatedAt.toISOString()
-    })),
-    adjustments: adjustmentRows.map((a) => ({
-      id: a.id,
-      sku: a.sku,
-      previousQuantity: a.previousQuantity,
-      quantityDelta: a.quantityDelta,
-      newQuantity: a.newQuantity,
-      reason: a.reason,
-      actorEmail: a.actorEmail,
-      createdAt: a.createdAt.toISOString()
-    })),
-    total: Number(total ?? 0),
-    page: params.page,
-    limit: params.limit
-  };
-}
-async function adjustVariantInventory(variantId, input, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const rows = await tx.select({
-      inv: inventory,
-      variant: productVariants,
-      productName: products.name
-    }).from(inventory).innerJoin(productVariants, eq3(inventory.variantId, productVariants.id)).innerJoin(products, eq3(inventory.productId, products.id)).where(eq3(inventory.variantId, variantId)).limit(1);
-    const row = rows[0];
-    if (!row) {
-      return { ok: false, statusCode: 404, error: "Inventory variant not found." };
-    }
-    const prevQty = row.inv.quantity;
-    const nextQty = prevQty + input.quantityDelta;
-    if (nextQty < 0) {
-      return {
-        ok: false,
-        statusCode: 400,
-        error: `Adjustment would produce negative stock (${nextQty}). Current quantity is ${prevQty}.`
-      };
-    }
-    const nextThreshold = input.lowStockThreshold ?? row.inv.lowStockThreshold;
-    const nextAvailability = input.availability ?? (row.inv.availability === "DEMO_ONLY" ? "DEMO_ONLY" : nextQty === 0 ? "OUT_OF_STOCK" : nextQty <= nextThreshold ? "LOW_STOCK" : "IN_STOCK");
-    const now = /* @__PURE__ */ new Date();
-    await tx.update(inventory).set({
-      quantity: nextQty,
-      lowStockThreshold: nextThreshold,
-      availability: nextAvailability,
-      updatedAt: now
-    }).where(eq3(inventory.id, row.inv.id));
-    await tx.update(productVariants).set({ availability: nextAvailability, updatedAt: now }).where(eq3(productVariants.id, variantId));
-    await tx.insert(inventoryAdjustments).values({
-      inventoryId: row.inv.id,
-      productId: row.inv.productId,
-      variantId,
-      sku: row.variant.sku,
-      previousQuantity: prevQty,
-      quantityDelta: input.quantityDelta,
-      newQuantity: nextQty,
-      reason: input.reason,
-      actorUserId: actor.uid,
-      actorEmail: actor.email
-    });
-    await tx.insert(governanceAuditLog).values({
-      entityType: "INVENTORY",
-      entityLabel: `${row.productName} (${row.variant.sku})`,
-      productId: row.inv.productId,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "INVENTORY_ADJUSTED",
-      fromState: null,
-      toState: null,
-      reason: `${input.reason} (${prevQty} -> ${nextQty})`,
-      revisionSnapshot: {
-        sku: row.variant.sku,
-        previousQuantity: prevQty,
-        quantityDelta: input.quantityDelta,
-        newQuantity: nextQty
-      }
-    });
-    return {
-      ok: true,
-      statusCode: 200,
-      newQuantity: nextQty,
-      availability: nextAvailability
-    };
-  });
-}
-async function listAdminStaging(params) {
-  const db = assertDbConfigured();
-  const offset = (params.page - 1) * params.limit;
-  const conditions = [];
-  if (params.status && params.status !== "ALL") {
-    conditions.push(eq3(stagingImports.workflowState, params.status));
-  }
-  if (params.q && params.q.trim().length > 0) {
-    const pattern = `%${params.q.trim()}%`;
-    const expr = or(
-      ilike(stagingImports.productName, pattern),
-      ilike(stagingImports.proposedSku, pattern),
-      ilike(stagingImports.supplierName, pattern)
-    );
-    if (expr) conditions.push(expr);
-  }
-  const whereClause = conditions.length > 0 ? and2(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql3`count(*)::int` }).from(stagingImports).where(whereClause);
-  const rows = await db.select().from(stagingImports).where(whereClause).orderBy(desc(stagingImports.importedAt)).limit(params.limit).offset(offset);
-  return {
-    items: rows.map((r) => ({
-      id: r.id,
-      stagingCode: r.stagingCode,
-      importBatchId: r.importBatchId,
-      sourceReference: r.sourceReference,
-      supplierName: r.supplierName,
-      supportingDocumentation: r.supportingDocumentation,
-      productName: r.productName,
-      proposedSku: r.proposedSku,
-      ingredientsAndComposition: r.ingredientsAndComposition,
-      categoryName: r.categoryName,
-      productDescription: r.productDescription,
-      retailPriceGbp: Number(r.retailPriceGbp),
-      workflowState: r.workflowState,
-      publicationBlocked: r.publicationBlocked,
-      complianceChecklistComplete: r.complianceChecklistComplete,
-      holdingReason: r.holdingReason,
-      importedAt: r.importedAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString()
-    })),
-    total: Number(total ?? 0),
-    page: params.page,
-    limit: params.limit
-  };
-}
-async function updateAdminStagingMetadata(stagingId, input, actor) {
-  const db = assertDbConfigured();
-  const flagged = containsIntakeBlocklistedTerms(
-    `${input.productName} ${input.ingredientsAndComposition} ${input.productDescription}`
-  );
-  if (flagged) {
-    return {
-      ok: false,
-      statusCode: 400,
-      error: `Controlled-substance term "${flagged}" is prohibited.`
-    };
-  }
-  const [existing] = await db.select().from(stagingImports).where(eq3(stagingImports.id, stagingId)).limit(1);
-  if (!existing) {
-    return { ok: false, statusCode: 404, error: "Staged import record not found." };
-  }
-  if (existing.workflowState === "REJECTED") {
-    return {
-      ok: false,
-      statusCode: 409,
-      error: "Rejected staging records cannot be edited."
-    };
-  }
-  await db.update(stagingImports).set({
-    productName: input.productName,
-    proposedSku: input.proposedSku,
-    ingredientsAndComposition: input.ingredientsAndComposition,
-    categoryName: input.categoryName,
-    productDescription: input.productDescription,
-    retailPriceGbp: input.retailPriceGbp.toFixed(2),
-    supplierName: input.supplierName,
-    sourceReference: input.sourceReference || existing.sourceReference,
-    supportingDocumentation: input.supportingDocumentation,
-    publicationBlocked: true,
-    updatedAt: /* @__PURE__ */ new Date()
-  }).where(eq3(stagingImports.id, stagingId));
-  await db.insert(governanceAuditLog).values({
-    entityType: "STAGING",
-    entityLabel: `${input.productName} (${input.proposedSku})`,
-    productId: null,
-    actorUserId: actor.uid,
-    actorEmail: actor.email,
-    actorRole: actor.role,
-    action: "STAGING_METADATA_UPDATED",
-    fromState: existing.workflowState,
-    toState: existing.workflowState,
-    reason: `Updated staging metadata and supplier references for ${existing.stagingCode}.`
-  });
-  return { ok: true, statusCode: 200 };
-}
-async function submitStagingForHumanReview(stagingId, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [staged] = await tx.select().from(stagingImports).where(eq3(stagingImports.id, stagingId)).limit(1);
-    if (!staged) {
-      return { ok: false, statusCode: 404, error: "Staged import record not found." };
-    }
-    if (staged.workflowState === "REJECTED") {
-      return {
-        ok: false,
-        statusCode: 409,
-        error: "Rejected staging records cannot be submitted for review."
-      };
-    }
-    const flagged = containsIntakeBlocklistedTerms(
-      `${staged.productName} ${staged.ingredientsAndComposition} ${staged.productDescription}`
-    );
-    if (flagged) {
-      return {
-        ok: false,
-        statusCode: 400,
-        error: `Controlled-substance term "${flagged}" detected.`
-      };
-    }
-    let [cat] = await tx.select().from(productCategories).where(eq3(productCategories.name, staged.categoryName)).limit(1);
-    if (!cat) {
-      const catSlug = staged.categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      const [createdCat] = await tx.insert(productCategories).values({ slug: catSlug, name: staged.categoryName, active: true }).onConflictDoNothing({ target: productCategories.slug }).returning();
-      cat = createdCat;
-      if (!cat) {
-        [cat] = await tx.select().from(productCategories).where(eq3(productCategories.slug, catSlug)).limit(1);
-      }
-    }
-    const [existingProduct] = await tx.select().from(products).where(eq3(products.sku, staged.proposedSku)).limit(1);
-    let productId;
-    if (!existingProduct) {
-      const baseSlug = staged.productName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-      const uniqueSlug = `${baseSlug}-${staged.proposedSku.toLowerCase()}`.slice(0, 115);
-      const [newProd] = await tx.insert(products).values({
-        categoryId: cat.id,
-        slug: uniqueSlug,
-        sku: staged.proposedSku,
-        name: staged.productName,
-        subtitle: `${staged.categoryName} \xB7 Submitted from staging ${staged.stagingCode}`,
-        description: staged.productDescription,
-        details: [staged.ingredientsAndComposition],
-        materialsAndComposition: staged.ingredientsAndComposition,
-        currency: "GBP",
-        priceGbp: staged.retailPriceGbp,
-        seoTitle: `${staged.productName} | Shroom Bros UK`,
-        seoDescription: staged.productDescription.slice(0, 160),
-        seoNoIndex: true,
-        workflowState: "UNDER_REVIEW",
-        archived: false,
-        isDemo: staged.isDemo,
-        featured: false
-      }).returning();
-      productId = newProd.id;
-      const [newVar] = await tx.insert(productVariants).values({
-        productId,
-        sku: `${staged.proposedSku}-STD`,
-        label: "Standard",
-        optionName: "Edition",
-        optionValue: "Standard",
-        priceGbp: staged.retailPriceGbp,
-        availability: "OUT_OF_STOCK"
-      }).returning();
-      await tx.insert(inventory).values({
-        productId,
-        variantId: newVar.id,
-        quantity: 0,
-        lowStockThreshold: 5,
-        trackInventory: true,
-        availability: "OUT_OF_STOCK"
-      });
-      await tx.insert(governanceReviews).values({
-        productId,
-        workflowState: "UNDER_REVIEW",
-        legalEligibilityVerified: false,
-        controlledSubstanceCleared: false,
-        reviewNotes: `Submitted from staging ${staged.stagingCode} (${staged.supplierName || staged.sourceReference}).`
-      });
-    } else {
-      productId = existingProduct.id;
-    }
-    await tx.update(stagingImports).set({
-      workflowState: "UNDER_REVIEW",
-      publicationBlocked: true,
-      complianceChecklistComplete: true,
-      holdingReason: "Submitted to human compliance reviewer queue.",
-      updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq3(stagingImports.id, stagingId));
-    await tx.insert(governanceAuditLog).values({
-      entityType: "PRODUCT",
-      entityLabel: `${staged.productName} (${staged.proposedSku})`,
-      productId,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "SUBMITTED_TO_REVIEW",
-      fromState: staged.workflowState,
-      toState: "UNDER_REVIEW",
-      reason: `Submitted staged record ${staged.stagingCode} for human UK compliance review.`,
-      revisionSnapshot: {
-        stagingCode: staged.stagingCode,
-        supplierName: staged.supplierName,
-        sourceReference: staged.sourceReference,
-        supportingDocumentation: staged.supportingDocumentation
-      }
-    });
-    return { ok: true, statusCode: 200, productId };
-  });
-}
-async function rejectAdminStaging(stagingId, reason, actor) {
-  const db = assertDbConfigured();
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select().from(stagingImports).where(eq3(stagingImports.id, stagingId)).limit(1);
-    if (!existing) {
-      return { ok: false, statusCode: 404, error: "Staged import record not found." };
-    }
-    await tx.update(stagingImports).set({
-      workflowState: "REJECTED",
-      publicationBlocked: true,
-      complianceChecklistComplete: false,
-      holdingReason: reason,
-      updatedAt: /* @__PURE__ */ new Date()
-    }).where(eq3(stagingImports.id, stagingId));
-    await tx.insert(governanceAuditLog).values({
-      entityType: "STAGING",
-      entityLabel: `${existing.productName} (${existing.proposedSku})`,
-      productId: null,
-      actorUserId: actor.uid,
-      actorEmail: actor.email,
-      actorRole: actor.role,
-      action: "STAGING_REJECTED",
-      fromState: existing.workflowState,
-      toState: "REJECTED",
-      reason
-    });
-    return { ok: true, statusCode: 200 };
-  });
-}
-async function listAdminReviews(params) {
-  const db = assertDbConfigured();
-  const offset = (params.page - 1) * params.limit;
-  const conditions = [eq3(products.archived, false)];
-  if (params.status && params.status !== "ALL") {
-    conditions.push(eq3(products.workflowState, params.status));
-  }
-  if (params.q && params.q.trim().length > 0) {
-    const pattern = `%${params.q.trim()}%`;
-    const expr = or(ilike(products.name, pattern), ilike(products.sku, pattern));
-    if (expr) conditions.push(expr);
-  }
-  const whereClause = and2(...conditions);
-  const [{ total }] = await db.select({ total: sql3`count(*)::int` }).from(products).where(whereClause);
-  const rows = await db.select({
-    product: products,
-    categoryName: productCategories.name,
-    review: governanceReviews
-  }).from(products).innerJoin(productCategories, eq3(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq3(governanceReviews.productId, products.id)).where(whereClause).orderBy(desc(products.updatedAt)).limit(params.limit).offset(offset);
-  if (rows.length === 0) {
-    return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
-  }
-  const productIds = rows.map((r) => r.product.id);
-  const skus = rows.map((r) => r.product.sku);
-  const [auditRows, stagingRows] = await Promise.all([
-    db.select().from(governanceAuditLog).where(inArray2(governanceAuditLog.productId, productIds)).orderBy(desc(governanceAuditLog.createdAt)),
-    db.select().from(stagingImports).where(inArray2(stagingImports.proposedSku, skus))
-  ]);
-  const stagingBySku = new Map(stagingRows.map((s) => [s.proposedSku, s]));
-  const items = rows.map(({ product, categoryName, review }) => {
-    const staged = stagingBySku.get(product.sku);
-    const history = auditRows.filter((a) => a.productId === product.id).slice(0, 8).map((a) => ({
-      id: a.id,
-      action: a.action,
-      fromState: a.fromState,
-      toState: a.toState,
-      actorEmail: a.actorEmail || a.actorUserId || "system",
-      actorRole: a.actorRole,
-      reason: a.reason,
-      createdAt: a.createdAt.toISOString()
-    }));
-    return {
-      productId: product.id,
-      sku: product.sku,
-      name: product.name,
-      categoryName,
-      description: product.description,
-      materialsAndComposition: product.materialsAndComposition,
-      priceGbp: product.priceGbp !== null ? Number(product.priceGbp) : null,
-      enquiryOnly: product.enquiryOnly || product.priceGbp === null,
-      workflowState: product.workflowState,
-      legalEligibilityVerified: review?.legalEligibilityVerified ?? false,
-      controlledSubstanceCleared: review?.controlledSubstanceCleared ?? false,
-      reviewNotes: review?.reviewNotes ?? "",
-      reviewedAt: review?.reviewedAt?.toISOString() ?? null,
-      supplierName: staged?.supplierName || "Direct Catalogue Entry",
-      sourceReference: staged?.sourceReference || "Direct Product Record",
-      supportingDocumentation: staged?.supportingDocumentation || "None recorded",
-      history
-    };
-  });
-  return { items, total: Number(total ?? 0), page: params.page, limit: params.limit };
-}
-async function listAdminAuditLog(params) {
-  const db = assertDbConfigured();
-  const offset = (params.page - 1) * params.limit;
-  const conditions = [];
-  if (params.actorRole && params.actorRole !== "ALL") {
-    conditions.push(eq3(governanceAuditLog.actorRole, params.actorRole));
-  }
-  if (params.entityType && params.entityType !== "ALL") {
-    conditions.push(eq3(governanceAuditLog.entityType, params.entityType));
-  }
-  if (params.fromDate) {
-    const start = new Date(params.fromDate);
-    if (!Number.isNaN(start.getTime())) {
-      conditions.push(gte(governanceAuditLog.createdAt, start));
-    }
-  }
-  if (params.toDate) {
-    const end = new Date(params.toDate);
-    if (!Number.isNaN(end.getTime())) {
-      end.setHours(23, 59, 59, 999);
-      conditions.push(lte(governanceAuditLog.createdAt, end));
-    }
-  }
-  if (params.q && params.q.trim().length > 0) {
-    const pattern = `%${params.q.trim()}%`;
-    const expr = or(
-      ilike(governanceAuditLog.entityLabel, pattern),
-      ilike(governanceAuditLog.actorEmail, pattern),
-      ilike(governanceAuditLog.action, pattern),
-      ilike(governanceAuditLog.reason, pattern)
-    );
-    if (expr) conditions.push(expr);
-  }
-  const whereClause = conditions.length > 0 ? and2(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql3`count(*)::int` }).from(governanceAuditLog).where(whereClause);
-  const rows = await db.select().from(governanceAuditLog).where(whereClause).orderBy(desc(governanceAuditLog.createdAt)).limit(params.limit).offset(offset);
-  return {
-    items: rows.map((row) => ({
-      eventId: row.id,
-      entityType: row.entityType,
-      entityLabel: row.entityLabel || row.productId || "System",
-      productId: row.productId,
-      actorUid: row.actorUserId ?? "system",
-      actorEmail: row.actorEmail || row.actorUserId || "system",
-      actorRole: row.actorRole,
-      action: row.action,
-      fromState: row.fromState,
-      toState: row.toState,
-      reason: row.reason,
-      revisionSnapshot: row.revisionSnapshot,
-      timestamp: row.createdAt.toISOString()
-    })),
-    total: Number(total ?? 0),
-    page: params.page,
-    limit: params.limit
-  };
-}
-async function listAdminStaffDirectory() {
-  const db = assertDbConfigured();
-  const [userRows, activityCounts] = await Promise.all([
-    db.select({
-      userId: users.id,
-      name: users.name,
-      email: users.email,
-      emailVerified: users.emailVerified,
-      createdAt: users.createdAt,
-      role: staffRoles.role,
-      active: staffRoles.active,
-      assignedAt: staffRoles.assignedAt,
-      updatedAt: staffRoles.updatedAt
-    }).from(users).leftJoin(staffRoles, eq3(staffRoles.userId, users.id)).orderBy(asc(users.email)),
-    db.select({
-      actorUserId: governanceAuditLog.actorUserId,
-      actionCount: sql3`count(*)::int`,
-      lastActivityAt: sql3`max(${governanceAuditLog.createdAt})`
-    }).from(governanceAuditLog).groupBy(governanceAuditLog.actorUserId)
-  ]);
-  const activityByUser = new Map(activityCounts.map((a) => [a.actorUserId, a]));
-  return userRows.map((u) => {
-    const act = activityByUser.get(u.userId);
-    return {
-      userId: u.userId,
-      name: u.name,
-      email: u.email,
-      emailVerified: u.emailVerified,
-      role: u.role ?? "CUSTOMER",
-      active: u.role ? Boolean(u.active) : true,
-      assignedAt: u.assignedAt?.toISOString() ?? null,
-      createdAt: u.createdAt.toISOString(),
-      actionCount: Number(act?.actionCount ?? 0),
-      lastActivityAt: act?.lastActivityAt ?? null
-    };
-  });
-}
-async function provisionStaffAccountInDb(params) {
-  const db = assertDbConfigured();
-  const cleanEmail = params.email.trim().toLowerCase();
-  const now = /* @__PURE__ */ new Date();
-  const txResult = await db.transaction(async (tx) => {
-    const [existingUser] = await tx.select().from(users).where(eq3(users.email, cleanEmail)).limit(1);
-    let targetUserId;
-    if (existingUser) {
-      targetUserId = existingUser.id;
-    } else {
-      targetUserId = crypto2.randomUUID();
-      await tx.insert(users).values({
-        id: targetUserId,
-        name: params.name,
-        email: cleanEmail,
-        emailVerified: false
-      });
-    }
-    await tx.insert(staffRoles).values({
-      userId: targetUserId,
-      role: params.role,
-      assignedByUserId: params.actor.uid,
-      active: true,
-      assignedAt: now,
-      updatedAt: now
-    }).onConflictDoUpdate({
-      target: staffRoles.userId,
-      set: {
-        role: params.role,
-        assignedByUserId: params.actor.uid,
-        active: true,
-        updatedAt: now
-      }
-    });
-    await tx.insert(governanceAuditLog).values({
-      entityType: "STAFF",
-      entityLabel: cleanEmail,
-      productId: null,
-      actorUserId: params.actor.uid,
-      actorEmail: params.actor.email,
-      actorRole: "OWNER_ADMIN",
-      action: "STAFF_PROVISIONED",
-      fromState: null,
-      toState: null,
-      reason: params.reason,
-      revisionSnapshot: {
-        targetUserId,
-        targetEmail: cleanEmail,
-        assignedRole: params.role
-      }
-    });
-    return { ok: true, targetUserId };
-  });
-  let emailNotificationStatus = "SKIPPED_UNCONFIGURED";
-  try {
-    const emailOutcome = await sendAdminAccountNotification({
-      eventKey: `provision:${txResult.targetUserId}:${now.toISOString()}`,
-      targetEmail: cleanEmail,
-      assignedRole: params.role,
-      assignedByEmail: params.actor.email,
-      timestamp: now.toISOString()
-    });
-    emailNotificationStatus = emailOutcome.deliveryStatus;
-  } catch {
-    emailNotificationStatus = "FAILED";
-  }
-  return { ok: true, statusCode: 201, emailNotificationStatus };
-}
-async function listAdminEmailOutbox(params) {
-  const db = assertDbConfigured();
-  const offset = (params.page - 1) * params.limit;
-  const conditions = [];
-  if (params.status && params.status !== "ALL") {
-    conditions.push(
-      eq3(
-        emailOutbox.deliveryStatus,
-        params.status
-      )
-    );
-  }
-  if (params.q && params.q.trim().length > 0) {
-    const pattern = `%${params.q.trim()}%`;
-    const expr = or(
-      ilike(emailOutbox.recipient, pattern),
-      ilike(emailOutbox.subject, pattern),
-      ilike(emailOutbox.templateId, pattern)
-    );
-    if (expr) conditions.push(expr);
-  }
-  const whereClause = conditions.length > 0 ? and2(...conditions) : void 0;
-  const [{ total }] = await db.select({ total: sql3`count(*)::int` }).from(emailOutbox).where(whereClause);
-  const rows = await db.select({
-    id: emailOutbox.id,
-    eventId: emailOutbox.eventId,
-    recipient: emailOutbox.recipient,
-    sender: emailOutbox.sender,
-    subject: emailOutbox.subject,
-    templateId: emailOutbox.templateId,
-    deliveryStatus: emailOutbox.deliveryStatus,
-    resendMessageId: emailOutbox.resendMessageId,
-    retryCount: emailOutbox.retryCount,
-    failureReason: emailOutbox.failureReason,
-    createdAt: emailOutbox.createdAt,
-    lastAttemptAt: emailOutbox.lastAttemptAt
-  }).from(emailOutbox).where(whereClause).orderBy(desc(emailOutbox.createdAt)).limit(params.limit).offset(offset);
-  return {
-    items: rows.map((r) => ({
-      id: r.id,
-      eventId: r.eventId,
-      recipient: r.recipient,
-      sender: r.sender,
-      subject: r.subject,
-      templateId: r.templateId,
-      deliveryStatus: r.deliveryStatus,
-      resendMessageId: r.resendMessageId,
-      retryCount: r.retryCount,
-      failureReason: r.failureReason,
-      createdAt: r.createdAt.toISOString(),
-      lastAttemptAt: r.lastAttemptAt?.toISOString() ?? null
-    })),
-    total: Number(total ?? 0),
-    page: params.page,
-    limit: params.limit
+    quantity: safeQty,
+    unitPriceGbp: fromPence(calc.unitPricePence),
+    regularUnitPriceGbp: fromPence(calc.regularUnitPricePence),
+    lineTotalGbp: fromPence(lineTotalPence),
+    regularLineTotalGbp: fromPence(regularLineTotalPence),
+    savingsGbp: fromPence(savingsPence),
+    discountPercent: calc.appliedDiscountPercent,
+    tierLabel: calc.tier.label
   };
 }
 
 // src/server/repositories/catalogueRepository.ts
-import { and as and3, asc as asc2, desc as desc2, eq as eq4, ilike as ilike2, inArray as inArray3, or as or2, sql as sql4 } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, or, sql as sql2 } from "drizzle-orm";
 
 // src/shared/demoCatalogue.ts
 var PUBLIC_DEMO_PRODUCTS = [
@@ -7093,19 +4145,19 @@ async function listPublishedProducts(filters) {
       isDemoCatalogue: true
     };
   }
-  const conditions = [eq4(products.workflowState, "PUBLISHED"), eq4(products.archived, false)];
-  const [{ liveNonDemoCount }] = await db.select({ liveNonDemoCount: sql4`count(*)::int` }).from(products).where(
-    and3(
-      eq4(products.workflowState, "PUBLISHED"),
-      eq4(products.archived, false),
-      eq4(products.isDemo, false)
+  const conditions = [eq(products.workflowState, "PUBLISHED"), eq(products.archived, false)];
+  const [{ liveNonDemoCount }] = await db.select({ liveNonDemoCount: sql2`count(*)::int` }).from(products).where(
+    and(
+      eq(products.workflowState, "PUBLISHED"),
+      eq(products.archived, false),
+      eq(products.isDemo, false)
     )
   );
   if (Number(liveNonDemoCount ?? 0) > 0) {
-    conditions.push(eq4(products.isDemo, false));
+    conditions.push(eq(products.isDemo, false));
   }
   if (categoryFilter && categoryFilter !== "All") {
-    const catRow = await db.select({ id: productCategories.id }).from(productCategories).where(eq4(productCategories.name, categoryFilter)).limit(1);
+    const catRow = await db.select({ id: productCategories.id }).from(productCategories).where(eq(productCategories.name, categoryFilter)).limit(1);
     if (!catRow[0]) {
       return {
         products: [],
@@ -7116,26 +4168,26 @@ async function listPublishedProducts(filters) {
         isDemoCatalogue: false
       };
     }
-    conditions.push(eq4(products.categoryId, catRow[0].id));
+    conditions.push(eq(products.categoryId, catRow[0].id));
   }
   if (searchFilter.length > 0) {
     const pattern = `%${searchFilter}%`;
-    const searchExpr = or2(
-      ilike2(products.name, pattern),
-      ilike2(products.sku, pattern),
-      ilike2(products.subtitle, pattern),
-      ilike2(products.searchableText, pattern)
+    const searchExpr = or(
+      ilike(products.name, pattern),
+      ilike(products.sku, pattern),
+      ilike(products.subtitle, pattern),
+      ilike(products.searchableText, pattern)
     );
     if (searchExpr) {
       conditions.push(searchExpr);
     }
   }
-  const whereClause = and3(...conditions);
-  const [{ totalCount }] = await db.select({ totalCount: sql4`count(*)::int` }).from(products).where(whereClause);
+  const whereClause = and(...conditions);
+  const [{ totalCount }] = await db.select({ totalCount: sql2`count(*)::int` }).from(products).where(whereClause);
   const productRows = await db.select({
     product: products,
     categoryName: productCategories.name
-  }).from(products).innerJoin(productCategories, eq4(products.categoryId, productCategories.id)).where(whereClause).orderBy(desc2(products.featured), asc2(products.name)).limit(limit).offset(offset);
+  }).from(products).innerJoin(productCategories, eq(products.categoryId, productCategories.id)).where(whereClause).orderBy(desc(products.featured), asc(products.name)).limit(limit).offset(offset);
   if (productRows.length === 0) {
     return {
       products: [],
@@ -7148,9 +4200,9 @@ async function listPublishedProducts(filters) {
   }
   const productIds = productRows.map((r) => r.product.id);
   const [imageRows, variantRows, inventoryRows] = await Promise.all([
-    db.select().from(productImages).where(inArray3(productImages.productId, productIds)).orderBy(asc2(productImages.sortOrder)),
-    db.select().from(productVariants).where(inArray3(productVariants.productId, productIds)).orderBy(asc2(productVariants.sortOrder)),
-    db.select().from(inventory).where(inArray3(inventory.productId, productIds))
+    db.select().from(productImages).where(inArray(productImages.productId, productIds)).orderBy(asc(productImages.sortOrder)),
+    db.select().from(productVariants).where(inArray(productVariants.productId, productIds)).orderBy(asc(productVariants.sortOrder)),
+    db.select().from(inventory).where(inArray(inventory.productId, productIds))
   ]);
   const inventoryByVariant = new Map(inventoryRows.map((row) => [row.variantId, row]));
   const projected = productRows.map(({ product, categoryName }) => {
@@ -7265,15 +4317,15 @@ async function getPublishedProductBySlug(slug) {
   const rows = await db.select({
     product: products,
     categoryName: productCategories.name
-  }).from(products).innerJoin(productCategories, eq4(products.categoryId, productCategories.id)).where(and3(eq4(products.slug, cleanSlug), eq4(products.workflowState, "PUBLISHED"), eq4(products.archived, false))).limit(1);
+  }).from(products).innerJoin(productCategories, eq(products.categoryId, productCategories.id)).where(and(eq(products.slug, cleanSlug), eq(products.workflowState, "PUBLISHED"), eq(products.archived, false))).limit(1);
   const row = rows[0];
   if (!row) {
     return { product: null, source: "neon-postgresql", isDemoItem: false };
   }
   const [imageRows, variantRows, inventoryRows] = await Promise.all([
-    db.select().from(productImages).where(eq4(productImages.productId, row.product.id)).orderBy(asc2(productImages.sortOrder)),
-    db.select().from(productVariants).where(eq4(productVariants.productId, row.product.id)).orderBy(asc2(productVariants.sortOrder)),
-    db.select().from(inventory).where(eq4(inventory.productId, row.product.id))
+    db.select().from(productImages).where(eq(productImages.productId, row.product.id)).orderBy(asc(productImages.sortOrder)),
+    db.select().from(productVariants).where(eq(productVariants.productId, row.product.id)).orderBy(asc(productVariants.sortOrder)),
+    db.select().from(inventory).where(eq(inventory.productId, row.product.id))
   ]);
   const inventoryByVariant = new Map(inventoryRows.map((i) => [i.variantId, i]));
   const totalQuantity = inventoryRows.reduce((acc, i) => acc + i.quantity, 0);
@@ -7363,6 +4415,3540 @@ async function getPublishedProductBySlug(slug) {
     product: projected,
     source: "neon-postgresql",
     isDemoItem: row.product.isDemo
+  };
+}
+
+// src/server/contactRedirect.ts
+var BRAND_NAME = "Shroom Bros UK";
+var CANONICAL_DOMAIN = "https://shroombros.uk";
+var MAX_ENCODED_MESSAGE_LENGTH = 950;
+var ORDER_TOKEN_TTL_MS = 72 * 60 * 60 * 1e3;
+var aggregateClicks = /* @__PURE__ */ new Map();
+function stripQuotes(raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+function getNormalizedWhatsAppNumber() {
+  const raw = stripQuotes(process.env.WHATSAPP_NUMBER);
+  if (!raw) return null;
+  const digits = raw.replace(/[\s\-()+]/g, "");
+  if (!/^[1-9]\d{7,14}$/.test(digits)) {
+    return null;
+  }
+  return digits;
+}
+function getNormalizedTelegramUsername() {
+  const raw = stripQuotes(process.env.TELEGRAM_USERNAME).replace(/^https?:\/\/(www\.)?t\.me\//i, "").replace(/^@/, "").replace(/\/.*$/, "").trim();
+  if (!raw) return null;
+  if (!/^[a-zA-Z][a-zA-Z0-9_]{4,31}$/.test(raw)) {
+    return null;
+  }
+  return raw;
+}
+function getOrderTokenSecret() {
+  return stripQuotes(process.env.BETTER_AUTH_SECRET) || stripQuotes(process.env.CONTACT_TOKEN_SECRET) || "sb-uk-contact-order-token-dev-secret";
+}
+function createSignedOrderContactToken(orderReference) {
+  const cleanRef = orderReference.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 32);
+  const payload = Buffer.from(
+    JSON.stringify({
+      o: cleanRef,
+      exp: Date.now() + ORDER_TOKEN_TTL_MS
+    })
+  ).toString("base64url");
+  const sig = crypto2.createHmac("sha256", getOrderTokenSecret()).update(payload).digest("base64url");
+  return `${payload}.${sig}`;
+}
+function verifySignedOrderContactToken(token) {
+  if (!token || typeof token !== "string" || !token.includes(".")) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [payload, providedSig] = parts;
+  if (!payload || !providedSig) return null;
+  const expectedSig = crypto2.createHmac("sha256", getOrderTokenSecret()).update(payload).digest("base64url");
+  const a = Buffer.from(providedSig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto2.timingSafeEqual(a, b)) {
+    return null;
+  }
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    if (typeof decoded.o !== "string" || typeof decoded.exp !== "number" || decoded.exp < Date.now()) {
+      return null;
+    }
+    const cleanRef = decoded.o.replace(/[^A-Z0-9-]/g, "").slice(0, 32);
+    return cleanRef || null;
+  } catch {
+    return null;
+  }
+}
+function sanitizeQueryString(val, maxLen = 120) {
+  if (typeof val !== "string") return "";
+  return val.replace(/[\r\n\t\x00-\x1F\x7F]/g, " ").trim().slice(0, maxLen);
+}
+function sanitizeRelativePagePath(raw) {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) return "/";
+  const clean = raw.split("?")[0]?.split("#")[0]?.replace(/[^a-zA-Z0-9/_-]/g, "") ?? "/";
+  return clean.startsWith("/") ? clean.slice(0, 120) : "/";
+}
+function sanitizeTitle(raw) {
+  return raw.replace(/https?:\/\/\S+/gi, "").replace(/[<>]/g, "").trim().slice(0, 80);
+}
+function withUtm(url, channel, campaign) {
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}utm_source=${channel}&utm_medium=chat&utm_campaign=${campaign}`;
+}
+function truncateMessageForUrl(message) {
+  if (encodeURIComponent(message).length <= MAX_ENCODED_MESSAGE_LENGTH) {
+    return message;
+  }
+  const lines = message.split("\n");
+  let acc = "";
+  for (const line of lines) {
+    const candidate = acc ? `${acc}
+${line}` : line;
+    if (encodeURIComponent(candidate).length > MAX_ENCODED_MESSAGE_LENGTH - 24) {
+      break;
+    }
+    acc = candidate;
+  }
+  return acc || message.slice(0, 280);
+}
+async function resolveProductBySlugOrId(identifier) {
+  if (!identifier) return null;
+  const bySlug = await getPublishedProductBySlug(identifier);
+  if (bySlug.product) return bySlug.product;
+  const catalogue = await listPublishedProducts({ limit: 500 });
+  const lower = identifier.toLowerCase();
+  return catalogue.products.find(
+    (p) => p.id.toLowerCase() === lower || p.slug.toLowerCase() === lower || p.sku.toLowerCase() === lower
+  ) ?? null;
+}
+function resolveVariant(product, variantParam) {
+  if (!variantParam) return product.variants[0] ?? null;
+  const lower = variantParam.toLowerCase();
+  return product.variants.find(
+    (v) => v.id.toLowerCase() === lower || v.sku.toLowerCase() === lower || v.label.toLowerCase() === lower
+  ) ?? product.variants[0] ?? null;
+}
+async function resolveCartOrWholesaleItems(itemsParam) {
+  if (!itemsParam) return [];
+  const pairs = itemsParam.split(",").map((entry) => entry.trim()).filter(Boolean).slice(0, 10);
+  if (pairs.length === 0) return [];
+  const catalogue = await listPublishedProducts({ limit: 500 });
+  const resolved = [];
+  for (const pair of pairs) {
+    const [rawId, rawQty] = pair.split(":");
+    const id = (rawId ?? "").trim().toLowerCase();
+    const qty = Math.min(999, Math.max(1, Number.parseInt(rawQty ?? "1", 10) || 1));
+    if (!id) continue;
+    let matchedProduct = null;
+    let matchedVariant = null;
+    for (const p of catalogue.products) {
+      const vMatch = p.variants.find(
+        (v) => v.sku.toLowerCase() === id || v.id.toLowerCase() === id
+      );
+      if (vMatch) {
+        matchedProduct = p;
+        matchedVariant = vMatch;
+        break;
+      }
+      if (p.slug.toLowerCase() === id || p.sku.toLowerCase() === id || p.id.toLowerCase() === id) {
+        matchedProduct = p;
+        matchedVariant = p.variants[0] ?? null;
+        break;
+      }
+    }
+    if (matchedProduct) {
+      resolved.push({ product: matchedProduct, variant: matchedVariant, quantity: qty });
+    }
+  }
+  return resolved;
+}
+function buildProductMessage(product, variant, quantity, channel) {
+  const templates = CONTACT_CHANNELS_CONFIG.messageTemplates.product;
+  const greeting = templates.greeting.replace("{Brand}", BRAND_NAME);
+  const lines = [greeting, product.name];
+  if (variant && variant.label && product.variants.length > 1) {
+    lines.push(`Variant: ${variant.label}`);
+  } else if (variant && variant.label && variant.label.toLowerCase() !== "default") {
+    lines.push(`Variant: ${variant.label}`);
+  }
+  if (quantity > 1) {
+    lines.push(`Quantity: ${quantity}`);
+  }
+  if (CONTACT_CHANNELS_CONFIG.showPriceInMessage) {
+    const variantPrice = variant?.salePriceGbp ?? variant?.priceGbp ?? null;
+    if (variantPrice !== null && variantPrice > 0) {
+      const calc = getLineTotalGbp(
+        variant?.priceGbp ?? variantPrice,
+        variant?.salePriceGbp ?? null,
+        quantity
+      );
+      lines.push(
+        quantity > 1 ? `Price: ${formatGbp(calc.lineTotalGbp)} (${formatGbp(calc.unitPriceGbp)} each)` : `Price: ${formatGbp(variantPrice)}`
+      );
+    } else {
+      const display = getProductPriceDisplay(product);
+      if (display.label) {
+        lines.push(`Price: ${display.label}`);
+      }
+    }
+  }
+  const sku = variant?.sku || product.sku;
+  if (sku) {
+    lines.push(`SKU: ${sku}`);
+  }
+  const canonicalProductUrl = `${CANONICAL_DOMAIN}/shop/${product.slug}`;
+  lines.push(withUtm(canonicalProductUrl, channel, "product_enquiry"));
+  lines.push(templates.closing || "Is it available?");
+  return lines.join("\n");
+}
+function buildGeneralMessage(channel, pagePath, pageTitle) {
+  const greeting = CONTACT_CHANNELS_CONFIG.messageTemplates.general.greeting.replace(
+    "{Brand}",
+    BRAND_NAME
+  );
+  const lines = [greeting];
+  if (pageTitle) {
+    lines.push(pageTitle);
+  }
+  const canonicalUrl = `${CANONICAL_DOMAIN}${pagePath === "/" ? "" : pagePath}`;
+  lines.push(withUtm(canonicalUrl, channel, "general_enquiry"));
+  return lines.join("\n");
+}
+async function handleContactChannelRedirect(req, res) {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("Cache-Control", "no-store, private");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  if (!CONTACT_CHANNELS_CONFIG.enabled) {
+    res.status(404).type("text/plain").send("Contact channel is currently disabled.");
+    return;
+  }
+  const rawChannel = String(req.params.channel ?? "").toLowerCase();
+  if (rawChannel !== "whatsapp" && rawChannel !== "telegram") {
+    res.status(404).type("text/plain").send("Unknown contact channel.");
+    return;
+  }
+  const channel = rawChannel;
+  if (!CONTACT_CHANNELS_CONFIG[channel]?.enabled) {
+    res.status(404).type("text/plain").send("Requested contact channel is disabled.");
+    return;
+  }
+  const waNumber = channel === "whatsapp" ? getNormalizedWhatsAppNumber() : null;
+  const tgUsername = channel === "telegram" ? getNormalizedTelegramUsername() : null;
+  if (channel === "whatsapp" && !waNumber || channel === "telegram" && !tgUsername) {
+    res.status(503).type("text/plain").send("Contact channel is not configured on the server.");
+    return;
+  }
+  const loc = sanitizeQueryString(req.query.loc, 32) || "unknown";
+  const statKey = `${channel}:${loc}`;
+  aggregateClicks.set(statKey, (aggregateClicks.get(statKey) ?? 0) + 1);
+  const pParam = sanitizeQueryString(req.query.p, 120);
+  const vParam = sanitizeQueryString(req.query.v, 80);
+  const qRaw = Number.parseInt(sanitizeQueryString(req.query.q, 8), 10);
+  const qParam = Number.isFinite(qRaw) ? Math.min(999, Math.max(1, qRaw)) : 1;
+  const ctxParam = sanitizeQueryString(req.query.ctx, 24).toLowerCase();
+  const itemsParam = sanitizeQueryString(req.query.items, 600);
+  const invParam = sanitizeQueryString(req.query.inv, 32).toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  const catParam = sanitizeQueryString(req.query.cat, 60);
+  const orderToken = sanitizeQueryString(req.query.ot, 240);
+  const pagePath = sanitizeRelativePagePath(sanitizeQueryString(req.query.page, 140));
+  const pageTitle = sanitizeTitle(sanitizeQueryString(req.query.title, 80));
+  let message = "";
+  try {
+    if (pParam) {
+      const product = await resolveProductBySlugOrId(pParam);
+      if (product) {
+        const variant = resolveVariant(product, vParam);
+        message = buildProductMessage(product, variant, qParam, channel);
+      }
+    }
+    if (!message && ctxParam === "order") {
+      const verifiedOrderRef = verifySignedOrderContactToken(orderToken);
+      if (verifiedOrderRef) {
+        message = CONTACT_CHANNELS_CONFIG.messageTemplates.order.greeting.replace("{Brand}", BRAND_NAME).replace("{orderNumber}", verifiedOrderRef);
+      } else {
+        message = `Hello ${BRAND_NAME}, I have a question about my order on ${withUtm(
+          `${CANONICAL_DOMAIN}/track-your-order`,
+          channel,
+          "order_help"
+        )}.`;
+      }
+    }
+    if (!message && ctxParam === "cart") {
+      const resolvedItems = await resolveCartOrWholesaleItems(itemsParam);
+      if (resolvedItems.length > 0) {
+        const greeting = CONTACT_CHANNELS_CONFIG.messageTemplates.cart.greeting.replace(
+          "{Brand}",
+          BRAND_NAME
+        );
+        let total = 0;
+        const lines = [greeting];
+        for (const entry of resolvedItems.slice(0, 10)) {
+          const base = entry.variant?.priceGbp ?? entry.variant?.salePriceGbp ?? entry.product.priceGbp ?? entry.product.salePriceGbp ?? 0;
+          const sale = entry.variant?.salePriceGbp ?? entry.product.salePriceGbp ?? null;
+          const calc = getLineTotalGbp(base, sale, entry.quantity);
+          total += calc.lineTotalGbp;
+          const label = entry.variant?.label && entry.product.variants.length > 1 ? `${entry.product.name} (${entry.variant.label})` : entry.product.name;
+          lines.push(`- ${label} x ${entry.quantity}`);
+        }
+        if (CONTACT_CHANNELS_CONFIG.showPriceInMessage && total > 0) {
+          lines.push(`Cart total: ${formatGbp(Math.round(total * 100) / 100)}`);
+        }
+        lines.push(withUtm(`${CANONICAL_DOMAIN}/shop`, channel, "cart_help"));
+        message = lines.join("\n");
+      } else {
+        message = `Hello ${BRAND_NAME}, I need help with my shopping bag on ${withUtm(
+          `${CANONICAL_DOMAIN}/shop`,
+          channel,
+          "cart_help"
+        )}.`;
+      }
+    }
+    if (!message && ctxParam === "wholesale") {
+      const greeting = CONTACT_CHANNELS_CONFIG.messageTemplates.wholesale.greeting.replace(
+        "{Brand}",
+        BRAND_NAME
+      );
+      const resolvedItems = await resolveCartOrWholesaleItems(itemsParam);
+      const lines = [greeting];
+      if (invParam && /^[A-Z0-9-]{4,32}$/.test(invParam)) {
+        lines.push(`Pro-forma Invoice: ${invParam}`);
+      }
+      if (resolvedItems.length > 0) {
+        let total = 0;
+        for (const entry of resolvedItems.slice(0, 10)) {
+          const base = entry.variant?.priceGbp ?? entry.variant?.salePriceGbp ?? entry.product.priceGbp ?? entry.product.salePriceGbp ?? 0;
+          const sale = entry.variant?.salePriceGbp ?? entry.product.salePriceGbp ?? null;
+          const calc = getLineTotalGbp(base, sale, entry.quantity);
+          total += calc.lineTotalGbp;
+          lines.push(`- ${entry.product.name} x ${entry.quantity}`);
+        }
+        if (CONTACT_CHANNELS_CONFIG.showPriceInMessage && total > 0) {
+          lines.push(`Estimated bulk total: ${formatGbp(Math.round(total * 100) / 100)}`);
+        }
+      } else if (catParam) {
+        lines.push(`Category: ${catParam}`);
+      }
+      lines.push(withUtm(`${CANONICAL_DOMAIN}/wholesale`, channel, "wholesale_enquiry"));
+      message = lines.join("\n");
+    }
+    if (!message && ctxParam === "crypto") {
+      message = `Hello ${BRAND_NAME}, I need help with a cryptocurrency payment or sharing my payment confirmation.
+${withUtm(
+        `${CANONICAL_DOMAIN}/how-to-pay-with-crypto`,
+        channel,
+        "crypto_help"
+      )}`;
+    }
+    if (!message && ctxParam === "returns") {
+      message = `Hello ${BRAND_NAME}, I have a question about returns or refunds.
+${withUtm(
+        `${CANONICAL_DOMAIN}/returns-and-refund`,
+        channel,
+        "returns_help"
+      )}`;
+    }
+    if (!message) {
+      message = buildGeneralMessage(channel, pagePath, pageTitle);
+    }
+  } catch (err) {
+    console.error("[Shroom Bros UK] Contact redirect fallback:", err);
+    message = buildGeneralMessage(channel, "/", "");
+  }
+  const finalMessage = truncateMessageForUrl(message);
+  const encodedText = encodeURIComponent(finalMessage);
+  const destination = channel === "whatsapp" ? `https://wa.me/${waNumber}?text=${encodedText}` : `https://t.me/${tgUsername}?text=${encodedText}`;
+  res.redirect(302, destination);
+}
+
+// src/server/email/templates/OrderCustomerConfirmationEmail.tsx
+import { Fragment as Fragment2, jsx as jsx10, jsxs as jsxs10 } from "react/jsx-runtime";
+function fmt2(amount) {
+  return `\xA3${Number(amount).toFixed(2)}`;
+}
+function OrderCustomerConfirmationEmail({
+  orderReference,
+  customerName,
+  addressLine1,
+  city,
+  postcode,
+  country,
+  shippingLabel,
+  shippingGbp,
+  subtotalGbp,
+  cryptoDiscountGbp = 0,
+  totalGbp,
+  paymentMethod,
+  items,
+  customerNotes,
+  supportEmail = EMAIL_BRAND.supportEmail
+}) {
+  const paymentLabel = paymentMethod === "crypto" ? "Cryptocurrency (BTC / ETH / LTC / Monero)" : "UK Bank Transfer (Faster Payments)";
+  const whatsappText = encodeURIComponent(
+    `Hi Shroom Bros UK, I just placed order ${orderReference} (${fmt2(totalGbp)}). Please share payment instructions.`
+  );
+  return /* @__PURE__ */ jsxs10(
+    EmailLayout,
+    {
+      previewText: `Order ${orderReference} received \u2014 Total ${fmt2(totalGbp)}`,
+      badge: "Customer Order Confirmation",
+      heading: `Thank you for your order, ${customerName}!`,
+      subheading: `Order Reference: ${orderReference}`,
+      audience: "customer",
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsxs10(Text10, { style: EMAIL_STYLES.paragraph, children: [
+          "We have received your order on ",
+          /* @__PURE__ */ jsx10("strong", { children: "Shroom Bros UK" }),
+          ". Below is your order summary and next steps to complete payment for fast, discreet dispatch."
+        ] }),
+        /* @__PURE__ */ jsxs10(Section10, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx10(Text10, { style: EMAIL_STYLES.sectionLabel, children: "Order Summary" }),
+          /* @__PURE__ */ jsxs10(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { borderCollapse: "collapse", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: [
+                /* @__PURE__ */ jsx10("thead", { children: /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10(
+                    "th",
+                    {
+                      align: "left",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Item"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx10(
+                    "th",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Total"
+                    }
+                  )
+                ] }) }),
+                /* @__PURE__ */ jsx10("tbody", { children: items.map((item, idx) => /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsxs10(
+                    "td",
+                    {
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "10px 8px 10px 0"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx10("strong", { style: { color: EMAIL_BRAND.ink }, children: item.name }),
+                        /* @__PURE__ */ jsx10("br", {}),
+                        /* @__PURE__ */ jsxs10("span", { style: { fontSize: "12px", color: EMAIL_BRAND.muted }, children: [
+                          item.variantLabel,
+                          " \xD7 ",
+                          item.quantity,
+                          " (",
+                          fmt2(item.unitPriceGbp),
+                          " each)"
+                        ] })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx10(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "10px 0",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink,
+                        whiteSpace: "nowrap"
+                      },
+                      children: fmt2(item.unitPriceGbp * item.quantity)
+                    }
+                  )
+                ] }, `${item.sku}-${idx}`)) })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsx10(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { marginTop: "12px", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: /* @__PURE__ */ jsxs10("tbody", { children: [
+                /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: "Subtotal" }),
+                  /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: fmt2(subtotalGbp) })
+                ] }),
+                cryptoDiscountGbp > 0 ? /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: "#047857", fontWeight: 600 }, children: "5% Crypto Payment Discount" }),
+                  /* @__PURE__ */ jsxs10("td", { align: "right", style: { padding: "4px 0", color: "#047857", fontWeight: 700 }, children: [
+                    "-",
+                    fmt2(cryptoDiscountGbp)
+                  ] })
+                ] }) : null,
+                /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10("td", { style: { padding: "4px 0", color: EMAIL_BRAND.muted }, children: shippingLabel }),
+                  /* @__PURE__ */ jsx10("td", { align: "right", style: { padding: "4px 0", fontWeight: 600 }, children: shippingGbp === 0 ? "Free" : fmt2(shippingGbp) })
+                ] }),
+                /* @__PURE__ */ jsxs10("tr", { children: [
+                  /* @__PURE__ */ jsx10(
+                    "td",
+                    {
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink
+                      },
+                      children: "Order Total (GBP)"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx10(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "16px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.primary
+                      },
+                      children: fmt2(totalGbp)
+                    }
+                  )
+                ] })
+              ] })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxs10(Section10, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx10(Text10, { style: EMAIL_STYLES.sectionLabel, children: "Delivery & Payment" }),
+          /* @__PURE__ */ jsxs10(Text10, { style: { fontSize: "13px", lineHeight: "1.65", margin: "0 0 8px", color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx10("strong", { children: "Shipping Method:" }),
+            " ",
+            shippingLabel,
+            /* @__PURE__ */ jsx10("br", {}),
+            /* @__PURE__ */ jsx10("strong", { children: "Delivery Address:" }),
+            " ",
+            addressLine1,
+            ", ",
+            city,
+            ", ",
+            postcode,
+            ", ",
+            country,
+            /* @__PURE__ */ jsx10("br", {}),
+            /* @__PURE__ */ jsx10("strong", { children: "Payment Method:" }),
+            " ",
+            paymentLabel
+          ] }),
+          customerNotes ? /* @__PURE__ */ jsxs10(Text10, { style: { fontSize: "12px", lineHeight: "1.5", margin: "8px 0 0", color: EMAIL_BRAND.muted }, children: [
+            /* @__PURE__ */ jsx10("strong", { children: "Delivery Notes:" }),
+            " ",
+            customerNotes
+          ] }) : null
+        ] }),
+        /* @__PURE__ */ jsxs10(Text10, { style: EMAIL_STYLES.paragraph, children: [
+          /* @__PURE__ */ jsx10("strong", { children: "Next Step:" }),
+          " Our dispatch team will send your",
+          " ",
+          paymentMethod === "crypto" ? "cryptocurrency wallet details" : "UK bank transfer details",
+          " ",
+          "shortly. For instant payment instructions and same-day dispatch, tap WhatsApp below and quote ",
+          /* @__PURE__ */ jsx10("strong", { children: orderReference }),
+          "."
+        ] }),
+        /* @__PURE__ */ jsx10(Section10, { style: { marginTop: "18px" }, children: (() => {
+          const orderToken = encodeURIComponent(createSignedOrderContactToken(orderReference));
+          const waHref = `${EMAIL_BRAND.siteUrl}/contact/whatsapp?ctx=order&ot=${orderToken}&loc=email`;
+          const tgHref = `${EMAIL_BRAND.siteUrl}/contact/telegram?ctx=order&ot=${orderToken}&loc=email`;
+          return /* @__PURE__ */ jsxs10(Fragment2, { children: [
+            /* @__PURE__ */ jsx10(
+              Button8,
+              {
+                href: waHref,
+                style: { ...EMAIL_STYLES.whatsappButton, marginRight: "10px", marginBottom: "8px" },
+                children: "Complete Payment via WhatsApp"
+              }
+            ),
+            /* @__PURE__ */ jsx10(
+              Button8,
+              {
+                href: tgHref,
+                style: { ...EMAIL_STYLES.telegramButton, marginRight: "10px", marginBottom: "8px" },
+                children: "Message on Telegram"
+              }
+            ),
+            /* @__PURE__ */ jsx10(
+              Button8,
+              {
+                href: `${EMAIL_BRAND.siteUrl}/track-your-order`,
+                style: EMAIL_STYLES.secondaryButton,
+                children: "Track Your Order"
+              }
+            )
+          ] });
+        })() })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/OrderStatusUpdateEmail.tsx
+import { Button as Button9, Section as Section11, Text as Text11 } from "@react-email/components";
+import { Fragment as Fragment3, jsx as jsx11, jsxs as jsxs11 } from "react/jsx-runtime";
+var STATUS_COPY = {
+  PENDING_PAYMENT: {
+    label: "Pending Payment",
+    headline: "Your order is awaiting payment",
+    message: "Your order is currently marked as Pending Payment. If you need payment instructions for UK Bank Transfer or Cryptocurrency, please reply to this email or message us on WhatsApp.",
+    pillBg: "#fef3c7",
+    pillColor: "#92400e"
+  },
+  PAID: {
+    label: "Payment Confirmed",
+    headline: "We have received your payment!",
+    message: "Thank you \u2014 your payment has been confirmed. Your order is now queued with our dispatch team for discreet preparation and packing.",
+    pillBg: "#d1fae5",
+    pillColor: "#065f46"
+  },
+  PROCESSING: {
+    label: "Processing & Packing",
+    headline: "Your order is being prepared",
+    message: "Our team is currently packing your items in discreet, smell-proof packaging. You will receive another update as soon as your parcel is handed to the courier.",
+    pillBg: "#e0f2fe",
+    pillColor: "#075985"
+  },
+  SHIPPED: {
+    label: "Shipped / Dispatched",
+    headline: "Your order is on its way!",
+    message: "Great news \u2014 your Shroom Bros UK parcel has been dispatched via tracked delivery. You can follow your parcel using the tracking details below.",
+    pillBg: "#e0e7ff",
+    pillColor: "#3730a3"
+  },
+  DELIVERED: {
+    label: "Delivered",
+    headline: "Your order has been delivered",
+    message: "Your order has been marked as delivered. Thank you for shopping with Shroom Bros UK \u2014 we appreciate your trust and look forward to serving you again.",
+    pillBg: "#dcfce7",
+    pillColor: "#166534"
+  },
+  CANCELLED: {
+    label: "Cancelled",
+    headline: "Your order has been cancelled",
+    message: "This order has been marked as cancelled. If you believe this was in error or would like to place a new order, please reply to this email or message us on WhatsApp.",
+    pillBg: "#fee2e2",
+    pillColor: "#991b1b"
+  }
+};
+function OrderStatusUpdateEmail({
+  orderReference,
+  customerName,
+  newStatus,
+  shippingLabel,
+  trackingNumber,
+  addressSummary,
+  totalGbp,
+  supportEmail = EMAIL_BRAND.supportEmail
+}) {
+  const meta = STATUS_COPY[newStatus] ?? STATUS_COPY.PROCESSING;
+  const whatsappText = encodeURIComponent(
+    `Hi Shroom Bros UK, I have a question regarding my order ${orderReference} (Status: ${meta.label}).`
+  );
+  return /* @__PURE__ */ jsxs11(
+    EmailLayout,
+    {
+      previewText: `Order ${orderReference} status updated: ${meta.label}`,
+      badge: "Customer Copy \xB7 Order Update",
+      heading: meta.headline,
+      subheading: `Order Reference: ${orderReference}`,
+      audience: "customer",
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsxs11(Text11, { style: EMAIL_STYLES.paragraph, children: [
+          "Hello ",
+          customerName,
+          ","
+        ] }),
+        /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.paragraph, children: meta.message }),
+        /* @__PURE__ */ jsxs11(Section11, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsx11(Text11, { style: EMAIL_STYLES.sectionLabel, children: "Current Order Status" }),
+          /* @__PURE__ */ jsx11(
+            Text11,
+            {
+              style: {
+                backgroundColor: meta.pillBg,
+                color: meta.pillColor,
+                borderRadius: "999px",
+                display: "inline-block",
+                fontSize: "12px",
+                fontWeight: 700,
+                margin: "0 0 14px",
+                padding: "5px 12px"
+              },
+              children: meta.label
+            }
+          ),
+          /* @__PURE__ */ jsxs11(Text11, { style: { fontSize: "13px", lineHeight: "1.7", margin: 0, color: EMAIL_BRAND.body }, children: [
+            /* @__PURE__ */ jsx11("strong", { children: "Order Reference:" }),
+            " ",
+            orderReference,
+            /* @__PURE__ */ jsx11("br", {}),
+            /* @__PURE__ */ jsx11("strong", { children: "Shipping Method:" }),
+            " ",
+            shippingLabel,
+            /* @__PURE__ */ jsx11("br", {}),
+            /* @__PURE__ */ jsx11("strong", { children: "Destination:" }),
+            " ",
+            addressSummary,
+            /* @__PURE__ */ jsx11("br", {}),
+            /* @__PURE__ */ jsx11("strong", { children: "Order Total:" }),
+            " \xA3",
+            Number(totalGbp).toFixed(2)
+          ] }),
+          trackingNumber ? /* @__PURE__ */ jsxs11(
+            Text11,
+            {
+              style: {
+                backgroundColor: "#eef2ff",
+                border: "1px solid #c7d2fe",
+                borderRadius: "8px",
+                color: "#312e81",
+                fontSize: "13px",
+                lineHeight: "1.6",
+                margin: "14px 0 0",
+                padding: "10px 14px"
+              },
+              children: [
+                /* @__PURE__ */ jsx11("strong", { children: "Courier Tracking Number:" }),
+                " ",
+                /* @__PURE__ */ jsx11("span", { style: { fontFamily: "monospace", fontWeight: 700 }, children: trackingNumber })
+              ]
+            }
+          ) : null
+        ] }),
+        /* @__PURE__ */ jsx11(Section11, { style: { marginTop: "18px" }, children: (() => {
+          const orderToken = encodeURIComponent(createSignedOrderContactToken(orderReference));
+          const waHref = `${EMAIL_BRAND.siteUrl}/contact/whatsapp?ctx=order&ot=${orderToken}&loc=email`;
+          const tgHref = `${EMAIL_BRAND.siteUrl}/contact/telegram?ctx=order&ot=${orderToken}&loc=email`;
+          return /* @__PURE__ */ jsxs11(Fragment3, { children: [
+            /* @__PURE__ */ jsx11(
+              Button9,
+              {
+                href: `${EMAIL_BRAND.siteUrl}/track-your-order`,
+                style: { ...EMAIL_STYLES.primaryButton, marginRight: "10px", marginBottom: "8px" },
+                children: "Track Your Order"
+              }
+            ),
+            /* @__PURE__ */ jsx11(
+              Button9,
+              {
+                href: waHref,
+                style: { ...EMAIL_STYLES.whatsappButton, marginRight: "10px", marginBottom: "8px" },
+                children: "Chat on WhatsApp"
+              }
+            ),
+            /* @__PURE__ */ jsx11(Button9, { href: tgHref, style: EMAIL_STYLES.telegramButton, children: "Message on Telegram" })
+          ] });
+        })() })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/PasswordResetEmail.tsx
+import { Button as Button10, Section as Section12, Text as Text12 } from "@react-email/components";
+import { jsx as jsx12, jsxs as jsxs12 } from "react/jsx-runtime";
+function PasswordResetEmail({
+  recipientName,
+  resetUrl,
+  supportEmail
+}) {
+  return /* @__PURE__ */ jsxs12(
+    EmailLayout,
+    {
+      previewText: "Reset your Shroom Bros UK password",
+      badge: "Account Security",
+      heading: "Password Reset Request",
+      audience: "customer",
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsxs12(Text12, { style: EMAIL_STYLES.paragraph, children: [
+          "Hello ",
+          recipientName,
+          ","
+        ] }),
+        /* @__PURE__ */ jsxs12(Text12, { style: EMAIL_STYLES.paragraph, children: [
+          "We received a request to reset the password for your ",
+          /* @__PURE__ */ jsx12("strong", { children: "Shroom Bros UK" }),
+          " ",
+          "account. Use the secure button below to choose a new password."
+        ] }),
+        /* @__PURE__ */ jsx12(Section12, { style: { margin: "20px 0" }, children: /* @__PURE__ */ jsx12(Button10, { href: resetUrl, style: EMAIL_STYLES.primaryButton, children: "Reset Password" }) }),
+        /* @__PURE__ */ jsx12(Text12, { style: EMAIL_STYLES.mutedParagraph, children: "If you did not request a password reset, you can safely ignore this message\u2014your password will remain unchanged." })
+      ]
+    }
+  );
+}
+
+// src/server/email/templates/WholesaleProformaInvoiceEmail.tsx
+import { Button as Button11, Section as Section13, Text as Text13 } from "@react-email/components";
+import { jsx as jsx13, jsxs as jsxs13 } from "react/jsx-runtime";
+function fmt3(amount) {
+  return `\xA3${Number(amount).toFixed(2)}`;
+}
+function WholesaleProformaInvoiceEmail({
+  invoiceNumber,
+  buyerName,
+  buyerEmail,
+  buyerNotes,
+  issuedAtFormatted,
+  validUntilFormatted,
+  totalUnits,
+  retailSubtotalGbp,
+  tierSavingsGbp,
+  grandTotalGbp,
+  resumeUrl,
+  items,
+  audience = "customer",
+  supportEmail = EMAIL_BRAND.supportEmail
+}) {
+  const isAdmin = audience === "admin";
+  return /* @__PURE__ */ jsxs13(
+    EmailLayout,
+    {
+      previewText: `Proforma Invoice ${invoiceNumber} \u2014 ${fmt3(grandTotalGbp)} (${totalUnits} units)`,
+      badge: isAdmin ? "Admin Copy \xB7 Wholesale Invoice Lead" : "Proforma Invoice",
+      heading: `Proforma Invoice \xB7 ${invoiceNumber}`,
+      subheading: `Issued ${issuedAtFormatted} \xB7 Valid until ${validUntilFormatted}`,
+      audience,
+      supportEmail,
+      children: [
+        /* @__PURE__ */ jsx13(Text13, { style: EMAIL_STYLES.paragraph, children: isAdmin ? `A buyer (${buyerName || "Wholesale Customer"} \xB7 ${buyerEmail}) requested a copy of Proforma Invoice ${invoiceNumber} and asked Shroom Bros UK to follow up.` : `Hello ${buyerName || "there"}, here is your Shroom Bros UK Proforma Invoice for your selected wholesale items. This is a price quote and order summary (not a payment receipt).` }),
+        /* @__PURE__ */ jsxs13(Section13, { style: EMAIL_STYLES.card, children: [
+          /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.sectionLabel, children: [
+            "Selected Products (",
+            items.length,
+            " line",
+            items.length === 1 ? "" : "s",
+            " \xB7 ",
+            totalUnits,
+            " units)"
+          ] }),
+          /* @__PURE__ */ jsxs13(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { borderCollapse: "collapse", fontSize: "12px", color: EMAIL_BRAND.body },
+              children: [
+                /* @__PURE__ */ jsx13("thead", { children: /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13(
+                    "th",
+                    {
+                      align: "left",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Item & Variant"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx13(
+                    "th",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "0 0 8px",
+                        fontSize: "11px",
+                        color: EMAIL_BRAND.muted,
+                        textTransform: "uppercase"
+                      },
+                      children: "Line Total"
+                    }
+                  )
+                ] }) }),
+                /* @__PURE__ */ jsx13("tbody", { children: items.map((line, i) => /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsxs13(
+                    "td",
+                    {
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "9px 8px 9px 0"
+                      },
+                      children: [
+                        /* @__PURE__ */ jsx13("strong", { style: { color: EMAIL_BRAND.ink }, children: line.name }),
+                        /* @__PURE__ */ jsx13("br", {}),
+                        /* @__PURE__ */ jsxs13("span", { style: { color: EMAIL_BRAND.muted }, children: [
+                          "SKU: ",
+                          line.sku,
+                          " \xB7 ",
+                          line.variantLabel,
+                          " \xB7 Qty ",
+                          line.quantity,
+                          " \xD7",
+                          " ",
+                          fmt3(line.unitPriceGbp),
+                          line.discountPercent > 0 ? ` (${line.tierLabel}, -${line.discountPercent}%)` : ""
+                        ] })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx13(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        borderBottom: `1px solid ${EMAIL_BRAND.border}`,
+                        padding: "9px 0",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink,
+                        whiteSpace: "nowrap"
+                      },
+                      children: fmt3(line.lineTotalGbp)
+                    }
+                  )
+                ] }, `${line.sku}-${i}`)) })
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsx13(
+            "table",
+            {
+              width: "100%",
+              cellPadding: 0,
+              cellSpacing: 0,
+              style: { marginTop: "12px", fontSize: "13px", color: EMAIL_BRAND.body },
+              children: /* @__PURE__ */ jsxs13("tbody", { children: [
+                /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: EMAIL_BRAND.muted }, children: "Retail Subtotal" }),
+                  /* @__PURE__ */ jsx13("td", { align: "right", style: { padding: "3px 0" }, children: fmt3(retailSubtotalGbp) })
+                ] }),
+                tierSavingsGbp > 0 ? /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: "#047857", fontWeight: 700 }, children: "Wholesale Tier Savings" }),
+                  /* @__PURE__ */ jsxs13("td", { align: "right", style: { padding: "3px 0", color: "#047857", fontWeight: 700 }, children: [
+                    "-",
+                    fmt3(tierSavingsGbp)
+                  ] })
+                ] }) : null,
+                /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13("td", { style: { padding: "3px 0", color: EMAIL_BRAND.muted }, children: "Shipping" }),
+                  /* @__PURE__ */ jsx13("td", { align: "right", style: { padding: "3px 0" }, children: grandTotalGbp > 500 ? "Free UK Priority (over \xA3500)" : "Calculated at checkout" })
+                ] }),
+                /* @__PURE__ */ jsxs13("tr", { children: [
+                  /* @__PURE__ */ jsx13(
+                    "td",
+                    {
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "15px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.ink
+                      },
+                      children: "Estimated Total (GBP)"
+                    }
+                  ),
+                  /* @__PURE__ */ jsx13(
+                    "td",
+                    {
+                      align: "right",
+                      style: {
+                        padding: "10px 0 0",
+                        borderTop: `1px solid ${EMAIL_BRAND.border}`,
+                        fontSize: "16px",
+                        fontWeight: 700,
+                        color: EMAIL_BRAND.primary
+                      },
+                      children: fmt3(grandTotalGbp)
+                    }
+                  )
+                ] })
+              ] })
+            }
+          )
+        ] }),
+        buyerNotes ? /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.mutedParagraph, children: [
+          /* @__PURE__ */ jsx13("strong", { children: "Notes:" }),
+          " ",
+          buyerNotes
+        ] }) : null,
+        /* @__PURE__ */ jsxs13(Text13, { style: EMAIL_STYLES.mutedParagraph, children: [
+          "Prices valid until ",
+          /* @__PURE__ */ jsx13("strong", { children: validUntilFormatted }),
+          " (subject to stock availability). Pay with Cryptocurrency at checkout for an extra ",
+          /* @__PURE__ */ jsx13("strong", { children: "5% OFF" }),
+          "."
+        ] }),
+        /* @__PURE__ */ jsx13(Section13, { style: { marginTop: "16px" }, children: /* @__PURE__ */ jsx13(Button11, { href: resumeUrl, style: EMAIL_STYLES.primaryButton, children: "Resume Your Wholesale Order" }) })
+      ]
+    }
+  );
+}
+
+// src/server/email/emailService.ts
+var memoryOutboxStore = /* @__PURE__ */ new Map();
+async function renderTemplateToHtmlAndText(templateId, props) {
+  let element;
+  switch (templateId) {
+    case "contact-support-notification":
+      element = React.createElement(
+        ContactSupportNotificationEmail,
+        props
+      );
+      break;
+    case "contact-customer-acknowledgement":
+      element = React.createElement(
+        ContactCustomerAcknowledgementEmail,
+        props
+      );
+      break;
+    case "order-customer-confirmation":
+      element = React.createElement(
+        OrderCustomerConfirmationEmail,
+        props
+      );
+      break;
+    case "order-admin-notification":
+      element = React.createElement(
+        OrderAdminNotificationEmail,
+        props
+      );
+      break;
+    case "order-status-update":
+      element = React.createElement(
+        OrderStatusUpdateEmail,
+        props
+      );
+      break;
+    case "wholesale-proforma-invoice":
+      element = React.createElement(
+        WholesaleProformaInvoiceEmail,
+        props
+      );
+      break;
+    case "newsletter-confirmation":
+      element = React.createElement(
+        NewsletterConfirmationEmail,
+        props
+      );
+      break;
+    case "newsletter-admin-notification":
+      element = React.createElement(
+        NewsletterAdminNotificationEmail,
+        props
+      );
+      break;
+    case "password-reset":
+      element = React.createElement(
+        PasswordResetEmail,
+        props
+      );
+      break;
+    case "email-verification":
+      element = React.createElement(
+        EmailVerificationEmail,
+        props
+      );
+      break;
+    case "admin-product-review":
+      element = React.createElement(
+        AdminProductReviewEmail,
+        props
+      );
+      break;
+    case "admin-account-notification":
+      element = React.createElement(
+        AdminAccountNotificationEmail,
+        props
+      );
+      break;
+  }
+  const [html, text2] = await Promise.all([
+    render(element),
+    render(element, { plainText: true })
+  ]);
+  return { html, text: text2 };
+}
+async function findOutboxByEventId(eventId, useMemoryOnly) {
+  const db = useMemoryOnly ? null : getDb();
+  if (!db) {
+    return memoryOutboxStore.get(eventId) ?? null;
+  }
+  const rows = await db.select().from(emailOutbox).where(eq2(emailOutbox.eventId, eventId)).limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    eventId: row.eventId,
+    recipient: row.recipient,
+    sender: row.sender,
+    subject: row.subject,
+    templateId: row.templateId,
+    deliveryStatus: row.deliveryStatus,
+    resendMessageId: row.resendMessageId ?? null,
+    retryCount: row.retryCount,
+    failureReason: row.failureReason ?? null,
+    payload: row.payload,
+    persistedToDatabase: true,
+    lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null
+  };
+}
+async function upsertOutboxRecord(record, useMemoryOnly) {
+  const db = useMemoryOnly ? null : getDb();
+  if (!db) {
+    memoryOutboxStore.set(record.eventId, {
+      ...record,
+      persistedToDatabase: false,
+      lastAttemptAt: record.lastAttemptAt ? record.lastAttemptAt.toISOString() : null
+    });
+    return false;
+  }
+  await db.insert(emailOutbox).values({
+    eventId: record.eventId,
+    recipient: record.recipient,
+    sender: record.sender,
+    subject: record.subject,
+    templateId: record.templateId,
+    deliveryStatus: record.deliveryStatus,
+    resendMessageId: record.resendMessageId,
+    retryCount: record.retryCount,
+    failureReason: record.failureReason,
+    payload: record.payload,
+    lastAttemptAt: record.lastAttemptAt
+  }).onConflictDoUpdate({
+    target: emailOutbox.eventId,
+    set: {
+      deliveryStatus: record.deliveryStatus,
+      resendMessageId: record.resendMessageId,
+      retryCount: record.retryCount,
+      failureReason: record.failureReason,
+      lastAttemptAt: record.lastAttemptAt
+    }
+  });
+  return true;
+}
+async function dispatchTransactionalEmail(params, transportOptions) {
+  const useMemoryOnly = Boolean(transportOptions?.useMemoryOutboxForTest);
+  const existing = await findOutboxByEventId(params.eventId, useMemoryOnly);
+  if (existing && existing.deliveryStatus === "SENT") {
+    return {
+      eventId: existing.eventId,
+      deliveryStatus: "SENT",
+      resendMessageId: existing.resendMessageId,
+      deduplicated: true,
+      persistedToDatabase: existing.persistedToDatabase,
+      failureReason: null
+    };
+  }
+  const config = getEmailConfigStatus();
+  const senderAddress = config.emailFrom;
+  const senderClient = transportOptions?.senderOverride ?? getResendClient();
+  const priorRetries = existing?.retryCount ?? 0;
+  let rendered;
+  try {
+    rendered = await renderTemplateToHtmlAndText(params.templateId, params.templateProps);
+  } catch (renderErr) {
+    const reason = renderErr instanceof Error ? renderErr.message : "Email template rendering failed.";
+    const persisted2 = await upsertOutboxRecord(
+      {
+        eventId: params.eventId,
+        recipient: params.recipient,
+        sender: senderAddress,
+        subject: params.subject,
+        templateId: params.templateId,
+        deliveryStatus: "FAILED",
+        resendMessageId: null,
+        retryCount: priorRetries + 1,
+        failureReason: reason,
+        payload: params.templateProps,
+        lastAttemptAt: /* @__PURE__ */ new Date()
+      },
+      useMemoryOnly
+    );
+    return {
+      eventId: params.eventId,
+      deliveryStatus: "FAILED",
+      resendMessageId: null,
+      deduplicated: false,
+      persistedToDatabase: persisted2,
+      failureReason: reason
+    };
+  }
+  let persisted = await upsertOutboxRecord(
+    {
+      eventId: params.eventId,
+      recipient: params.recipient,
+      sender: senderAddress,
+      subject: params.subject,
+      templateId: params.templateId,
+      deliveryStatus: "QUEUED",
+      resendMessageId: existing?.resendMessageId ?? null,
+      retryCount: priorRetries,
+      failureReason: null,
+      payload: params.templateProps,
+      lastAttemptAt: /* @__PURE__ */ new Date()
+    },
+    useMemoryOnly
+  );
+  if (!senderClient) {
+    const reason = config.reasonIfDisabled ?? "Resend email transport is not configured.";
+    persisted = await upsertOutboxRecord(
+      {
+        eventId: params.eventId,
+        recipient: params.recipient,
+        sender: senderAddress,
+        subject: params.subject,
+        templateId: params.templateId,
+        deliveryStatus: "SKIPPED_UNCONFIGURED",
+        resendMessageId: null,
+        retryCount: priorRetries,
+        failureReason: reason,
+        payload: params.templateProps,
+        lastAttemptAt: /* @__PURE__ */ new Date()
+      },
+      useMemoryOnly
+    );
+    return {
+      eventId: params.eventId,
+      deliveryStatus: "SKIPPED_UNCONFIGURED",
+      resendMessageId: null,
+      deduplicated: false,
+      persistedToDatabase: persisted,
+      failureReason: reason
+    };
+  }
+  try {
+    const response = await senderClient.emails.send(
+      {
+        from: senderAddress,
+        to: params.recipient,
+        subject: params.subject,
+        html: rendered.html,
+        text: rendered.text,
+        replyTo: params.replyTo,
+        attachments: params.attachments
+      },
+      { idempotencyKey: params.eventId }
+    );
+    if (response.error) {
+      const failureReason = response.error.message || "Resend API rejected delivery request.";
+      persisted = await upsertOutboxRecord(
+        {
+          eventId: params.eventId,
+          recipient: params.recipient,
+          sender: senderAddress,
+          subject: params.subject,
+          templateId: params.templateId,
+          deliveryStatus: "FAILED",
+          resendMessageId: null,
+          retryCount: priorRetries + 1,
+          failureReason,
+          payload: params.templateProps,
+          lastAttemptAt: /* @__PURE__ */ new Date()
+        },
+        useMemoryOnly
+      );
+      return {
+        eventId: params.eventId,
+        deliveryStatus: "FAILED",
+        resendMessageId: null,
+        deduplicated: false,
+        persistedToDatabase: persisted,
+        failureReason
+      };
+    }
+    const messageId = response.data?.id ?? null;
+    persisted = await upsertOutboxRecord(
+      {
+        eventId: params.eventId,
+        recipient: params.recipient,
+        sender: senderAddress,
+        subject: params.subject,
+        templateId: params.templateId,
+        deliveryStatus: "SENT",
+        resendMessageId: messageId,
+        retryCount: priorRetries,
+        failureReason: null,
+        payload: params.templateProps,
+        lastAttemptAt: /* @__PURE__ */ new Date()
+      },
+      useMemoryOnly
+    );
+    return {
+      eventId: params.eventId,
+      deliveryStatus: "SENT",
+      resendMessageId: messageId,
+      deduplicated: false,
+      persistedToDatabase: persisted,
+      failureReason: null
+    };
+  } catch (err) {
+    const failureReason = err instanceof Error ? err.message : "Unexpected Resend transport error.";
+    persisted = await upsertOutboxRecord(
+      {
+        eventId: params.eventId,
+        recipient: params.recipient,
+        sender: senderAddress,
+        subject: params.subject,
+        templateId: params.templateId,
+        deliveryStatus: "FAILED",
+        resendMessageId: null,
+        retryCount: priorRetries + 1,
+        failureReason,
+        payload: params.templateProps,
+        lastAttemptAt: /* @__PURE__ */ new Date()
+      },
+      useMemoryOnly
+    );
+    return {
+      eventId: params.eventId,
+      deliveryStatus: "FAILED",
+      resendMessageId: null,
+      deduplicated: false,
+      persistedToDatabase: persisted,
+      failureReason
+    };
+  }
+}
+async function retryFailedOutboxEmails(transportOptions) {
+  const maxRetries = transportOptions?.maxRetries ?? 3;
+  const targetEventId = transportOptions?.eventId?.trim();
+  const useMemoryOnly = Boolean(transportOptions?.useMemoryOutboxForTest);
+  const db = useMemoryOnly ? null : getDb();
+  let candidates = [];
+  if (!db) {
+    candidates = Array.from(memoryOutboxStore.values()).filter(
+      (item) => (item.deliveryStatus === "FAILED" || item.deliveryStatus === "QUEUED") && item.retryCount < maxRetries && (!targetEventId || item.eventId === targetEventId)
+    );
+  } else {
+    const rows = await db.select().from(emailOutbox).where(inArray2(emailOutbox.deliveryStatus, ["FAILED", "QUEUED"]));
+    candidates = rows.filter(
+      (row) => row.retryCount < maxRetries && (!targetEventId || row.eventId === targetEventId)
+    ).map((row) => ({
+      eventId: row.eventId,
+      recipient: row.recipient,
+      sender: row.sender,
+      subject: row.subject,
+      templateId: row.templateId,
+      deliveryStatus: row.deliveryStatus,
+      resendMessageId: row.resendMessageId ?? null,
+      retryCount: row.retryCount,
+      failureReason: row.failureReason ?? null,
+      payload: row.payload,
+      persistedToDatabase: true,
+      lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null
+    }));
+  }
+  const results = [];
+  for (const candidate of candidates) {
+    const outcome = await dispatchTransactionalEmail(
+      {
+        eventId: candidate.eventId,
+        recipient: candidate.recipient,
+        subject: candidate.subject,
+        templateId: candidate.templateId,
+        templateProps: candidate.payload
+      },
+      transportOptions
+    );
+    results.push(outcome);
+  }
+  return results;
+}
+async function listOutboxRecords(options) {
+  const limit = Math.min(Math.max(options?.limit ?? 50, 1), 200);
+  const useMemoryOnly = Boolean(options?.useMemoryOutboxForTest);
+  const db = useMemoryOnly ? null : getDb();
+  if (!db) {
+    return Array.from(memoryOutboxStore.values()).slice(0, limit);
+  }
+  const rows = await db.select().from(emailOutbox).limit(limit);
+  return rows.map((row) => ({
+    eventId: row.eventId,
+    recipient: row.recipient,
+    sender: row.sender,
+    subject: row.subject,
+    templateId: row.templateId,
+    deliveryStatus: row.deliveryStatus,
+    resendMessageId: row.resendMessageId ?? null,
+    retryCount: row.retryCount,
+    failureReason: row.failureReason ?? null,
+    payload: row.payload,
+    persistedToDatabase: true,
+    lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null
+  }));
+}
+async function sendContactFormEmails(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const [supportNotification, customerAcknowledgement] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `contact-support:${params.referenceCode}`,
+        recipient: supportEmail,
+        subject: `[Shroom Bros UK Inquiry] ${params.topic} (${params.referenceCode})`,
+        templateId: "contact-support-notification",
+        replyTo: params.email,
+        templateProps: {
+          referenceCode: params.referenceCode,
+          senderName: params.name,
+          senderEmail: params.email,
+          topic: params.topic,
+          message: params.message
+        }
+      },
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `contact-ack:${params.referenceCode}`,
+        recipient: params.email,
+        subject: `We received your Shroom Bros UK inquiry (${params.referenceCode})`,
+        templateId: "contact-customer-acknowledgement",
+        replyTo: supportEmail,
+        templateProps: {
+          referenceCode: params.referenceCode,
+          customerName: params.name,
+          topic: params.topic,
+          message: params.message,
+          supportEmail
+        }
+      },
+      transportOptions
+    )
+  ]);
+  return { supportNotification, customerAcknowledgement };
+}
+async function sendOrderEmails(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const [adminNotification, customerConfirmation] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `order-admin:${params.orderReference}`,
+        recipient: supportEmail,
+        subject: `[New Order] ${params.orderReference} \u2014 \xA3${params.totalGbp.toFixed(2)} (${params.customerName})`,
+        templateId: "order-admin-notification",
+        replyTo: params.customerEmail,
+        templateProps: {
+          orderReference: params.orderReference,
+          orderCreatedAt: params.orderCreatedAt ?? (/* @__PURE__ */ new Date()).toISOString(),
+          customerName: params.customerName,
+          customerEmail: params.customerEmail,
+          customerPhone: params.customerPhone,
+          addressLine1: params.addressLine1,
+          city: params.city,
+          postcode: params.postcode,
+          country: params.country,
+          shippingMethod: params.shippingMethod,
+          shippingLabel: params.shippingLabel,
+          shippingGbp: params.shippingGbp,
+          subtotalGbp: params.subtotalGbp,
+          bulkSavingsGbp: params.bulkSavingsGbp ?? 0,
+          seasonalDiscountGbp: params.seasonalDiscountGbp ?? 0,
+          seasonalPromoLabel: params.seasonalPromoLabel ?? null,
+          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
+          totalGbp: params.totalGbp,
+          paymentMethod: params.paymentMethod,
+          items: params.items,
+          customerNotes: params.customerNotes ?? "",
+          excludeFromSocialProof: Boolean(params.excludeFromSocialProof)
+        }
+      },
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `order-customer:${params.orderReference}`,
+        recipient: params.customerEmail,
+        subject: `Order Confirmation \xB7 ${params.orderReference} \u2014 Shroom Bros UK`,
+        templateId: "order-customer-confirmation",
+        replyTo: supportEmail,
+        templateProps: {
+          orderReference: params.orderReference,
+          customerName: params.customerName,
+          customerEmail: params.customerEmail,
+          addressLine1: params.addressLine1,
+          city: params.city,
+          postcode: params.postcode,
+          country: params.country,
+          shippingLabel: params.shippingLabel,
+          shippingGbp: params.shippingGbp,
+          subtotalGbp: params.subtotalGbp,
+          cryptoDiscountGbp: params.cryptoDiscountGbp ?? 0,
+          totalGbp: params.totalGbp,
+          paymentMethod: params.paymentMethod,
+          items: params.items,
+          customerNotes: params.customerNotes ?? "",
+          supportEmail
+        }
+      },
+      transportOptions
+    )
+  ]);
+  return { adminNotification, customerConfirmation };
+}
+var ORDER_STATUS_SUBJECT_LABELS = {
+  PENDING_PAYMENT: "Pending Payment",
+  PAID: "Payment Confirmed",
+  PROCESSING: "Processing & Packing",
+  SHIPPED: "Shipped / Dispatched",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled"
+};
+async function sendOrderStatusUpdateEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const statusLabel = ORDER_STATUS_SUBJECT_LABELS[params.newStatus] ?? params.newStatus;
+  return dispatchTransactionalEmail(
+    {
+      eventId: `order-status:${params.orderReference}:${params.newStatus}:${Date.now()}`,
+      recipient: params.customerEmail,
+      subject: `Order ${params.orderReference} Update: ${statusLabel} \u2014 Shroom Bros UK`,
+      templateId: "order-status-update",
+      replyTo: supportEmail,
+      templateProps: {
+        orderReference: params.orderReference,
+        customerName: params.customerName,
+        previousStatus: params.previousStatus,
+        newStatus: params.newStatus,
+        shippingLabel: params.shippingLabel,
+        trackingNumber: params.trackingNumber ?? "",
+        addressSummary: params.addressSummary,
+        totalGbp: params.totalGbp,
+        supportEmail
+      }
+    },
+    transportOptions
+  );
+}
+async function sendWholesaleProformaInvoiceEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const attachments = params.pdfBuffer && params.pdfFilename ? [{ filename: params.pdfFilename, content: params.pdfBuffer }] : void 0;
+  const buyerDispatch = await dispatchTransactionalEmail(
+    {
+      eventId: `wholesale-invoice-buyer:${params.invoiceNumber}`,
+      recipient: params.buyerEmail,
+      subject: `Your proforma invoice ${params.invoiceNumber} from Shroom Bros UK`,
+      templateId: "wholesale-proforma-invoice",
+      replyTo: supportEmail,
+      attachments,
+      templateProps: {
+        ...params,
+        pdfBuffer: void 0,
+        audience: "customer",
+        supportEmail
+      }
+    },
+    transportOptions
+  );
+  let adminDispatch;
+  if (params.copyToStore) {
+    adminDispatch = await dispatchTransactionalEmail(
+      {
+        eventId: `wholesale-invoice-admin:${params.invoiceNumber}`,
+        recipient: supportEmail,
+        subject: `[Wholesale Invoice Lead] ${params.invoiceNumber} \u2014 \xA3${params.grandTotalGbp.toFixed(2)}`,
+        templateId: "wholesale-proforma-invoice",
+        replyTo: params.buyerEmail,
+        attachments,
+        templateProps: {
+          ...params,
+          pdfBuffer: void 0,
+          audience: "admin",
+          supportEmail
+        }
+      },
+      transportOptions
+    );
+  }
+  return { buyerDispatch, adminDispatch };
+}
+async function sendNewsletterConfirmationEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  const [customerCopy] = await Promise.all([
+    dispatchTransactionalEmail(
+      {
+        eventId: `newsletter-confirm:${params.subscriberId}`,
+        recipient: params.email,
+        subject: "Shroom Bros UK \u2014 Newsletter Subscription Confirmed",
+        templateId: "newsletter-confirmation",
+        replyTo: supportEmail,
+        templateProps: {
+          subscriberEmail: params.email,
+          unsubscribeUrl: params.unsubscribeUrl,
+          supportEmail
+        }
+      },
+      transportOptions
+    ),
+    dispatchTransactionalEmail(
+      {
+        eventId: `newsletter-admin:${params.subscriberId}`,
+        recipient: supportEmail,
+        subject: `[New Subscriber] ${params.email}`,
+        templateId: "newsletter-admin-notification",
+        replyTo: params.email,
+        templateProps: {
+          subscriberEmail: params.email,
+          consentSource: params.consentSource ?? "storefront",
+          subscribedAt: (/* @__PURE__ */ new Date()).toISOString()
+        }
+      },
+      transportOptions
+    )
+  ]);
+  return customerCopy;
+}
+async function sendPasswordResetEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  return dispatchTransactionalEmail(
+    {
+      eventId: `password-reset:${params.userId}:${params.tokenSuffix}`,
+      recipient: params.email,
+      subject: "Reset your Shroom Bros UK password",
+      templateId: "password-reset",
+      replyTo: supportEmail,
+      templateProps: {
+        recipientName: params.recipientName,
+        resetUrl: params.resetUrl,
+        supportEmail
+      }
+    },
+    transportOptions
+  );
+}
+async function sendEmailVerificationEmail(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  return dispatchTransactionalEmail(
+    {
+      eventId: `email-verify:${params.userId}:${params.tokenSuffix}`,
+      recipient: params.email,
+      subject: "Verify your Shroom Bros UK email address",
+      templateId: "email-verification",
+      replyTo: supportEmail,
+      templateProps: {
+        recipientName: params.recipientName,
+        verificationUrl: params.verificationUrl,
+        supportEmail
+      }
+    },
+    transportOptions
+  );
+}
+async function sendAdminProductReviewNotification(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  return dispatchTransactionalEmail(
+    {
+      eventId: `admin-review:${params.auditEventId}`,
+      recipient: params.recipientEmail ?? supportEmail,
+      subject: `[Governance] ${params.sku} transitioned to ${params.toState}`,
+      templateId: "admin-product-review",
+      templateProps: {
+        productId: params.productId,
+        productName: params.productName,
+        sku: params.sku,
+        action: params.action,
+        fromState: params.fromState,
+        toState: params.toState,
+        actorRole: params.actorRole,
+        reason: params.reason
+      }
+    },
+    transportOptions
+  );
+}
+async function sendAdminAccountNotification(params, transportOptions) {
+  const { supportEmail } = getEmailConfigStatus();
+  return dispatchTransactionalEmail(
+    {
+      eventId: `admin-account:${params.eventKey}`,
+      recipient: supportEmail,
+      subject: `[RBAC] Staff role updated for ${params.targetEmail}`,
+      templateId: "admin-account-notification",
+      templateProps: {
+        targetEmail: params.targetEmail,
+        assignedRole: params.assignedRole,
+        assignedByEmail: params.assignedByEmail,
+        timestamp: params.timestamp
+      }
+    },
+    transportOptions
+  );
+}
+
+// src/server/auth.ts
+function cleanEnvValue2(raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+function isAuthSecretConfigured() {
+  const secret = cleanEnvValue2(process.env.BETTER_AUTH_SECRET);
+  return secret.length >= 32 && !secret.includes("MY_BETTER_AUTH_SECRET") && !secret.includes("REPLACE_WITH");
+}
+function isDeployedVercelRuntime() {
+  return process.env.VERCEL === "1" || process.env.VERCEL_ENV === "preview" || process.env.VERCEL_ENV === "production";
+}
+function normalizeOriginCandidate(raw, isHostOnly = false) {
+  const trimmed = cleanEnvValue2(raw);
+  if (!trimmed || trimmed.startsWith("MY_") || trimmed.includes("REPLACE_WITH")) {
+    return null;
+  }
+  const withScheme = !/^https?:\/\//i.test(trimmed) && (isHostOnly || !trimmed.includes("://")) ? `https://${trimmed}` : trimmed;
+  try {
+    return new URL(withScheme).origin;
+  } catch {
+    return null;
+  }
+}
+function resolveBetterAuthBaseUrl() {
+  const explicitAuth = normalizeOriginCandidate(process.env.BETTER_AUTH_URL);
+  if (explicitAuth) return explicitAuth;
+  const explicitApp = normalizeOriginCandidate(process.env.APP_URL);
+  if (explicitApp) return explicitApp;
+  const vercelUrl = normalizeOriginCandidate(process.env.VERCEL_URL, true);
+  if (vercelUrl) return vercelUrl;
+  if (isDeployedVercelRuntime()) {
+    return "https://shroombros.uk";
+  }
+  return "http://localhost:3000";
+}
+function getAuthReadinessStatus() {
+  const databaseConfigured = isDatabaseConfigured();
+  const secretConfigured = isAuthSecretConfigured();
+  const baseUrl = resolveBetterAuthBaseUrl();
+  const invalidLocalhostOnVercel = isDeployedVercelRuntime() && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(baseUrl);
+  const configured = databaseConfigured && secretConfigured && !invalidLocalhostOnVercel;
+  let reasonIfDisabled;
+  if (!databaseConfigured) {
+    reasonIfDisabled = "Neon DATABASE_URL is not configured.";
+  } else if (!secretConfigured) {
+    reasonIfDisabled = "BETTER_AUTH_SECRET (minimum 32 characters) is not configured.";
+  } else if (invalidLocalhostOnVercel) {
+    reasonIfDisabled = "BETTER_AUTH_URL / APP_URL must not point to localhost in a deployed Vercel environment.";
+  }
+  return {
+    provider: "better-auth",
+    configured,
+    databaseConfigured,
+    secretConfigured,
+    baseUrl,
+    reasonIfDisabled
+  };
+}
+function buildAuthInstance() {
+  const db = getDb();
+  const readiness = getAuthReadinessStatus();
+  if (!db || !readiness.configured) {
+    return null;
+  }
+  const baseURL = readiness.baseUrl;
+  const isProd = process.env.NODE_ENV === "production";
+  const useHttpsCookies = isProd || baseURL.startsWith("https://");
+  const trustedOriginsSet = /* @__PURE__ */ new Set([
+    baseURL,
+    "https://www.shroombros.uk",
+    "https://shroombros.uk"
+  ]);
+  if (!isDeployedVercelRuntime() && !isProd) {
+    trustedOriginsSet.add("http://localhost:3000");
+    trustedOriginsSet.add("http://127.0.0.1:3000");
+  }
+  for (const [candidate, hostOnly] of [
+    [process.env.APP_URL, false],
+    [process.env.BETTER_AUTH_URL, false],
+    [process.env.VERCEL_URL, true],
+    [process.env.VERCEL_BRANCH_URL, true]
+  ]) {
+    const origin = normalizeOriginCandidate(candidate, hostOnly);
+    if (origin) {
+      trustedOriginsSet.add(origin);
+    }
+  }
+  return betterAuth({
+    appName: "Shroom Bros UK",
+    baseURL,
+    basePath: "/api/auth",
+    secret: cleanEnvValue2(process.env.BETTER_AUTH_SECRET),
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      schema: schema_exports,
+      usePlural: true
+    }),
+    trustedOrigins: Array.from(trustedOriginsSet),
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      minPasswordLength: 10,
+      maxPasswordLength: 128,
+      async sendResetPassword({ user, url, token }) {
+        await sendPasswordResetEmail({
+          userId: user.id,
+          email: user.email,
+          recipientName: user.name || user.email,
+          resetUrl: url,
+          tokenSuffix: token.slice(-12)
+        });
+      }
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: false,
+      expiresIn: 60 * 60,
+      async sendVerificationEmail({ user, url, token }) {
+        await sendEmailVerificationEmail({
+          userId: user.id,
+          email: user.email,
+          recipientName: user.name || user.email,
+          verificationUrl: url,
+          tokenSuffix: token.slice(-12)
+        });
+      }
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 7,
+      updateAge: 60 * 60 * 24
+    },
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ["x-vercel-forwarded-for", "x-forwarded-for", "x-real-ip"]
+      },
+      useSecureCookies: useHttpsCookies,
+      defaultCookieAttributes: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/"
+      }
+    }
+  });
+}
+var globalAuthCache = globalThis;
+function getBetterAuth() {
+  if (!isDatabaseConfigured() || !isAuthSecretConfigured()) {
+    return null;
+  }
+  if (!globalAuthCache.__sbBetterAuth) {
+    const instance = buildAuthInstance();
+    if (!instance) return null;
+    globalAuthCache.__sbBetterAuth = instance;
+  }
+  return globalAuthCache.__sbBetterAuth;
+}
+async function resolveServerAuthSession(nodeHeaders) {
+  const auth = getBetterAuth();
+  const db = getDb();
+  if (!auth || !db) {
+    return null;
+  }
+  const sessionResult = await auth.api.getSession({
+    headers: fromNodeHeaders(nodeHeaders)
+  });
+  if (!sessionResult || !sessionResult.user || !sessionResult.session) {
+    return null;
+  }
+  const roleRows = await db.select({ role: staffRoles.role }).from(staffRoles).where(and2(eq3(staffRoles.userId, sessionResult.user.id), eq3(staffRoles.active, true))).limit(1);
+  const resolvedRole = roleRows[0]?.role ?? "CUSTOMER";
+  return {
+    userId: sessionResult.user.id,
+    email: sessionResult.user.email,
+    name: sessionResult.user.name,
+    emailVerified: Boolean(sessionResult.user.emailVerified),
+    role: resolvedRole,
+    sessionId: sessionResult.session.id
+  };
+}
+async function assignStaffRoleInDb(params) {
+  const db = getDb();
+  if (!db) {
+    return { ok: false, statusCode: 503, error: "Database is not configured." };
+  }
+  const cleanEmail = params.targetEmail.trim().toLowerCase();
+  const now = /* @__PURE__ */ new Date();
+  const txResult = await db.transaction(async (tx) => {
+    const userRows = await tx.select({ id: users.id, email: users.email, name: users.name }).from(users).where(eq3(users.email, cleanEmail)).limit(1);
+    const targetUser = userRows[0];
+    if (!targetUser) {
+      return {
+        ok: false,
+        statusCode: 404,
+        error: `No registered Better Auth user found for ${cleanEmail}.`
+      };
+    }
+    const currentRoleRows = await tx.select().from(staffRoles).where(eq3(staffRoles.userId, targetUser.id)).limit(1);
+    const existingRole = currentRoleRows[0];
+    const isCurrentlyActiveOwner = existingRole?.role === "OWNER_ADMIN" && existingRole.active === true;
+    const wouldRemoveOwnerPrivilege = isCurrentlyActiveOwner && (!params.active || params.role !== "OWNER_ADMIN");
+    if (wouldRemoveOwnerPrivilege) {
+      const [{ ownerCount }] = await tx.select({ ownerCount: sql3`count(*)::int` }).from(staffRoles).where(and2(eq3(staffRoles.role, "OWNER_ADMIN"), eq3(staffRoles.active, true)));
+      if ((ownerCount ?? 0) <= 1) {
+        return {
+          ok: false,
+          statusCode: 409,
+          error: "Cannot revoke or demote the last active OWNER_ADMIN without provisioning another active OWNER_ADMIN first."
+        };
+      }
+    }
+    await tx.insert(staffRoles).values({
+      userId: targetUser.id,
+      role: params.role,
+      assignedByUserId: params.assignedByUserId,
+      active: params.active,
+      assignedAt: now,
+      updatedAt: now
+    }).onConflictDoUpdate({
+      target: staffRoles.userId,
+      set: {
+        role: params.role,
+        assignedByUserId: params.assignedByUserId,
+        active: params.active,
+        updatedAt: now
+      }
+    });
+    await tx.insert(governanceAuditLog).values({
+      entityType: "STAFF",
+      entityLabel: targetUser.email,
+      productId: null,
+      actorUserId: params.assignedByUserId,
+      actorEmail: params.assignedByEmail,
+      actorRole: "OWNER_ADMIN",
+      action: params.active ? "STAFF_ROLE_UPDATED" : "STAFF_ACCESS_DEACTIVATED",
+      fromState: null,
+      toState: null,
+      reason: params.reason?.trim() || `Owner updated role for ${targetUser.email} to ${params.role} (active=${params.active}).`,
+      revisionSnapshot: {
+        targetUserId: targetUser.id,
+        targetEmail: targetUser.email,
+        previousRole: existingRole?.role ?? "CUSTOMER",
+        previousActive: existingRole?.active ?? false,
+        newRole: params.role,
+        newActive: params.active
+      }
+    });
+    return { ok: true, targetUser };
+  });
+  if (!txResult.ok) {
+    return txResult;
+  }
+  let emailNotificationStatus = "SKIPPED_UNCONFIGURED";
+  try {
+    const emailOutcome = await sendAdminAccountNotification({
+      eventKey: `${txResult.targetUser.id}:${params.role}:${now.toISOString()}`,
+      targetEmail: txResult.targetUser.email,
+      assignedRole: params.active ? params.role : `${params.role} (REVOKED)`,
+      assignedByEmail: params.assignedByEmail,
+      timestamp: now.toISOString()
+    });
+    emailNotificationStatus = emailOutcome.deliveryStatus;
+  } catch {
+    emailNotificationStatus = "FAILED";
+  }
+  return { ok: true, statusCode: 200, emailNotificationStatus };
+}
+async function listStaffRolesFromDb() {
+  const db = getDb();
+  if (!db) {
+    throw new Error("DATABASE_NOT_CONFIGURED");
+  }
+  const rows = await db.select({
+    userId: staffRoles.userId,
+    email: users.email,
+    name: users.name,
+    role: staffRoles.role,
+    active: staffRoles.active,
+    assignedAt: staffRoles.assignedAt
+  }).from(staffRoles).innerJoin(users, eq3(staffRoles.userId, users.id));
+  return rows.map((row) => ({
+    userId: row.userId,
+    email: row.email,
+    name: row.name,
+    role: row.role,
+    active: row.active,
+    assignedAt: row.assignedAt.toISOString()
+  }));
+}
+
+// src/server/authRbac.ts
+var ALL_USER_ROLES = /* @__PURE__ */ new Set([
+  "OWNER_ADMIN",
+  "COMPLIANCE_REVIEWER",
+  "CATALOGUE_MANAGER",
+  "CUSTOMER"
+]);
+var betterAuthSessionResolver = {
+  isAuthActive() {
+    return getAuthReadinessStatus().configured;
+  },
+  async resolvePrincipal(req) {
+    const session = await resolveServerAuthSession(req.headers);
+    if (!session) {
+      return null;
+    }
+    return {
+      uid: session.userId,
+      email: session.email,
+      name: session.name,
+      role: session.role,
+      sessionVerifiedByServer: true
+    };
+  }
+};
+function requireServerRoles(allowedRoles, resolver = betterAuthSessionResolver) {
+  const allowedSet = new Set(allowedRoles);
+  return async (req, res, next) => {
+    try {
+      if (!resolver.isAuthActive()) {
+        res.status(401).json({
+          error: "Authentication required.",
+          code: "AUTH_NOT_ACTIVE_FAIL_CLOSED",
+          message: "Governance and privileged endpoints fail closed until Better Auth and Neon PostgreSQL RBAC are configured."
+        });
+        return;
+      }
+      const principal = await resolver.resolvePrincipal(req);
+      if (!principal || !principal.sessionVerifiedByServer) {
+        res.status(401).json({
+          error: "Authenticated staff session required.",
+          code: "UNAUTHORIZED"
+        });
+        return;
+      }
+      if (!ALL_USER_ROLES.has(principal.role) || !allowedSet.has(principal.role)) {
+        res.status(403).json({
+          error: "Insufficient permissions for this resource.",
+          code: "FORBIDDEN"
+        });
+        return;
+      }
+      req.principal = principal;
+      next();
+    } catch {
+      res.status(401).json({
+        error: "Authentication verification failed.",
+        code: "UNAUTHORIZED"
+      });
+    }
+  };
+}
+
+// src/server/env.ts
+import fs from "fs";
+import path from "path";
+function stripSurroundingQuotes(raw) {
+  const trimmed = raw?.trim() ?? "";
+  if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2 || trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2) {
+    return trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+function parseOptionalHttpOrigin(rawValue, varName, isVercel) {
+  const cleaned = stripSurroundingQuotes(rawValue);
+  if (!cleaned || cleaned === "MY_APP_URL" || cleaned.startsWith("MY_") || cleaned.includes("REPLACE_WITH")) {
+    return null;
+  }
+  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  try {
+    const parsedUrl = new URL(withScheme);
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+      if (isVercel) {
+        console.warn(`[env] Ignoring invalid ${varName} protocol "${parsedUrl.protocol}".`);
+        return null;
+      }
+      throw new Error(`Invalid ${varName} protocol "${parsedUrl.protocol}". Use http: or https:.`);
+    }
+    return parsedUrl.origin;
+  } catch (err) {
+    if (isVercel) {
+      console.warn(`[env] Ignoring malformed ${varName} "${cleaned}".`);
+      return null;
+    }
+    if (err instanceof Error && err.message.startsWith("Invalid ")) throw err;
+    throw new Error(`Invalid ${varName} "${cleaned}". Expected a valid http(s) URL.`);
+  }
+}
+function validateServerEnv(options) {
+  const isVercel = process.env.VERCEL === "1" || Boolean(process.env.VERCEL_ENV);
+  const rawNodeEnv = stripSurroundingQuotes(process.env.NODE_ENV) || "development";
+  const nodeEnv = rawNodeEnv === "production" || rawNodeEnv === "test" || rawNodeEnv === "development" ? rawNodeEnv : isVercel ? "production" : (() => {
+    throw new Error(
+      `Invalid NODE_ENV "${rawNodeEnv}". Expected "development", "production", or "test".`
+    );
+  })();
+  const rawPort = stripSurroundingQuotes(process.env.PORT) || "3000";
+  const parsedPort = Number(rawPort);
+  const port = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : isVercel ? 3e3 : (() => {
+    throw new Error(`Invalid PORT "${rawPort}". Expected an integer between 1 and 65535.`);
+  })();
+  const appOrigin = parseOptionalHttpOrigin(process.env.APP_URL, "APP_URL", isVercel);
+  const betterAuthOrigin = parseOptionalHttpOrigin(
+    process.env.BETTER_AUTH_URL,
+    "BETTER_AUTH_URL",
+    isVercel
+  );
+  const isProduction = nodeEnv === "production";
+  if (options?.requireStandaloneDist && isProduction && !isVercel && options.projectRootDir) {
+    const distDir = path.resolve(options.projectRootDir, "dist");
+    const distIndex = path.join(distDir, "index.html");
+    if (!fs.existsSync(distIndex)) {
+      throw new Error(
+        `Missing production frontend build at "${distIndex}". Run "npm run build" before starting standalone server.`
+      );
+    }
+  }
+  return {
+    port,
+    nodeEnv,
+    isProduction,
+    isVercel,
+    appOrigin,
+    betterAuthOrigin
+  };
+}
+
+// src/server/rateLimit.ts
+var rateLimitStores = /* @__PURE__ */ new Map();
+function extractClientIp(req) {
+  const forwarded = req.header("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.ip || req.socket?.remoteAddress || "unknown";
+}
+function createRateLimitMiddleware(options) {
+  let store = rateLimitStores.get(options.bucketName);
+  if (!store) {
+    store = /* @__PURE__ */ new Map();
+    rateLimitStores.set(options.bucketName, store);
+  }
+  return (req, res, next) => {
+    const clientIp = extractClientIp(req);
+    const now = Date.now();
+    const cutoff = now - options.windowMs;
+    const bucket = store.get(clientIp) ?? { timestamps: [] };
+    bucket.timestamps = bucket.timestamps.filter((ts) => ts > cutoff);
+    res.setHeader("X-RateLimit-Limit", String(options.maxRequests));
+    if (bucket.timestamps.length >= options.maxRequests) {
+      const oldest = bucket.timestamps[0] ?? now;
+      const retryAfterSec = Math.max(1, Math.ceil((oldest + options.windowMs - now) / 1e3));
+      res.setHeader("X-RateLimit-Remaining", "0");
+      res.setHeader("Retry-After", String(retryAfterSec));
+      res.status(429).json({
+        error: "Too many requests. Please wait before trying again.",
+        code: "RATE_LIMITED",
+        retryAfterSeconds: retryAfterSec
+      });
+      return;
+    }
+    bucket.timestamps.push(now);
+    store.set(clientIp, bucket);
+    res.setHeader(
+      "X-RateLimit-Remaining",
+      String(Math.max(0, options.maxRequests - bucket.timestamps.length))
+    );
+    next();
+  };
+}
+
+// src/server/repositories/adminRepository.ts
+import crypto3 from "crypto";
+import { and as and3, asc as asc2, desc as desc2, eq as eq4, gte, ilike as ilike2, inArray as inArray3, lte, or as or2, sql as sql4 } from "drizzle-orm";
+function assertDbConfigured() {
+  const db = getDb();
+  if (!db || !isDatabaseConfigured()) {
+    throw new Error("DATABASE_NOT_CONFIGURED");
+  }
+  return db;
+}
+async function getAdminOverviewMetrics() {
+  const db = assertDbConfigured();
+  const [stateCounts, invMetrics, recentRows, orderMetrics] = await Promise.all([
+    db.select({
+      workflowState: products.workflowState,
+      archived: products.archived,
+      count: sql4`count(*)::int`
+    }).from(products).groupBy(products.workflowState, products.archived),
+    db.select({
+      totalInventoryItems: sql4`count(*)::int`,
+      totalUnitsOnHand: sql4`coalesce(sum(${inventory.quantity}), 0)::int`,
+      lowStockProducts: sql4`count(*) filter (where ${inventory.trackInventory} = true and ${inventory.quantity} <= ${inventory.lowStockThreshold})::int`
+    }).from(inventory),
+    db.select().from(governanceAuditLog).orderBy(desc2(governanceAuditLog.createdAt)).limit(12),
+    db.select({
+      totalOrders: sql4`count(*)::int`,
+      pendingOrders: sql4`count(*) filter (where ${orders.status} in ('PENDING_PAYMENT', 'PAID', 'PROCESSING'))::int`,
+      totalRevenueGbp: sql4`coalesce(sum(${orders.totalGbp}) filter (where ${orders.status} <> 'CANCELLED'), 0)::float8`
+    }).from(orders).catch(() => [{ totalOrders: 0, pendingOrders: 0, totalRevenueGbp: 0 }])
+  ]);
+  let totalPublishedProducts = 0;
+  let draftProducts = 0;
+  let pendingProductReviews = 0;
+  let productsUnderReview = 0;
+  let approvedAwaitingPublication = 0;
+  let rejectedProducts = 0;
+  let suspendedProducts = 0;
+  let archivedProducts = 0;
+  for (const row of stateCounts) {
+    const c = Number(row.count) || 0;
+    if (row.archived) {
+      archivedProducts += c;
+      continue;
+    }
+    switch (row.workflowState) {
+      case "PUBLISHED":
+        totalPublishedProducts += c;
+        break;
+      case "PENDING_REVIEW":
+        pendingProductReviews += c;
+        draftProducts += c;
+        break;
+      case "NEEDS_MORE_INFORMATION":
+        draftProducts += c;
+        break;
+      case "UNDER_REVIEW":
+        productsUnderReview += c;
+        break;
+      case "APPROVED":
+        approvedAwaitingPublication += c;
+        break;
+      case "REJECTED":
+        rejectedProducts += c;
+        break;
+      case "SUSPENDED":
+        suspendedProducts += c;
+        break;
+    }
+  }
+  return {
+    metrics: {
+      totalPublishedProducts,
+      draftProducts,
+      pendingProductReviews,
+      productsUnderReview,
+      approvedAwaitingPublication,
+      rejectedProducts,
+      suspendedProducts,
+      archivedProducts,
+      totalInventoryItems: Number(invMetrics[0]?.totalInventoryItems ?? 0),
+      totalUnitsOnHand: Number(invMetrics[0]?.totalUnitsOnHand ?? 0),
+      lowStockProducts: Number(invMetrics[0]?.lowStockProducts ?? 0),
+      totalOrders: Number(orderMetrics[0]?.totalOrders ?? 0),
+      pendingOrders: Number(orderMetrics[0]?.pendingOrders ?? 0),
+      totalRevenueGbp: Math.round((Number(orderMetrics[0]?.totalRevenueGbp ?? 0) + Number.EPSILON) * 100) / 100
+    },
+    recentActivities: recentRows.map((row) => ({
+      id: row.id,
+      entityType: row.entityType,
+      entityLabel: row.entityLabel || row.productId || "System",
+      actorEmail: row.actorEmail || row.actorUserId || "system",
+      actorRole: row.actorRole,
+      action: row.action,
+      fromState: row.fromState,
+      toState: row.toState,
+      reason: row.reason,
+      createdAt: row.createdAt.toISOString()
+    }))
+  };
+}
+async function listAdminProducts(params) {
+  const db = assertDbConfigured();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [];
+  if (!params.includeArchived) {
+    conditions.push(eq4(products.archived, false));
+  }
+  if (params.categoryId && params.categoryId !== "ALL") {
+    conditions.push(eq4(products.categoryId, params.categoryId));
+  }
+  if (params.status && params.status !== "ALL") {
+    conditions.push(eq4(products.workflowState, params.status));
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    const expr = or2(ilike2(products.name, pattern), ilike2(products.sku, pattern));
+    if (expr) conditions.push(expr);
+  }
+  const whereClause = conditions.length > 0 ? and3(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql4`count(*)::int` }).from(products).where(whereClause);
+  const rows = await db.select({
+    product: products,
+    categoryName: productCategories.name,
+    categorySlug: productCategories.slug,
+    review: governanceReviews
+  }).from(products).innerJoin(productCategories, eq4(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq4(governanceReviews.productId, products.id)).where(whereClause).orderBy(desc2(products.updatedAt), asc2(products.name)).limit(params.limit).offset(offset);
+  if (rows.length === 0) {
+    return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
+  }
+  const ids = rows.map((r) => r.product.id);
+  const [imgRows, varRows, invRows] = await Promise.all([
+    db.select().from(productImages).where(inArray3(productImages.productId, ids)).orderBy(asc2(productImages.sortOrder)),
+    db.select().from(productVariants).where(inArray3(productVariants.productId, ids)).orderBy(asc2(productVariants.sortOrder)),
+    db.select().from(inventory).where(inArray3(inventory.productId, ids))
+  ]);
+  const invByVariant = new Map(invRows.map((i) => [i.variantId, i]));
+  const items = rows.map(({ product, categoryName, categorySlug, review }) => {
+    const imgs = imgRows.filter((i) => i.productId === product.id);
+    const vars = varRows.filter((v) => v.productId === product.id).map((v) => {
+      const inv = invByVariant.get(v.id);
+      return {
+        id: v.id,
+        sku: v.sku,
+        label: v.label,
+        optionName: v.optionName,
+        optionValue: v.optionValue,
+        priceGbp: v.priceGbp !== null ? Number(v.priceGbp) : null,
+        salePriceGbp: v.salePriceGbp !== null ? Number(v.salePriceGbp) : null,
+        quantity: inv?.quantity ?? 0,
+        lowStockThreshold: inv?.lowStockThreshold ?? 5,
+        availability: inv?.availability ?? v.availability
+      };
+    });
+    const totalStock = vars.reduce((sum, v) => sum + v.quantity, 0);
+    return {
+      id: product.id,
+      slug: product.slug,
+      sku: product.sku,
+      name: product.name,
+      brand: product.brand,
+      subtitle: product.subtitle,
+      description: product.description,
+      materialsAndComposition: product.materialsAndComposition,
+      categoryId: product.categoryId,
+      categoryName,
+      categorySlug,
+      priceGbp: product.priceGbp !== null ? Number(product.priceGbp) : null,
+      salePriceGbp: product.salePriceGbp !== null ? Number(product.salePriceGbp) : null,
+      enquiryOnly: product.enquiryOnly || product.priceGbp === null,
+      seoTitle: product.seoTitle,
+      seoDescription: product.seoDescription,
+      seoNoIndex: product.seoNoIndex,
+      workflowState: product.workflowState,
+      archived: product.archived,
+      featured: product.featured,
+      isDemo: product.isDemo,
+      totalStock,
+      images: imgs.map((i) => ({
+        id: i.id,
+        url: i.url,
+        alt: i.alt,
+        isPrimary: i.isPrimary
+      })),
+      variants: vars,
+      review: review ? {
+        legalEligibilityVerified: review.legalEligibilityVerified,
+        controlledSubstanceCleared: review.controlledSubstanceCleared,
+        reviewNotes: review.reviewNotes,
+        reviewedAt: review.reviewedAt?.toISOString() ?? null,
+        lastMaterialEditAt: review.lastMaterialEditAt?.toISOString() ?? null
+      } : null,
+      createdAt: product.createdAt.toISOString(),
+      updatedAt: product.updatedAt.toISOString()
+    };
+  });
+  return { items, total: Number(total ?? 0), page: params.page, limit: params.limit };
+}
+async function createAdminProduct(payload, actor) {
+  const db = assertDbConfigured();
+  const flagged = containsIntakeBlocklistedTerms(
+    `${payload.name} ${payload.materialsAndComposition} ${payload.description}`
+  );
+  if (flagged) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: `Controlled-substance term "${flagged}" is prohibited.`
+    };
+  }
+  return db.transaction(async (tx) => {
+    const [cat] = await tx.select().from(productCategories).where(eq4(productCategories.id, payload.categoryId)).limit(1);
+    if (!cat) {
+      return { ok: false, statusCode: 400, error: "Selected category does not exist." };
+    }
+    const dup = await tx.select({ id: products.id }).from(products).where(or2(eq4(products.sku, payload.sku), eq4(products.slug, payload.slug))).limit(1);
+    if (dup[0]) {
+      return {
+        ok: false,
+        statusCode: 409,
+        error: "A product with that SKU or slug already exists."
+      };
+    }
+    const shouldPublishNow = payload.publishNow && actor.role === "OWNER_ADMIN";
+    const initialWorkflow = shouldPublishNow ? "PUBLISHED" : "PENDING_REVIEW";
+    const now = /* @__PURE__ */ new Date();
+    const [inserted] = await tx.insert(products).values({
+      categoryId: payload.categoryId,
+      slug: payload.slug,
+      sku: payload.sku,
+      name: payload.name,
+      subtitle: payload.subtitle,
+      description: payload.description,
+      details: [payload.materialsAndComposition],
+      materialsAndComposition: payload.materialsAndComposition,
+      currency: "GBP",
+      priceGbp: payload.priceGbp !== null ? payload.priceGbp.toFixed(2) : null,
+      salePriceGbp: payload.salePriceGbp !== null ? payload.salePriceGbp.toFixed(2) : null,
+      enquiryOnly: payload.enquiryOnly || payload.priceGbp === null,
+      searchKeywords: [cat.name.toLowerCase(), payload.sku.toLowerCase()],
+      searchTags: [cat.name],
+      materialSummary: payload.materialsAndComposition.slice(0, 120),
+      searchableText: `${payload.name} ${payload.subtitle} ${payload.materialsAndComposition} ${cat.name}`,
+      seoTitle: payload.seoTitle,
+      seoDescription: payload.seoDescription,
+      seoNoIndex: !shouldPublishNow,
+      workflowState: initialWorkflow,
+      archived: false,
+      isDemo: false,
+      featured: payload.featured
+    }).returning();
+    for (let i = 0; i < payload.images.length; i++) {
+      const img = payload.images[i];
+      await tx.insert(productImages).values({
+        productId: inserted.id,
+        url: img.url,
+        alt: img.alt || payload.name,
+        aspectRatio: "4:3",
+        isPrimary: img.isPrimary || i === 0,
+        sortOrder: i
+      });
+    }
+    for (let i = 0; i < payload.variants.length; i++) {
+      const v = payload.variants[i];
+      const [insertedVar] = await tx.insert(productVariants).values({
+        productId: inserted.id,
+        sku: v.sku,
+        label: v.label,
+        optionName: v.optionName,
+        optionValue: v.optionValue,
+        priceGbp: v.priceGbp !== null ? v.priceGbp.toFixed(2) : null,
+        salePriceGbp: v.salePriceGbp !== null ? v.salePriceGbp.toFixed(2) : null,
+        availability: v.availability,
+        sortOrder: i
+      }).returning();
+      await tx.insert(inventory).values({
+        productId: inserted.id,
+        variantId: insertedVar.id,
+        quantity: v.quantity,
+        lowStockThreshold: v.lowStockThreshold,
+        trackInventory: true,
+        availability: v.availability
+      });
+    }
+    await tx.insert(governanceReviews).values({
+      productId: inserted.id,
+      reviewerUserId: shouldPublishNow ? actor.uid : null,
+      workflowState: initialWorkflow,
+      legalEligibilityVerified: shouldPublishNow,
+      controlledSubstanceCleared: shouldPublishNow,
+      reviewedAt: shouldPublishNow ? now : null,
+      reviewNotes: shouldPublishNow ? "Created and published directly by OWNER_ADMIN via Admin Catalogue." : "Created via Admin Product Catalogue; awaiting compliance review."
+    });
+    await tx.insert(governanceAuditLog).values({
+      entityType: "PRODUCT",
+      entityLabel: `${inserted.name} (${inserted.sku})`,
+      productId: inserted.id,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: shouldPublishNow ? "PRODUCT_CREATED_PUBLISHED" : "PRODUCT_CREATED",
+      fromState: initialWorkflow,
+      toState: initialWorkflow,
+      reason: payload.reason || (shouldPublishNow ? "Created and published new retail merchandise listing." : "Created new product draft in PENDING_REVIEW."),
+      revisionSnapshot: {
+        sku: inserted.sku,
+        slug: inserted.slug,
+        priceGbp: payload.priceGbp,
+        enquiryOnly: payload.enquiryOnly
+      }
+    });
+    return { ok: true, statusCode: 201, productId: inserted.id };
+  });
+}
+async function updateAdminProduct(productId, payload, actor) {
+  const db = assertDbConfigured();
+  const flagged = containsIntakeBlocklistedTerms(
+    `${payload.name} ${payload.materialsAndComposition} ${payload.description}`
+  );
+  if (flagged) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: `Controlled-substance term "${flagged}" is prohibited.`
+    };
+  }
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(products).where(eq4(products.id, productId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Product not found." };
+    }
+    const [cat] = await tx.select().from(productCategories).where(eq4(productCategories.id, payload.categoryId)).limit(1);
+    if (!cat) {
+      return { ok: false, statusCode: 400, error: "Selected category does not exist." };
+    }
+    const materialChanged = existing.name !== payload.name || existing.sku !== payload.sku || existing.categoryId !== payload.categoryId || existing.description !== payload.description || existing.materialsAndComposition !== payload.materialsAndComposition;
+    const wasApprovedOrPublished = existing.workflowState === "APPROVED" || existing.workflowState === "PUBLISHED";
+    const keepPublishedByOwner = actor.role === "OWNER_ADMIN" && payload.publishNow;
+    const mustResetToPending = materialChanged && wasApprovedOrPublished && !keepPublishedByOwner;
+    const nextState = keepPublishedByOwner ? "PUBLISHED" : mustResetToPending ? "PENDING_REVIEW" : existing.workflowState;
+    const now = /* @__PURE__ */ new Date();
+    await tx.update(products).set({
+      categoryId: payload.categoryId,
+      slug: payload.slug,
+      sku: payload.sku,
+      name: payload.name,
+      subtitle: payload.subtitle,
+      description: payload.description,
+      materialsAndComposition: payload.materialsAndComposition,
+      priceGbp: payload.priceGbp !== null ? payload.priceGbp.toFixed(2) : null,
+      salePriceGbp: payload.salePriceGbp !== null ? payload.salePriceGbp.toFixed(2) : null,
+      enquiryOnly: payload.enquiryOnly || payload.priceGbp === null,
+      seoTitle: payload.seoTitle,
+      seoDescription: payload.seoDescription,
+      seoNoIndex: nextState !== "PUBLISHED",
+      workflowState: nextState,
+      featured: payload.featured,
+      searchableText: `${payload.name} ${payload.subtitle} ${payload.materialsAndComposition} ${cat.name}`,
+      updatedAt: now
+    }).where(eq4(products.id, productId));
+    await tx.delete(productImages).where(eq4(productImages.productId, productId));
+    for (let i = 0; i < payload.images.length; i++) {
+      const img = payload.images[i];
+      await tx.insert(productImages).values({
+        productId,
+        url: img.url,
+        alt: img.alt || payload.name,
+        aspectRatio: "4:3",
+        isPrimary: img.isPrimary || i === 0,
+        sortOrder: i
+      });
+    }
+    const existingVars = await tx.select().from(productVariants).where(eq4(productVariants.productId, productId)).orderBy(asc2(productVariants.sortOrder));
+    const existingInvRows = await tx.select().from(inventory).where(eq4(inventory.productId, productId));
+    const existingVarById = new Map(existingVars.map((v) => [v.id, v]));
+    const existingVarBySku = new Map(existingVars.map((v) => [v.sku, v]));
+    const invByVariantId = new Map(existingInvRows.map((i) => [i.variantId, i]));
+    const keptVariantIds = /* @__PURE__ */ new Set();
+    const toProcess = payload.variants.map((v, idx) => {
+      const matched = (v.id ? existingVarById.get(v.id) : void 0) ?? existingVarBySku.get(v.sku);
+      if (matched) keptVariantIds.add(matched.id);
+      return { input: v, matched, idx };
+    });
+    const removedIds = existingVars.filter((ev) => !keptVariantIds.has(ev.id)).map((ev) => ev.id);
+    if (removedIds.length > 0) {
+      await tx.delete(productVariants).where(inArray3(productVariants.id, removedIds));
+    }
+    for (const { input, matched, idx } of toProcess) {
+      if (matched) {
+        await tx.update(productVariants).set({
+          sku: input.sku,
+          label: input.label,
+          optionName: input.optionName,
+          optionValue: input.optionValue,
+          priceGbp: input.priceGbp !== null ? input.priceGbp.toFixed(2) : null,
+          salePriceGbp: input.salePriceGbp !== null ? input.salePriceGbp.toFixed(2) : null,
+          availability: input.availability,
+          sortOrder: idx,
+          updatedAt: now
+        }).where(eq4(productVariants.id, matched.id));
+        const inv = invByVariantId.get(matched.id);
+        if (inv) {
+          await tx.update(inventory).set({
+            quantity: input.quantity,
+            availability: input.availability,
+            lowStockThreshold: input.lowStockThreshold,
+            updatedAt: now
+          }).where(eq4(inventory.id, inv.id));
+          if (inv.quantity !== input.quantity) {
+            await tx.insert(inventoryAdjustments).values({
+              inventoryId: inv.id,
+              productId,
+              variantId: matched.id,
+              sku: input.sku,
+              previousQuantity: inv.quantity,
+              quantityDelta: input.quantity - inv.quantity,
+              newQuantity: input.quantity,
+              reason: payload.reason || "Updated via product editor",
+              actorUserId: actor.uid,
+              actorEmail: actor.email
+            });
+          }
+        } else {
+          await tx.insert(inventory).values({
+            productId,
+            variantId: matched.id,
+            quantity: input.quantity,
+            lowStockThreshold: input.lowStockThreshold,
+            trackInventory: true,
+            availability: input.availability
+          });
+        }
+      } else {
+        const [insertedVar] = await tx.insert(productVariants).values({
+          productId,
+          sku: input.sku,
+          label: input.label,
+          optionName: input.optionName,
+          optionValue: input.optionValue,
+          priceGbp: input.priceGbp !== null ? input.priceGbp.toFixed(2) : null,
+          salePriceGbp: input.salePriceGbp !== null ? input.salePriceGbp.toFixed(2) : null,
+          availability: input.availability,
+          sortOrder: idx
+        }).returning();
+        await tx.insert(inventory).values({
+          productId,
+          variantId: insertedVar.id,
+          quantity: input.quantity,
+          lowStockThreshold: input.lowStockThreshold,
+          trackInventory: true,
+          availability: input.availability
+        });
+      }
+    }
+    if (mustResetToPending) {
+      await tx.update(governanceReviews).set({
+        workflowState: "PENDING_REVIEW",
+        legalEligibilityVerified: false,
+        lastMaterialEditAt: now,
+        reviewNotes: `Material fields (${MATERIAL_COMPLIANCE_FIELDS.join(", ")}) edited; re-review required.`,
+        updatedAt: now
+      }).where(eq4(governanceReviews.productId, productId));
+    }
+    await tx.insert(governanceAuditLog).values({
+      entityType: "PRODUCT",
+      entityLabel: `${payload.name} (${payload.sku})`,
+      productId,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: mustResetToPending ? "MATERIAL_EDIT_REQUIRES_REREVIEW" : "PRODUCT_UPDATED",
+      fromState: existing.workflowState,
+      toState: nextState,
+      reason: payload.reason || (mustResetToPending ? "Material compliance fields updated; product reset to PENDING_REVIEW." : "Updated product listing & variants."),
+      revisionSnapshot: {
+        previousName: existing.name,
+        newName: payload.name,
+        previousPriceGbp: existing.priceGbp !== null ? Number(existing.priceGbp) : null,
+        newPriceGbp: payload.priceGbp,
+        variantCount: payload.variants.length,
+        materialChanged
+      }
+    });
+    return {
+      ok: true,
+      statusCode: 200,
+      resetToPending: mustResetToPending,
+      workflowState: nextState
+    };
+  });
+}
+async function toggleAdminProductStatus(productId, active, reason, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(products).where(eq4(products.id, productId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Product not found." };
+    }
+    if (active) {
+      const flagged = containsIntakeBlocklistedTerms(
+        `${existing.name} ${existing.materialsAndComposition} ${existing.description}`
+      );
+      if (flagged) {
+        return {
+          ok: false,
+          statusCode: 400,
+          error: `Cannot activate product containing controlled-substance term "${flagged}".`
+        };
+      }
+    }
+    const now = /* @__PURE__ */ new Date();
+    const nextState = active ? "PUBLISHED" : "SUSPENDED";
+    await tx.update(products).set({
+      workflowState: nextState,
+      seoNoIndex: !active,
+      archived: false,
+      updatedAt: now
+    }).where(eq4(products.id, productId));
+    const [review] = await tx.select().from(governanceReviews).where(eq4(governanceReviews.productId, productId)).limit(1);
+    if (review) {
+      await tx.update(governanceReviews).set({
+        workflowState: nextState,
+        legalEligibilityVerified: active ? true : review.legalEligibilityVerified,
+        controlledSubstanceCleared: active ? true : review.controlledSubstanceCleared,
+        reviewedAt: active ? now : review.reviewedAt,
+        reviewNotes: reason,
+        updatedAt: now
+      }).where(eq4(governanceReviews.id, review.id));
+    } else {
+      await tx.insert(governanceReviews).values({
+        productId,
+        reviewerUserId: actor.uid,
+        workflowState: nextState,
+        legalEligibilityVerified: active,
+        controlledSubstanceCleared: active,
+        reviewedAt: active ? now : null,
+        reviewNotes: reason
+      });
+    }
+    await tx.insert(governanceAuditLog).values({
+      entityType: "PRODUCT",
+      entityLabel: `${existing.name} (${existing.sku})`,
+      productId,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: active ? "PUBLISHED" : "SUSPENDED",
+      fromState: existing.workflowState,
+      toState: nextState,
+      reason
+    });
+    return { ok: true, statusCode: 200, workflowState: nextState };
+  });
+}
+async function deleteAdminProduct(productId, reason, actor) {
+  if (actor.role !== "OWNER_ADMIN") {
+    return {
+      ok: false,
+      statusCode: 403,
+      error: "Only OWNER_ADMIN principals may permanently delete catalogue products."
+    };
+  }
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(products).where(eq4(products.id, productId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Product not found." };
+    }
+    await tx.insert(governanceAuditLog).values({
+      entityType: "PRODUCT",
+      entityLabel: `${existing.name} (${existing.sku})`,
+      productId: null,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "PRODUCT_DELETED",
+      fromState: existing.workflowState,
+      toState: null,
+      reason,
+      revisionSnapshot: {
+        deletedProductId: existing.id,
+        sku: existing.sku,
+        slug: existing.slug,
+        name: existing.name,
+        priceGbp: existing.priceGbp !== null ? Number(existing.priceGbp) : null
+      }
+    });
+    await tx.delete(products).where(eq4(products.id, productId));
+    return { ok: true, statusCode: 200 };
+  });
+}
+async function archiveAdminProduct(productId, reason, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(products).where(eq4(products.id, productId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Product not found." };
+    }
+    if (existing.workflowState === "PUBLISHED") {
+      return {
+        ok: false,
+        statusCode: 409,
+        error: "Published products must be suspended before archiving."
+      };
+    }
+    await tx.update(products).set({ archived: true, seoNoIndex: true, updatedAt: /* @__PURE__ */ new Date() }).where(eq4(products.id, productId));
+    await tx.insert(governanceAuditLog).values({
+      entityType: "PRODUCT",
+      entityLabel: `${existing.name} (${existing.sku})`,
+      productId,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "PRODUCT_ARCHIVED",
+      fromState: existing.workflowState,
+      toState: existing.workflowState,
+      reason
+    });
+    return { ok: true, statusCode: 200 };
+  });
+}
+async function listAdminCategories() {
+  const db = assertDbConfigured();
+  const rows = await db.select({
+    category: productCategories,
+    productCount: sql4`count(${products.id})::int`
+  }).from(productCategories).leftJoin(products, and3(eq4(products.categoryId, productCategories.id), eq4(products.archived, false))).groupBy(productCategories.id).orderBy(asc2(productCategories.sortOrder), asc2(productCategories.name));
+  return rows.map(({ category, productCount }) => ({
+    id: category.id,
+    slug: category.slug,
+    name: category.name,
+    description: category.description,
+    sortOrder: category.sortOrder,
+    active: category.active,
+    productCount: Number(productCount ?? 0),
+    createdAt: category.createdAt.toISOString(),
+    updatedAt: category.updatedAt.toISOString()
+  }));
+}
+async function createAdminCategory(input, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const dup = await tx.select({ id: productCategories.id }).from(productCategories).where(or2(eq4(productCategories.slug, input.slug), eq4(productCategories.name, input.name))).limit(1);
+    if (dup[0]) {
+      return {
+        ok: false,
+        statusCode: 409,
+        error: "A category with that name or slug already exists."
+      };
+    }
+    const [created] = await tx.insert(productCategories).values(input).returning();
+    await tx.insert(governanceAuditLog).values({
+      entityType: "CATEGORY",
+      entityLabel: created.name,
+      productId: null,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "CATEGORY_CREATED",
+      fromState: null,
+      toState: null,
+      reason: `Created category "${created.name}" (${created.slug}).`
+    });
+    return { ok: true, statusCode: 201, category: created };
+  });
+}
+async function updateAdminCategory(categoryId, input, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(productCategories).where(eq4(productCategories.id, categoryId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Category not found." };
+    }
+    const [updated] = await tx.update(productCategories).set({ ...input, updatedAt: /* @__PURE__ */ new Date() }).where(eq4(productCategories.id, categoryId)).returning();
+    await tx.insert(governanceAuditLog).values({
+      entityType: "CATEGORY",
+      entityLabel: updated.name,
+      productId: null,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "CATEGORY_UPDATED",
+      fromState: null,
+      toState: null,
+      reason: `Updated category "${updated.name}" (active=${updated.active}).`
+    });
+    return { ok: true, statusCode: 200, category: updated };
+  });
+}
+async function deleteOrReassignAdminCategory(categoryId, reassignToCategoryId, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(productCategories).where(eq4(productCategories.id, categoryId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Category not found." };
+    }
+    const [{ refCount }] = await tx.select({ refCount: sql4`count(*)::int` }).from(products).where(eq4(products.categoryId, categoryId));
+    const assignedProducts = Number(refCount ?? 0);
+    if (assignedProducts > 0) {
+      if (!reassignToCategoryId || reassignToCategoryId === categoryId) {
+        return {
+          ok: false,
+          statusCode: 409,
+          error: `Category contains ${assignedProducts} product(s). Select a target category to reassign them before deleting.`
+        };
+      }
+      const [targetCat] = await tx.select().from(productCategories).where(eq4(productCategories.id, reassignToCategoryId)).limit(1);
+      if (!targetCat) {
+        return { ok: false, statusCode: 400, error: "Target reassignment category not found." };
+      }
+      await tx.update(products).set({ categoryId: reassignToCategoryId, updatedAt: /* @__PURE__ */ new Date() }).where(eq4(products.categoryId, categoryId));
+    }
+    await tx.delete(productCategories).where(eq4(productCategories.id, categoryId));
+    await tx.insert(governanceAuditLog).values({
+      entityType: "CATEGORY",
+      entityLabel: existing.name,
+      productId: null,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "CATEGORY_DELETED",
+      fromState: null,
+      toState: null,
+      reason: assignedProducts > 0 ? `Deleted category "${existing.name}" after reassigning ${assignedProducts} product(s).` : `Deleted empty category "${existing.name}".`
+    });
+    return { ok: true, statusCode: 200, reassignedCount: assignedProducts };
+  });
+}
+async function listAdminInventory(params) {
+  const db = assertDbConfigured();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [eq4(products.archived, false)];
+  if (params.lowStockOnly) {
+    conditions.push(sql4`${inventory.quantity} <= ${inventory.lowStockThreshold}`);
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    const expr = or2(
+      ilike2(productVariants.sku, pattern),
+      ilike2(products.name, pattern),
+      ilike2(products.sku, pattern)
+    );
+    if (expr) conditions.push(expr);
+  }
+  const whereClause = and3(...conditions);
+  const [{ total }] = await db.select({ total: sql4`count(*)::int` }).from(inventory).innerJoin(productVariants, eq4(inventory.variantId, productVariants.id)).innerJoin(products, eq4(inventory.productId, products.id)).where(whereClause);
+  const [rows, adjustmentRows] = await Promise.all([
+    db.select({
+      inv: inventory,
+      variant: productVariants,
+      productName: products.name,
+      productSlug: products.slug,
+      productState: products.workflowState
+    }).from(inventory).innerJoin(productVariants, eq4(inventory.variantId, productVariants.id)).innerJoin(products, eq4(inventory.productId, products.id)).where(whereClause).orderBy(asc2(inventory.quantity), asc2(productVariants.sku)).limit(params.limit).offset(offset),
+    db.select().from(inventoryAdjustments).orderBy(desc2(inventoryAdjustments.createdAt)).limit(25)
+  ]);
+  return {
+    items: rows.map((r) => ({
+      inventoryId: r.inv.id,
+      productId: r.inv.productId,
+      variantId: r.variant.id,
+      productName: r.productName,
+      productSlug: r.productSlug,
+      productState: r.productState,
+      sku: r.variant.sku,
+      variantLabel: r.variant.label,
+      quantity: r.inv.quantity,
+      lowStockThreshold: r.inv.lowStockThreshold,
+      trackInventory: r.inv.trackInventory,
+      availability: r.inv.availability,
+      isLowStock: r.inv.trackInventory && r.inv.quantity <= r.inv.lowStockThreshold,
+      updatedAt: r.inv.updatedAt.toISOString()
+    })),
+    adjustments: adjustmentRows.map((a) => ({
+      id: a.id,
+      sku: a.sku,
+      previousQuantity: a.previousQuantity,
+      quantityDelta: a.quantityDelta,
+      newQuantity: a.newQuantity,
+      reason: a.reason,
+      actorEmail: a.actorEmail,
+      createdAt: a.createdAt.toISOString()
+    })),
+    total: Number(total ?? 0),
+    page: params.page,
+    limit: params.limit
+  };
+}
+async function adjustVariantInventory(variantId, input, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const rows = await tx.select({
+      inv: inventory,
+      variant: productVariants,
+      productName: products.name
+    }).from(inventory).innerJoin(productVariants, eq4(inventory.variantId, productVariants.id)).innerJoin(products, eq4(inventory.productId, products.id)).where(eq4(inventory.variantId, variantId)).limit(1);
+    const row = rows[0];
+    if (!row) {
+      return { ok: false, statusCode: 404, error: "Inventory variant not found." };
+    }
+    const prevQty = row.inv.quantity;
+    const nextQty = prevQty + input.quantityDelta;
+    if (nextQty < 0) {
+      return {
+        ok: false,
+        statusCode: 400,
+        error: `Adjustment would produce negative stock (${nextQty}). Current quantity is ${prevQty}.`
+      };
+    }
+    const nextThreshold = input.lowStockThreshold ?? row.inv.lowStockThreshold;
+    const nextAvailability = input.availability ?? (row.inv.availability === "DEMO_ONLY" ? "DEMO_ONLY" : nextQty === 0 ? "OUT_OF_STOCK" : nextQty <= nextThreshold ? "LOW_STOCK" : "IN_STOCK");
+    const now = /* @__PURE__ */ new Date();
+    await tx.update(inventory).set({
+      quantity: nextQty,
+      lowStockThreshold: nextThreshold,
+      availability: nextAvailability,
+      updatedAt: now
+    }).where(eq4(inventory.id, row.inv.id));
+    await tx.update(productVariants).set({ availability: nextAvailability, updatedAt: now }).where(eq4(productVariants.id, variantId));
+    await tx.insert(inventoryAdjustments).values({
+      inventoryId: row.inv.id,
+      productId: row.inv.productId,
+      variantId,
+      sku: row.variant.sku,
+      previousQuantity: prevQty,
+      quantityDelta: input.quantityDelta,
+      newQuantity: nextQty,
+      reason: input.reason,
+      actorUserId: actor.uid,
+      actorEmail: actor.email
+    });
+    await tx.insert(governanceAuditLog).values({
+      entityType: "INVENTORY",
+      entityLabel: `${row.productName} (${row.variant.sku})`,
+      productId: row.inv.productId,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "INVENTORY_ADJUSTED",
+      fromState: null,
+      toState: null,
+      reason: `${input.reason} (${prevQty} -> ${nextQty})`,
+      revisionSnapshot: {
+        sku: row.variant.sku,
+        previousQuantity: prevQty,
+        quantityDelta: input.quantityDelta,
+        newQuantity: nextQty
+      }
+    });
+    return {
+      ok: true,
+      statusCode: 200,
+      newQuantity: nextQty,
+      availability: nextAvailability
+    };
+  });
+}
+async function listAdminStaging(params) {
+  const db = assertDbConfigured();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [];
+  if (params.status && params.status !== "ALL") {
+    conditions.push(eq4(stagingImports.workflowState, params.status));
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    const expr = or2(
+      ilike2(stagingImports.productName, pattern),
+      ilike2(stagingImports.proposedSku, pattern),
+      ilike2(stagingImports.supplierName, pattern)
+    );
+    if (expr) conditions.push(expr);
+  }
+  const whereClause = conditions.length > 0 ? and3(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql4`count(*)::int` }).from(stagingImports).where(whereClause);
+  const rows = await db.select().from(stagingImports).where(whereClause).orderBy(desc2(stagingImports.importedAt)).limit(params.limit).offset(offset);
+  return {
+    items: rows.map((r) => ({
+      id: r.id,
+      stagingCode: r.stagingCode,
+      importBatchId: r.importBatchId,
+      sourceReference: r.sourceReference,
+      supplierName: r.supplierName,
+      supportingDocumentation: r.supportingDocumentation,
+      productName: r.productName,
+      proposedSku: r.proposedSku,
+      ingredientsAndComposition: r.ingredientsAndComposition,
+      categoryName: r.categoryName,
+      productDescription: r.productDescription,
+      retailPriceGbp: Number(r.retailPriceGbp),
+      workflowState: r.workflowState,
+      publicationBlocked: r.publicationBlocked,
+      complianceChecklistComplete: r.complianceChecklistComplete,
+      holdingReason: r.holdingReason,
+      importedAt: r.importedAt.toISOString(),
+      updatedAt: r.updatedAt.toISOString()
+    })),
+    total: Number(total ?? 0),
+    page: params.page,
+    limit: params.limit
+  };
+}
+async function updateAdminStagingMetadata(stagingId, input, actor) {
+  const db = assertDbConfigured();
+  const flagged = containsIntakeBlocklistedTerms(
+    `${input.productName} ${input.ingredientsAndComposition} ${input.productDescription}`
+  );
+  if (flagged) {
+    return {
+      ok: false,
+      statusCode: 400,
+      error: `Controlled-substance term "${flagged}" is prohibited.`
+    };
+  }
+  const [existing] = await db.select().from(stagingImports).where(eq4(stagingImports.id, stagingId)).limit(1);
+  if (!existing) {
+    return { ok: false, statusCode: 404, error: "Staged import record not found." };
+  }
+  if (existing.workflowState === "REJECTED") {
+    return {
+      ok: false,
+      statusCode: 409,
+      error: "Rejected staging records cannot be edited."
+    };
+  }
+  await db.update(stagingImports).set({
+    productName: input.productName,
+    proposedSku: input.proposedSku,
+    ingredientsAndComposition: input.ingredientsAndComposition,
+    categoryName: input.categoryName,
+    productDescription: input.productDescription,
+    retailPriceGbp: input.retailPriceGbp.toFixed(2),
+    supplierName: input.supplierName,
+    sourceReference: input.sourceReference || existing.sourceReference,
+    supportingDocumentation: input.supportingDocumentation,
+    publicationBlocked: true,
+    updatedAt: /* @__PURE__ */ new Date()
+  }).where(eq4(stagingImports.id, stagingId));
+  await db.insert(governanceAuditLog).values({
+    entityType: "STAGING",
+    entityLabel: `${input.productName} (${input.proposedSku})`,
+    productId: null,
+    actorUserId: actor.uid,
+    actorEmail: actor.email,
+    actorRole: actor.role,
+    action: "STAGING_METADATA_UPDATED",
+    fromState: existing.workflowState,
+    toState: existing.workflowState,
+    reason: `Updated staging metadata and supplier references for ${existing.stagingCode}.`
+  });
+  return { ok: true, statusCode: 200 };
+}
+async function submitStagingForHumanReview(stagingId, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [staged] = await tx.select().from(stagingImports).where(eq4(stagingImports.id, stagingId)).limit(1);
+    if (!staged) {
+      return { ok: false, statusCode: 404, error: "Staged import record not found." };
+    }
+    if (staged.workflowState === "REJECTED") {
+      return {
+        ok: false,
+        statusCode: 409,
+        error: "Rejected staging records cannot be submitted for review."
+      };
+    }
+    const flagged = containsIntakeBlocklistedTerms(
+      `${staged.productName} ${staged.ingredientsAndComposition} ${staged.productDescription}`
+    );
+    if (flagged) {
+      return {
+        ok: false,
+        statusCode: 400,
+        error: `Controlled-substance term "${flagged}" detected.`
+      };
+    }
+    let [cat] = await tx.select().from(productCategories).where(eq4(productCategories.name, staged.categoryName)).limit(1);
+    if (!cat) {
+      const catSlug = staged.categoryName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const [createdCat] = await tx.insert(productCategories).values({ slug: catSlug, name: staged.categoryName, active: true }).onConflictDoNothing({ target: productCategories.slug }).returning();
+      cat = createdCat;
+      if (!cat) {
+        [cat] = await tx.select().from(productCategories).where(eq4(productCategories.slug, catSlug)).limit(1);
+      }
+    }
+    const [existingProduct] = await tx.select().from(products).where(eq4(products.sku, staged.proposedSku)).limit(1);
+    let productId;
+    if (!existingProduct) {
+      const baseSlug = staged.productName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      const uniqueSlug = `${baseSlug}-${staged.proposedSku.toLowerCase()}`.slice(0, 115);
+      const [newProd] = await tx.insert(products).values({
+        categoryId: cat.id,
+        slug: uniqueSlug,
+        sku: staged.proposedSku,
+        name: staged.productName,
+        subtitle: `${staged.categoryName} \xB7 Submitted from staging ${staged.stagingCode}`,
+        description: staged.productDescription,
+        details: [staged.ingredientsAndComposition],
+        materialsAndComposition: staged.ingredientsAndComposition,
+        currency: "GBP",
+        priceGbp: staged.retailPriceGbp,
+        seoTitle: `${staged.productName} | Shroom Bros UK`,
+        seoDescription: staged.productDescription.slice(0, 160),
+        seoNoIndex: true,
+        workflowState: "UNDER_REVIEW",
+        archived: false,
+        isDemo: staged.isDemo,
+        featured: false
+      }).returning();
+      productId = newProd.id;
+      const [newVar] = await tx.insert(productVariants).values({
+        productId,
+        sku: `${staged.proposedSku}-STD`,
+        label: "Standard",
+        optionName: "Edition",
+        optionValue: "Standard",
+        priceGbp: staged.retailPriceGbp,
+        availability: "OUT_OF_STOCK"
+      }).returning();
+      await tx.insert(inventory).values({
+        productId,
+        variantId: newVar.id,
+        quantity: 0,
+        lowStockThreshold: 5,
+        trackInventory: true,
+        availability: "OUT_OF_STOCK"
+      });
+      await tx.insert(governanceReviews).values({
+        productId,
+        workflowState: "UNDER_REVIEW",
+        legalEligibilityVerified: false,
+        controlledSubstanceCleared: false,
+        reviewNotes: `Submitted from staging ${staged.stagingCode} (${staged.supplierName || staged.sourceReference}).`
+      });
+    } else {
+      productId = existingProduct.id;
+    }
+    await tx.update(stagingImports).set({
+      workflowState: "UNDER_REVIEW",
+      publicationBlocked: true,
+      complianceChecklistComplete: true,
+      holdingReason: "Submitted to human compliance reviewer queue.",
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq4(stagingImports.id, stagingId));
+    await tx.insert(governanceAuditLog).values({
+      entityType: "PRODUCT",
+      entityLabel: `${staged.productName} (${staged.proposedSku})`,
+      productId,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "SUBMITTED_TO_REVIEW",
+      fromState: staged.workflowState,
+      toState: "UNDER_REVIEW",
+      reason: `Submitted staged record ${staged.stagingCode} for human UK compliance review.`,
+      revisionSnapshot: {
+        stagingCode: staged.stagingCode,
+        supplierName: staged.supplierName,
+        sourceReference: staged.sourceReference,
+        supportingDocumentation: staged.supportingDocumentation
+      }
+    });
+    return { ok: true, statusCode: 200, productId };
+  });
+}
+async function rejectAdminStaging(stagingId, reason, actor) {
+  const db = assertDbConfigured();
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select().from(stagingImports).where(eq4(stagingImports.id, stagingId)).limit(1);
+    if (!existing) {
+      return { ok: false, statusCode: 404, error: "Staged import record not found." };
+    }
+    await tx.update(stagingImports).set({
+      workflowState: "REJECTED",
+      publicationBlocked: true,
+      complianceChecklistComplete: false,
+      holdingReason: reason,
+      updatedAt: /* @__PURE__ */ new Date()
+    }).where(eq4(stagingImports.id, stagingId));
+    await tx.insert(governanceAuditLog).values({
+      entityType: "STAGING",
+      entityLabel: `${existing.productName} (${existing.proposedSku})`,
+      productId: null,
+      actorUserId: actor.uid,
+      actorEmail: actor.email,
+      actorRole: actor.role,
+      action: "STAGING_REJECTED",
+      fromState: existing.workflowState,
+      toState: "REJECTED",
+      reason
+    });
+    return { ok: true, statusCode: 200 };
+  });
+}
+async function listAdminReviews(params) {
+  const db = assertDbConfigured();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [eq4(products.archived, false)];
+  if (params.status && params.status !== "ALL") {
+    conditions.push(eq4(products.workflowState, params.status));
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    const expr = or2(ilike2(products.name, pattern), ilike2(products.sku, pattern));
+    if (expr) conditions.push(expr);
+  }
+  const whereClause = and3(...conditions);
+  const [{ total }] = await db.select({ total: sql4`count(*)::int` }).from(products).where(whereClause);
+  const rows = await db.select({
+    product: products,
+    categoryName: productCategories.name,
+    review: governanceReviews
+  }).from(products).innerJoin(productCategories, eq4(products.categoryId, productCategories.id)).leftJoin(governanceReviews, eq4(governanceReviews.productId, products.id)).where(whereClause).orderBy(desc2(products.updatedAt)).limit(params.limit).offset(offset);
+  if (rows.length === 0) {
+    return { items: [], total: Number(total ?? 0), page: params.page, limit: params.limit };
+  }
+  const productIds = rows.map((r) => r.product.id);
+  const skus = rows.map((r) => r.product.sku);
+  const [auditRows, stagingRows] = await Promise.all([
+    db.select().from(governanceAuditLog).where(inArray3(governanceAuditLog.productId, productIds)).orderBy(desc2(governanceAuditLog.createdAt)),
+    db.select().from(stagingImports).where(inArray3(stagingImports.proposedSku, skus))
+  ]);
+  const stagingBySku = new Map(stagingRows.map((s) => [s.proposedSku, s]));
+  const items = rows.map(({ product, categoryName, review }) => {
+    const staged = stagingBySku.get(product.sku);
+    const history = auditRows.filter((a) => a.productId === product.id).slice(0, 8).map((a) => ({
+      id: a.id,
+      action: a.action,
+      fromState: a.fromState,
+      toState: a.toState,
+      actorEmail: a.actorEmail || a.actorUserId || "system",
+      actorRole: a.actorRole,
+      reason: a.reason,
+      createdAt: a.createdAt.toISOString()
+    }));
+    return {
+      productId: product.id,
+      sku: product.sku,
+      name: product.name,
+      categoryName,
+      description: product.description,
+      materialsAndComposition: product.materialsAndComposition,
+      priceGbp: product.priceGbp !== null ? Number(product.priceGbp) : null,
+      enquiryOnly: product.enquiryOnly || product.priceGbp === null,
+      workflowState: product.workflowState,
+      legalEligibilityVerified: review?.legalEligibilityVerified ?? false,
+      controlledSubstanceCleared: review?.controlledSubstanceCleared ?? false,
+      reviewNotes: review?.reviewNotes ?? "",
+      reviewedAt: review?.reviewedAt?.toISOString() ?? null,
+      supplierName: staged?.supplierName || "Direct Catalogue Entry",
+      sourceReference: staged?.sourceReference || "Direct Product Record",
+      supportingDocumentation: staged?.supportingDocumentation || "None recorded",
+      history
+    };
+  });
+  return { items, total: Number(total ?? 0), page: params.page, limit: params.limit };
+}
+async function listAdminAuditLog(params) {
+  const db = assertDbConfigured();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [];
+  if (params.actorRole && params.actorRole !== "ALL") {
+    conditions.push(eq4(governanceAuditLog.actorRole, params.actorRole));
+  }
+  if (params.entityType && params.entityType !== "ALL") {
+    conditions.push(eq4(governanceAuditLog.entityType, params.entityType));
+  }
+  if (params.fromDate) {
+    const start = new Date(params.fromDate);
+    if (!Number.isNaN(start.getTime())) {
+      conditions.push(gte(governanceAuditLog.createdAt, start));
+    }
+  }
+  if (params.toDate) {
+    const end = new Date(params.toDate);
+    if (!Number.isNaN(end.getTime())) {
+      end.setHours(23, 59, 59, 999);
+      conditions.push(lte(governanceAuditLog.createdAt, end));
+    }
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    const expr = or2(
+      ilike2(governanceAuditLog.entityLabel, pattern),
+      ilike2(governanceAuditLog.actorEmail, pattern),
+      ilike2(governanceAuditLog.action, pattern),
+      ilike2(governanceAuditLog.reason, pattern)
+    );
+    if (expr) conditions.push(expr);
+  }
+  const whereClause = conditions.length > 0 ? and3(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql4`count(*)::int` }).from(governanceAuditLog).where(whereClause);
+  const rows = await db.select().from(governanceAuditLog).where(whereClause).orderBy(desc2(governanceAuditLog.createdAt)).limit(params.limit).offset(offset);
+  return {
+    items: rows.map((row) => ({
+      eventId: row.id,
+      entityType: row.entityType,
+      entityLabel: row.entityLabel || row.productId || "System",
+      productId: row.productId,
+      actorUid: row.actorUserId ?? "system",
+      actorEmail: row.actorEmail || row.actorUserId || "system",
+      actorRole: row.actorRole,
+      action: row.action,
+      fromState: row.fromState,
+      toState: row.toState,
+      reason: row.reason,
+      revisionSnapshot: row.revisionSnapshot,
+      timestamp: row.createdAt.toISOString()
+    })),
+    total: Number(total ?? 0),
+    page: params.page,
+    limit: params.limit
+  };
+}
+async function listAdminStaffDirectory() {
+  const db = assertDbConfigured();
+  const [userRows, activityCounts] = await Promise.all([
+    db.select({
+      userId: users.id,
+      name: users.name,
+      email: users.email,
+      emailVerified: users.emailVerified,
+      createdAt: users.createdAt,
+      role: staffRoles.role,
+      active: staffRoles.active,
+      assignedAt: staffRoles.assignedAt,
+      updatedAt: staffRoles.updatedAt
+    }).from(users).leftJoin(staffRoles, eq4(staffRoles.userId, users.id)).orderBy(asc2(users.email)),
+    db.select({
+      actorUserId: governanceAuditLog.actorUserId,
+      actionCount: sql4`count(*)::int`,
+      lastActivityAt: sql4`max(${governanceAuditLog.createdAt})`
+    }).from(governanceAuditLog).groupBy(governanceAuditLog.actorUserId)
+  ]);
+  const activityByUser = new Map(activityCounts.map((a) => [a.actorUserId, a]));
+  return userRows.map((u) => {
+    const act = activityByUser.get(u.userId);
+    return {
+      userId: u.userId,
+      name: u.name,
+      email: u.email,
+      emailVerified: u.emailVerified,
+      role: u.role ?? "CUSTOMER",
+      active: u.role ? Boolean(u.active) : true,
+      assignedAt: u.assignedAt?.toISOString() ?? null,
+      createdAt: u.createdAt.toISOString(),
+      actionCount: Number(act?.actionCount ?? 0),
+      lastActivityAt: act?.lastActivityAt ?? null
+    };
+  });
+}
+async function provisionStaffAccountInDb(params) {
+  const db = assertDbConfigured();
+  const cleanEmail = params.email.trim().toLowerCase();
+  const now = /* @__PURE__ */ new Date();
+  const txResult = await db.transaction(async (tx) => {
+    const [existingUser] = await tx.select().from(users).where(eq4(users.email, cleanEmail)).limit(1);
+    let targetUserId;
+    if (existingUser) {
+      targetUserId = existingUser.id;
+    } else {
+      targetUserId = crypto3.randomUUID();
+      await tx.insert(users).values({
+        id: targetUserId,
+        name: params.name,
+        email: cleanEmail,
+        emailVerified: false
+      });
+    }
+    await tx.insert(staffRoles).values({
+      userId: targetUserId,
+      role: params.role,
+      assignedByUserId: params.actor.uid,
+      active: true,
+      assignedAt: now,
+      updatedAt: now
+    }).onConflictDoUpdate({
+      target: staffRoles.userId,
+      set: {
+        role: params.role,
+        assignedByUserId: params.actor.uid,
+        active: true,
+        updatedAt: now
+      }
+    });
+    await tx.insert(governanceAuditLog).values({
+      entityType: "STAFF",
+      entityLabel: cleanEmail,
+      productId: null,
+      actorUserId: params.actor.uid,
+      actorEmail: params.actor.email,
+      actorRole: "OWNER_ADMIN",
+      action: "STAFF_PROVISIONED",
+      fromState: null,
+      toState: null,
+      reason: params.reason,
+      revisionSnapshot: {
+        targetUserId,
+        targetEmail: cleanEmail,
+        assignedRole: params.role
+      }
+    });
+    return { ok: true, targetUserId };
+  });
+  let emailNotificationStatus = "SKIPPED_UNCONFIGURED";
+  try {
+    const emailOutcome = await sendAdminAccountNotification({
+      eventKey: `provision:${txResult.targetUserId}:${now.toISOString()}`,
+      targetEmail: cleanEmail,
+      assignedRole: params.role,
+      assignedByEmail: params.actor.email,
+      timestamp: now.toISOString()
+    });
+    emailNotificationStatus = emailOutcome.deliveryStatus;
+  } catch {
+    emailNotificationStatus = "FAILED";
+  }
+  return { ok: true, statusCode: 201, emailNotificationStatus };
+}
+async function listAdminEmailOutbox(params) {
+  const db = assertDbConfigured();
+  const offset = (params.page - 1) * params.limit;
+  const conditions = [];
+  if (params.status && params.status !== "ALL") {
+    conditions.push(
+      eq4(
+        emailOutbox.deliveryStatus,
+        params.status
+      )
+    );
+  }
+  if (params.q && params.q.trim().length > 0) {
+    const pattern = `%${params.q.trim()}%`;
+    const expr = or2(
+      ilike2(emailOutbox.recipient, pattern),
+      ilike2(emailOutbox.subject, pattern),
+      ilike2(emailOutbox.templateId, pattern)
+    );
+    if (expr) conditions.push(expr);
+  }
+  const whereClause = conditions.length > 0 ? and3(...conditions) : void 0;
+  const [{ total }] = await db.select({ total: sql4`count(*)::int` }).from(emailOutbox).where(whereClause);
+  const rows = await db.select({
+    id: emailOutbox.id,
+    eventId: emailOutbox.eventId,
+    recipient: emailOutbox.recipient,
+    sender: emailOutbox.sender,
+    subject: emailOutbox.subject,
+    templateId: emailOutbox.templateId,
+    deliveryStatus: emailOutbox.deliveryStatus,
+    resendMessageId: emailOutbox.resendMessageId,
+    retryCount: emailOutbox.retryCount,
+    failureReason: emailOutbox.failureReason,
+    createdAt: emailOutbox.createdAt,
+    lastAttemptAt: emailOutbox.lastAttemptAt
+  }).from(emailOutbox).where(whereClause).orderBy(desc2(emailOutbox.createdAt)).limit(params.limit).offset(offset);
+  return {
+    items: rows.map((r) => ({
+      id: r.id,
+      eventId: r.eventId,
+      recipient: r.recipient,
+      sender: r.sender,
+      subject: r.subject,
+      templateId: r.templateId,
+      deliveryStatus: r.deliveryStatus,
+      resendMessageId: r.resendMessageId,
+      retryCount: r.retryCount,
+      failureReason: r.failureReason,
+      createdAt: r.createdAt.toISOString(),
+      lastAttemptAt: r.lastAttemptAt?.toISOString() ?? null
+    })),
+    total: Number(total ?? 0),
+    page: params.page,
+    limit: params.limit
   };
 }
 
@@ -7478,7 +8064,7 @@ async function listShroomdexEntries(params) {
 }
 
 // src/server/repositories/formsRepository.ts
-import crypto3 from "crypto";
+import crypto4 from "crypto";
 import { and as and5, desc as desc4, eq as eq6, gte as gte2 } from "drizzle-orm";
 var RECENT_CONTACT_WINDOW_MS = 10 * 60 * 1e3;
 var memoryContactDedupeMap = /* @__PURE__ */ new Map();
@@ -7488,14 +8074,14 @@ function computeContactDedupeHash(input) {
     input.topic.trim(),
     input.message.trim().replace(/\s+/g, " ").toLowerCase()
   ].join("|");
-  return crypto3.createHash("sha256").update(normalized).digest("hex");
+  return crypto4.createHash("sha256").update(normalized).digest("hex");
 }
 async function recordNewsletterSubscription(params) {
   const cleanEmail = params.email.trim().toLowerCase();
   const consentSource = params.consentSource ?? "storefront_footer";
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
-    const demoToken = crypto3.randomBytes(16).toString("hex");
+    const demoToken = crypto4.randomBytes(16).toString("hex");
     let emailStatus2 = "SKIPPED_UNCONFIGURED";
     try {
       const emailOutcome = await sendNewsletterConfirmationEmail({
@@ -7536,7 +8122,7 @@ async function recordNewsletterSubscription(params) {
       }).where(eq6(newsletterSubscribers.id, existing[0].id));
     }
   } else {
-    unsubscribeToken = crypto3.randomBytes(24).toString("hex");
+    unsubscribeToken = crypto4.randomBytes(24).toString("hex");
     const [inserted] = await db.insert(newsletterSubscribers).values({
       email: cleanEmail,
       status: "SUBSCRIBED",
@@ -7652,7 +8238,7 @@ async function recordContactSubmission(params) {
       message: "A matching inquiry was already received recently. Please avoid duplicate submissions."
     };
   }
-  const referenceCode = `SB-INQ-${Date.now().toString(36).toUpperCase()}-${crypto3.randomBytes(2).toString("hex").toUpperCase()}`;
+  const referenceCode = `SB-INQ-${Date.now().toString(36).toUpperCase()}-${crypto4.randomBytes(2).toString("hex").toUpperCase()}`;
   await db.insert(contactSubmissions).values({
     referenceCode,
     name: params.name,
@@ -7690,7 +8276,7 @@ async function recordContactSubmission(params) {
 }
 
 // src/server/repositories/ordersRepository.ts
-import crypto4 from "crypto";
+import crypto5 from "crypto";
 import { and as and6, desc as desc5, eq as eq7, ilike as ilike4, or as or4, sql as sql6 } from "drizzle-orm";
 var VALID_ORDER_STATUSES = /* @__PURE__ */ new Set([
   "PENDING_PAYMENT",
@@ -7739,7 +8325,7 @@ function toDto(row) {
 }
 async function createOrder(input) {
   const db = assertDb();
-  const suffix = crypto4.randomBytes(3).toString("hex").toUpperCase();
+  const suffix = crypto5.randomBytes(3).toString("hex").toUpperCase();
   const orderReference = `SB-UK-${suffix}`;
   const [created] = await db.insert(orders).values({
     orderReference,
@@ -7903,7 +8489,7 @@ async function findOrderForTracking(orderReference, email) {
 }
 
 // src/server/repositories/orderUpdatesRepository.ts
-import crypto5 from "crypto";
+import crypto6 from "crypto";
 import * as React2 from "react";
 import { render as render2 } from "@react-email/render";
 import { and as and7, desc as desc6, eq as eq8, gte as gte3, sql as sql7 } from "drizzle-orm";
@@ -7911,7 +8497,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 // src/server/email/templates/OrderManualUpdateEmail.tsx
 import { Button as Button12, Section as Section14, Text as Text14 } from "@react-email/components";
-import { Fragment as Fragment2, jsx as jsx14, jsxs as jsxs14 } from "react/jsx-runtime";
+import { Fragment as Fragment4, jsx as jsx14, jsxs as jsxs14 } from "react/jsx-runtime";
 function fmt4(amount) {
   return `\xA3${Number(amount).toFixed(2)}`;
 }
@@ -7984,43 +8570,43 @@ function OrderManualUpdateEmail(props) {
             " ",
             /* @__PURE__ */ jsx14("strong", { style: { color: EMAIL_BRAND.primary }, children: fmt4(totalGbp) }),
             /* @__PURE__ */ jsx14("br", {}),
-            paymentMethodLabel ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            paymentMethodLabel ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Payment Method:" }),
               " ",
               paymentMethodLabel,
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            bankName ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            bankName ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Bank / Provider:" }),
               " ",
               bankName,
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            accountName ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            accountName ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Account / Wallet Name:" }),
               " ",
               accountName,
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            accountNumber ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            accountNumber ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Account Number / Wallet Address:" }),
               " ",
               /* @__PURE__ */ jsx14("span", { style: { fontFamily: "monospace", fontWeight: 700 }, children: accountNumber }),
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            sortCodeOrIban ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            sortCodeOrIban ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Sort Code / IBAN / Network:" }),
               " ",
               sortCodeOrIban,
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            paymentReference ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            paymentReference ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Reference to Quote:" }),
               " ",
               /* @__PURE__ */ jsx14("strong", { style: { color: EMAIL_BRAND.ink }, children: paymentReference }),
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            paymentDueDate ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            paymentDueDate ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Due Date:" }),
               " ",
               paymentDueDate,
@@ -8038,25 +8624,25 @@ function OrderManualUpdateEmail(props) {
         type === "tracking" && /* @__PURE__ */ jsxs14(Section14, { style: EMAIL_STYLES.card, children: [
           /* @__PURE__ */ jsx14(Text14, { style: EMAIL_STYLES.sectionLabel, children: "Shipment & Tracking Details" }),
           /* @__PURE__ */ jsxs14(Text14, { style: { fontSize: "13px", lineHeight: "1.75", margin: 0, color: EMAIL_BRAND.body }, children: [
-            carrier ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            carrier ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Carrier:" }),
               " ",
               carrier,
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            trackingNumber ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            trackingNumber ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Tracking Number:" }),
               " ",
               /* @__PURE__ */ jsx14("span", { style: { fontFamily: "monospace", fontWeight: 700, color: EMAIL_BRAND.ink }, children: trackingNumber }),
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            shippedDate ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            shippedDate ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Dispatch Date:" }),
               " ",
               shippedDate,
               /* @__PURE__ */ jsx14("br", {})
             ] }) : null,
-            estimatedDelivery ? /* @__PURE__ */ jsxs14(Fragment2, { children: [
+            estimatedDelivery ? /* @__PURE__ */ jsxs14(Fragment4, { children: [
               /* @__PURE__ */ jsx14("strong", { children: "Estimated Delivery:" }),
               " ",
               estimatedDelivery,
@@ -8482,8 +9068,8 @@ async function previewOrderUpdate(orderId, input, actor) {
     render2(element),
     render2(element, { plainText: true })
   ]);
-  const renderedHtmlHash = crypto5.createHash("sha256").update(renderedHtml).digest("hex");
-  const previewId = crypto5.randomBytes(16).toString("hex");
+  const renderedHtmlHash = crypto6.createHash("sha256").update(renderedHtml).digest("hex");
+  const previewId = crypto6.randomBytes(16).toString("hex");
   const now = Date.now();
   for (const [k, v] of previewStore.entries()) {
     if (v.expiresAt < now) previewStore.delete(k);
@@ -8709,7 +9295,7 @@ async function listOrderCommunications(orderId) {
 }
 
 // src/server/repositories/autoBlogRepository.ts
-import crypto6 from "crypto";
+import crypto7 from "crypto";
 import { GoogleGenAI } from "@google/genai";
 import { sql as drizzleSql } from "drizzle-orm";
 
@@ -9956,7 +10542,7 @@ async function publishDueScheduledBlogs(options) {
     }
     const article = await generateArticleContent(topic);
     const svgBuf = buildBrandedSvg(article.title, topic.contentType);
-    const sha256 = crypto6.createHash("sha256").update(svgBuf).digest("hex");
+    const sha256 = crypto7.createHash("sha256").update(svgBuf).digest("hex");
     const sourceUrl = `auto-blog://featured/${topic.slug}`;
     const [mediaRow] = await db.insert(mediaAssets).values({
       sourceUrl,
@@ -10293,102 +10879,9 @@ async function getSocialProofFeed() {
 }
 
 // src/server/repositories/wholesaleInvoicesRepository.ts
-import crypto7 from "crypto";
+import crypto8 from "crypto";
 import { and as and9, desc as desc8, eq as eq10, inArray as inArray5 } from "drizzle-orm";
 import { PDFDocument as PDFDocument2, StandardFonts as StandardFonts2, rgb as rgb2 } from "pdf-lib";
-
-// src/shared/wholesale.ts
-var WHOLESALE_CONFIG = {
-  enabled: true,
-  moq: 6,
-  maxLineQty: 500,
-  tierCountingMode: "wholeCart",
-  stackWithSale: false,
-  invoiceValidityDays: 7,
-  invoicePrefix: "PI",
-  tiers: [
-    { id: "retail", label: "Retail", minQty: 1, maxQty: 5, discountPercent: 0 },
-    { id: "bulk-1", label: "Bulk 1", minQty: 6, maxQty: 11, discountPercent: 10 },
-    { id: "bulk-2", label: "Bulk 2", minQty: 12, maxQty: 24, discountPercent: 15 },
-    {
-      id: "bulk-3",
-      label: "Bulk 3",
-      badge: "Most Popular",
-      minQty: 25,
-      maxQty: 49,
-      discountPercent: 20
-    },
-    { id: "bulk-4", label: "Bulk 4", minQty: 50, maxQty: 99, discountPercent: 25 },
-    {
-      id: "bulk-5",
-      label: "Bulk 5",
-      badge: "Best Value",
-      minQty: 100,
-      maxQty: null,
-      discountPercent: 30
-    }
-  ]
-};
-function toPence(gbp) {
-  return Math.round(gbp * 100);
-}
-function fromPence(pence) {
-  return Math.round(pence) / 100;
-}
-function getTierForQty(qty) {
-  const safeQty = Math.max(1, Math.floor(qty));
-  for (let i = WHOLESALE_CONFIG.tiers.length - 1; i >= 0; i--) {
-    const tier = WHOLESALE_CONFIG.tiers[i];
-    if (safeQty >= tier.minQty) {
-      return tier;
-    }
-  }
-  return WHOLESALE_CONFIG.tiers[0];
-}
-function getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, effectiveTierQty) {
-  const tier = getTierForQty(effectiveTierQty);
-  const basePence = Math.max(0, toPence(basePriceGbp));
-  const salePence = typeof salePriceGbp === "number" && Number.isFinite(salePriceGbp) && salePriceGbp > 0 ? toPence(salePriceGbp) : null;
-  const effectiveRetailPence = salePence !== null && salePence < basePence ? salePence : basePence;
-  if (!WHOLESALE_CONFIG.enabled || tier.discountPercent <= 0) {
-    return {
-      unitPricePence: effectiveRetailPence,
-      regularUnitPricePence: effectiveRetailPence,
-      tier,
-      appliedDiscountPercent: 0
-    };
-  }
-  const discountBasePence = WHOLESALE_CONFIG.stackWithSale ? effectiveRetailPence : basePence;
-  const tieredPence = Math.round(discountBasePence * (100 - tier.discountPercent) / 100);
-  const finalUnitPence = Math.min(effectiveRetailPence, tieredPence);
-  const effectiveDiscountPct = effectiveRetailPence > 0 ? Math.round((effectiveRetailPence - finalUnitPence) / effectiveRetailPence * 100) : 0;
-  return {
-    unitPricePence: finalUnitPence,
-    regularUnitPricePence: effectiveRetailPence,
-    tier,
-    appliedDiscountPercent: effectiveDiscountPct > 0 ? tier.discountPercent : 0
-  };
-}
-function getLineTotalGbp(basePriceGbp, salePriceGbp, qty, effectiveTierQtyOverride) {
-  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
-  const tierQty = effectiveTierQtyOverride !== void 0 ? Math.max(safeQty, Math.floor(effectiveTierQtyOverride)) : safeQty;
-  const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, tierQty);
-  const lineTotalPence = calc.unitPricePence * safeQty;
-  const regularLineTotalPence = calc.regularUnitPricePence * safeQty;
-  const savingsPence = Math.max(0, regularLineTotalPence - lineTotalPence);
-  return {
-    quantity: safeQty,
-    unitPriceGbp: fromPence(calc.unitPricePence),
-    regularUnitPriceGbp: fromPence(calc.regularUnitPricePence),
-    lineTotalGbp: fromPence(lineTotalPence),
-    regularLineTotalGbp: fromPence(regularLineTotalPence),
-    savingsGbp: fromPence(savingsPence),
-    discountPercent: calc.appliedDiscountPercent,
-    tierLabel: calc.tier.label
-  };
-}
-
-// src/server/repositories/wholesaleInvoicesRepository.ts
 function assertDb3() {
   const db = getDb();
   if (!db || !isDatabaseConfigured()) {
@@ -10527,9 +11020,9 @@ async function createServerProformaInvoice(input) {
   const grandTotalGbp = subtotalGbp;
   const now = /* @__PURE__ */ new Date();
   const ymd = now.toISOString().slice(0, 10).replace(/-/g, "");
-  const randCode = crypto7.randomBytes(2).toString("hex").toUpperCase();
+  const randCode = crypto8.randomBytes(2).toString("hex").toUpperCase();
   const invoiceNumber = `${WHOLESALE_CONFIG.invoicePrefix}-${ymd}-${randCode}`;
-  const resumeToken = crypto7.randomBytes(18).toString("base64url");
+  const resumeToken = crypto8.randomBytes(18).toString("base64url");
   const expiresAt = new Date(
     now.getTime() + WHOLESALE_CONFIG.invoiceValidityDays * 24 * 60 * 60 * 1e3
   );
@@ -12372,7 +12865,7 @@ async function discoverLiveUkEuProducts(options) {
 }
 
 // src/server/repositories/acquisitionRepository.ts
-import crypto9 from "crypto";
+import crypto10 from "crypto";
 import { and as and11, asc as asc4, desc as desc10, eq as eq12, ilike as ilike6, inArray as inArray7, or as or6, sql as sql8 } from "drizzle-orm";
 
 // src/acquisition/completeness.ts
@@ -12622,7 +13115,7 @@ function detectDuplicatesInBatch(incoming, existingRecords) {
 }
 
 // src/acquisition/normalizer.ts
-import crypto8 from "crypto";
+import crypto9 from "crypto";
 
 // src/acquisition/eligibility.ts
 var RESTRICTED_TERMS = [
@@ -12872,7 +13365,7 @@ function normalizeAcquisitionRecord(raw) {
     rawSourceMetadata: isRestrictedExcluded ? {} : raw.rawSourceMetadata ?? {},
     isRestrictedExcluded
   });
-  const contentHash = crypto8.createHash("sha256").update(canonicalHashPayload).digest("hex");
+  const contentHash = crypto9.createHash("sha256").update(canonicalHashPayload).digest("hex");
   return {
     ok: true,
     errors: [],
@@ -12955,12 +13448,12 @@ function assertDbConfigured3() {
 }
 function makeBatchCode() {
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[-:T.Z]/g, "").slice(0, 14);
-  const rand = crypto9.randomBytes(2).toString("hex").toUpperCase();
+  const rand = crypto10.randomBytes(2).toString("hex").toUpperCase();
   return `IMP-${stamp}-${rand}`;
 }
 function makeStagingCode(sku) {
   const clean = sku.replace(/[^A-Z0-9-]/g, "").slice(0, 18);
-  const rand = crypto9.randomBytes(3).toString("hex").toUpperCase();
+  const rand = crypto10.randomBytes(3).toString("hex").toUpperCase();
   return `STG4-${clean}-${rand}`;
 }
 async function getAcquisitionOverview() {
@@ -14101,11 +14594,11 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
   let targetSku = staged.proposedSku;
   const [slugCollision] = await tx.select({ id: products.id }).from(products).where(eq12(products.slug, targetSlug)).limit(1);
   if (slugCollision) {
-    targetSlug = `${targetSlug.slice(0, 95)}-${crypto9.randomBytes(2).toString("hex")}`;
+    targetSlug = `${targetSlug.slice(0, 95)}-${crypto10.randomBytes(2).toString("hex")}`;
   }
   const [skuCollision] = await tx.select({ id: products.id }).from(products).where(eq12(products.sku, targetSku)).limit(1);
   if (skuCollision) {
-    targetSku = `${targetSku.slice(0, 28)}-${crypto9.randomBytes(2).toString("hex").toUpperCase()}`;
+    targetSku = `${targetSku.slice(0, 28)}-${crypto10.randomBytes(2).toString("hex").toUpperCase()}`;
   }
   const now = /* @__PURE__ */ new Date();
   const hasNumericPrice = staged.proposedGbpPrice !== null;
@@ -14152,7 +14645,7 @@ async function publishOrPromoteStagedProductInTx(tx, stagedId, actor, publishImm
       let varSku = v.sku;
       const [varSkuCollision] = await tx.select({ id: productVariants.id }).from(productVariants).where(eq12(productVariants.sku, varSku)).limit(1);
       if (varSkuCollision) {
-        varSku = `${varSku.slice(0, 28)}-${crypto9.randomBytes(2).toString("hex").toUpperCase()}`;
+        varSku = `${varSku.slice(0, 28)}-${crypto10.randomBytes(2).toString("hex").toUpperCase()}`;
       }
       const varPriceRaw = v.priceGbp ?? staged.proposedGbpPrice;
       const [insertedVar] = await tx.insert(productVariants).values({
@@ -16014,6 +16507,7 @@ function createApp(options) {
         accepted: true,
         orderId: savedOrder.id,
         orderReference: savedOrder.orderReference,
+        contactOrderToken: createSignedOrderContactToken(savedOrder.orderReference),
         shippingMethod,
         shippingLabel,
         subtotalGbp,
@@ -16052,6 +16546,7 @@ function createApp(options) {
         found: true,
         order: {
           orderReference: order.orderReference,
+          contactOrderToken: createSignedOrderContactToken(order.orderReference),
           status: order.status,
           shippingLabel: order.shippingLabel,
           shippingGbp: order.shippingGbp,
@@ -16582,6 +17077,13 @@ function createApp(options) {
   };
   app.get("/sitemap.xml", handleSitemapRequest);
   app.get("/api/sitemap.xml", handleSitemapRequest);
+  const contactRedirectRateLimiter = createRateLimitMiddleware({
+    bucketName: "contact-redirect",
+    windowMs: 6e4,
+    maxRequests: 60
+  });
+  app.get("/contact/:channel", contactRedirectRateLimiter, handleContactChannelRedirect);
+  app.get("/api/contact/:channel", contactRedirectRateLimiter, handleContactChannelRedirect);
   const handleRssRequest = async (_req, res) => {
     const base = "https://shroombros.uk";
     const escapeXml = (str) => str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");

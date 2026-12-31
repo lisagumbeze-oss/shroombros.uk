@@ -2,7 +2,7 @@ import React from 'react';
 import { Clock, Globe, Mail, PackageCheck, ShieldCheck, Truck } from 'lucide-react';
 import { useRouter } from '../../context/RouterContext';
 import { SITE_CONFIG } from '../../services/config';
-import { WhatsAppIcon } from '../ui/WhatsAppIcon';
+import { ContactIconRow } from '../ui/ContactIcons';
 
 const FOOTER_TRUST_PILLS = [
   { icon: Truck, label: 'Free UK Shipping Over £500' },
@@ -37,7 +37,7 @@ const POLICY_LINKS = [
 ] as const;
 
 export function Footer() {
-  const { navigate } = useRouter();
+  const { currentPath, navigate } = useRouter();
 
   const linkHandler = (href: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -176,16 +176,13 @@ export function Footer() {
                 </li>
               </ul>
 
-              <a
-                href={SITE_CONFIG.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat on WhatsApp"
-                className="mt-5 flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#1ebe5d]"
-              >
-                <WhatsAppIcon className="h-4 w-4 shrink-0 text-white" />
-                <span>Chat on WhatsApp</span>
-              </a>
+              <ContactIconRow
+                variant="compact-buttons"
+                location="footer"
+                pageType={currentPath}
+                params={{ ctx: 'general', page: currentPath }}
+                className="mt-5 flex-col [&>a]:w-full"
+              />
             </div>
           </div>
         </div>

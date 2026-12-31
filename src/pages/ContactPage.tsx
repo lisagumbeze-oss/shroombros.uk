@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Clock, Mail } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { SITE_CONFIG } from '../services/config';
 import { submitContactPlaceholder } from '../services/catalogueClient';
 
@@ -91,16 +91,12 @@ export function ContactPage() {
             </div>
 
             <div className="border-t border-[#eaeaec] pt-4">
-              <a
-                href={SITE_CONFIG.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat on WhatsApp"
-                className="inline-flex items-center gap-2 rounded-md border border-[#25D366]/50 bg-[#f8fdf9] px-4 py-2 text-sm font-bold text-[#128C7E] transition-colors hover:border-[#25D366]"
-              >
-                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#25D366]" />
-                <span>Chat on WhatsApp</span>
-              </a>
+              <ContactIconRow
+                variant="buttons"
+                location="contact_page"
+                pageType="contact"
+                params={{ ctx: 'general', page: '/contact-us', title: 'Contact Us' }}
+              />
             </div>
           </div>
         </div>

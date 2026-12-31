@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { ProductCard } from '../components/ui/ProductCard';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { useRouter } from '../context/RouterContext';
 import {
   fetchPublishedCatalogueWithMeta,
@@ -466,23 +466,20 @@ export function HomePage() {
                 Monday to Saturday, 9:00 am to 5:00 pm, or reach us directly on WhatsApp.
               </p>
             </div>
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => navigate('/shop')}
-                className="rounded-md bg-forest px-6 py-2.5 text-sm font-bold text-white hover:bg-forest-deep"
+                className="min-h-[44px] rounded-xl bg-forest px-6 py-2.5 text-sm font-bold text-white hover:bg-forest-deep"
               >
                 Explore Full Shop
               </button>
-              <a
-                href={SITE_CONFIG.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md border border-[#25D366]/50 bg-white px-5 py-2.5 text-sm font-bold text-[#128C7E] hover:bg-[#25D366]/10"
-              >
-                <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
-                <span>Chat on WhatsApp</span>
-              </a>
+              <ContactIconRow
+                variant="buttons"
+                location="contact_page"
+                pageType="home"
+                params={{ ctx: 'general', page: '/', title: 'Shroom Bros UK' }}
+              />
             </div>
           </div>
 

@@ -5,6 +5,8 @@ User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
 Allow: /api/sitemap.xml
 Allow: /api/media/
@@ -13,6 +15,8 @@ User-agent: Bingbot
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
 Allow: /api/sitemap.xml
 Allow: /api/media/
@@ -21,34 +25,48 @@ User-agent: OAI-SearchBot
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
+Allow: /api/sitemap.xml
 Allow: /api/media/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
+Allow: /api/sitemap.xml
 Allow: /api/media/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
+Allow: /api/sitemap.xml
 Allow: /api/media/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
+Allow: /api/sitemap.xml
 Allow: /api/media/
 
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /checkout
+Disallow: /contact/whatsapp
+Disallow: /contact/telegram
 Disallow: /api/
 Allow: /api/sitemap.xml
 Allow: /api/media/

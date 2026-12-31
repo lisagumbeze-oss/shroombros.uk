@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Calendar, Clock, User } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
 import { QuestionFaqSection } from '../components/seo/QuestionFaqSection';
 import { QuickAnswerBox } from '../components/seo/QuickAnswerBox';
 import { useRouter } from '../context/RouterContext';
@@ -213,25 +213,22 @@ export function BlogPostPage({ slug }: { slug: string }) {
               delivery.
             </p>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2.5">
+          <div className="flex shrink-0 flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => navigate('/shop')}
-              className="min-h-[42px] rounded-xl bg-forest px-5 text-xs font-bold text-white hover:bg-forest-deep"
+              className="min-h-[44px] rounded-xl bg-forest px-5 text-xs font-bold text-white hover:bg-forest-deep"
             >
               Browse Shop
             </button>
-            <a
-              href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-                `Hi Shroom Bros UK, I just read "${post.title}" (${SITE_CONFIG.domain}/blog/${post.slug}) and have a question.`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#25D366] px-4 text-xs font-bold text-white hover:bg-[#1ebe5d]"
-            >
-              <WhatsAppIcon className="h-4 w-4 text-white" />
-              <span>Ask on WhatsApp</span>
-            </a>
+            <ContactIconRow
+              variant="compact-buttons"
+              location="blog"
+              pageType="blog_post"
+              params={{ ctx: 'general', page: `/blog/${post.slug}`, title: post.title }}
+              whatsappLabel="Ask on WhatsApp"
+              telegramLabel="Ask on Telegram"
+            />
           </div>
         </div>
 

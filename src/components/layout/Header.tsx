@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
+import { useContactContext } from '../../context/ContactContext';
 import { useRouter } from '../../context/RouterContext';
-import { SITE_CONFIG } from '../../services/config';
-import { WhatsAppIcon } from '../ui/WhatsAppIcon';
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -24,16 +23,18 @@ const NAV_LINKS = [
 export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
   const { currentPath, navigate } = useRouter();
   const { totalCount, openBag } = useBag();
+  const { setMobileMenuOpen: setGlobalMobileMenuOpen } = useContactContext();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setGlobalMobileMenuOpen(mobileMenuOpen);
+    return () => setGlobalMobileMenuOpen(false);
+  }, [mobileMenuOpen, setGlobalMobileMenuOpen]);
 
   const handleLinkClick = (href: string) => {
     setMobileMenuOpen(false);
     navigate(href);
   };
-
-  const whatsappHref = `${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-    `Hi Shroom Bros UK, I'm browsing ${SITE_CONFIG.domain}${currentPath} and have a question.`
-  )}`;
 
   const isLinkActive = (href: string) => {
     if (href === '/') return currentPath === '/';
@@ -121,17 +122,6 @@ export function Header({ onOpenSearch, onOpenAccount }: HeaderProps) {
               Search...
             </span>
           </button>
-
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Chat on WhatsApp"
-            title="Chat on WhatsApp"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#25D366]/35 bg-[#f2fbf5] text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
-          >
-            <WhatsAppIcon className="h-[18px] w-[18px]" />
-          </a>
 
           <button
             type="button"

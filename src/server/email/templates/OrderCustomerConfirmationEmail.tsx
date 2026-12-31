@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Button, Section, Text } from '@react-email/components';
+import { createSignedOrderContactToken } from '../../contactRedirect.ts';
 import { EMAIL_BRAND, EMAIL_STYLES, EmailLayout } from './EmailLayout.tsx';
 
 export interface OrderEmailLineItem {
@@ -224,18 +225,33 @@ export function OrderCustomerConfirmationEmail({
       </Text>
 
       <Section style={{ marginTop: '18px' }}>
-        <Button
-          href={`${EMAIL_BRAND.whatsappUrl}?text=${whatsappText}`}
-          style={{ ...EMAIL_STYLES.whatsappButton, marginRight: '10px', marginBottom: '8px' }}
-        >
-          Complete Payment via WhatsApp
-        </Button>
-        <Button
-          href={`${EMAIL_BRAND.siteUrl}/track-your-order`}
-          style={EMAIL_STYLES.secondaryButton}
-        >
-          Track Your Order
-        </Button>
+        {(() => {
+          const orderToken = encodeURIComponent(createSignedOrderContactToken(orderReference));
+          const waHref = `${EMAIL_BRAND.siteUrl}/contact/whatsapp?ctx=order&ot=${orderToken}&loc=email`;
+          const tgHref = `${EMAIL_BRAND.siteUrl}/contact/telegram?ctx=order&ot=${orderToken}&loc=email`;
+          return (
+            <>
+              <Button
+                href={waHref}
+                style={{ ...EMAIL_STYLES.whatsappButton, marginRight: '10px', marginBottom: '8px' }}
+              >
+                Complete Payment via WhatsApp
+              </Button>
+              <Button
+                href={tgHref}
+                style={{ ...EMAIL_STYLES.telegramButton, marginRight: '10px', marginBottom: '8px' }}
+              >
+                Message on Telegram
+              </Button>
+              <Button
+                href={`${EMAIL_BRAND.siteUrl}/track-your-order`}
+                style={EMAIL_STYLES.secondaryButton}
+              >
+                Track Your Order
+              </Button>
+            </>
+          );
+        })()}
       </Section>
     </EmailLayout>
   );

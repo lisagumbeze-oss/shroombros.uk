@@ -99,6 +99,27 @@
   color: #ffffff !important;
 }
 
+/* Floating left contact dock & safe-area collision variables */
+:root {
+  --dock-edge-offset: 16px;
+  --floating-bottom-offset: 20px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --dock-edge-offset: 12px;
+    /* Sit above the 64px MobileBottomNav bar */
+    --floating-bottom-offset: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-contact-dock,
+  .sb-dock-btt {
+    transition: none !important;
+  }
+}
+
 /* Lift Smartsupp chat launcher above mobile bottom navigation bar on mobile only */
 @media (max-width: 767px) {
   #chat-application,

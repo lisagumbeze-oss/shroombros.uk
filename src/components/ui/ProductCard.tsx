@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { Check, ShoppingBag } from 'lucide-react';
 import { useBag } from '../../context/BagContext';
 import { useRouter } from '../../context/RouterContext';
-import { SITE_CONFIG } from '../../services/config';
 import { formatGbpOrEnquiry, getProductPriceDisplay } from '../../shared/compliance';
 import type { PublicProduct } from '../../shared/types';
 import { getLowestBulkUnitPriceGbp, getTopTierDiscountPercent } from '../../shared/wholesale';
-import { WhatsAppIcon } from './WhatsAppIcon';
+import { ContactIconRow } from './ContactIcons';
 
 interface ProductCardProps {
   product: PublicProduct;
@@ -36,12 +35,6 @@ export function ProductCard({ product, showWholesalePricing = false }: ProductCa
           defaultVariant?.salePriceGbp ?? product.salePriceGbp
         )
       : null;
-
-  const productUrl = `${SITE_CONFIG.domain}/shop/${product.slug}`;
-  const whatsappMessage = encodeURIComponent(
-    `Hi Shroom Bros UK, I'm interested in "${product.name}" (${priceDisplay.label}) on ${productUrl}. Could you share more details or help me place an order?`
-  );
-  const whatsappHref = `${SITE_CONFIG.whatsappUrl}?text=${whatsappMessage}`;
 
   const handleOpen = () => {
     navigate(`/shop/${product.slug}`);
@@ -137,11 +130,11 @@ export function ProductCard({ product, showWholesalePricing = false }: ProductCa
             )}
           </div>
 
-          <div className="mt-2.5 flex items-center gap-2">
+          <div className="mt-2.5 flex items-center gap-1.5">
             <button
               type="button"
               onClick={handleQuickAdd}
-              className={`sb-btn-press inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold ${
+              className={`sb-btn-press inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold ${
                 justAdded
                   ? 'bg-emerald-600 text-white'
                   : 'bg-forest text-white hover:bg-forest-deep'
@@ -160,16 +153,15 @@ export function ProductCard({ product, showWholesalePricing = false }: ProductCa
               )}
             </button>
 
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Order or enquire about ${product.name} on WhatsApp`}
-              title={`Ask about ${product.name} on WhatsApp`}
-              className="sb-btn-press inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl border border-[#25D366]/50 bg-[#f2fbf5] text-[#25D366] hover:border-[#25D366] hover:bg-[#25D366] hover:text-white"
-            >
-              <WhatsAppIcon className="h-4 w-4" />
-            </a>
+            <ContactIconRow
+              variant="card"
+              location="shop_card"
+              productName={product.name}
+              productId={product.id}
+              category={product.category}
+              pageType="product_grid"
+              params={{ p: product.slug, v: defaultVariant?.id }}
+            />
           </div>
         </div>
       </div>

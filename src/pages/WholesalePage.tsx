@@ -15,7 +15,9 @@ import {
   Truck,
   X,
 } from 'lucide-react';
-import { WhatsAppIcon } from '../components/ui/WhatsAppIcon';
+import { ContactIconRow } from '../components/ui/ContactIcons';
+import { useContactContext } from '../context/ContactContext';
+import { serializeCartItemsParam } from '../shared/contactChannels';
 import { useBag } from '../context/BagContext';
 import { useRouter } from '../context/RouterContext';
 import { fetchPublishedCatalogueWithMeta } from '../services/catalogueClient';
@@ -251,6 +253,27 @@ export function WholesalePage() {
     }
     return entries;
   }, [products, quantities, wholeCartSelectedUnits]);
+
+  const wholesaleItemsParam = useMemo(
+    () =>
+      serializeCartItemsParam(
+        selectedEntries.map((e) => ({
+          sku: e.variant.sku,
+          slug: e.product.slug,
+          quantity: e.quantity,
+        }))
+      ),
+    [selectedEntries]
+  );
+
+  const { setWholesaleContext } = useContactContext();
+  useEffect(() => {
+    setWholesaleContext({
+      itemsParam: wholesaleItemsParam || undefined,
+      category: category !== 'All' ? category : undefined,
+    });
+    return () => setWholesaleContext(null);
+  }, [wholesaleItemsParam, category, setWholesaleContext]);
 
   const builderTotals = useMemo(() => {
     const totalUnits = selectedEntries.reduce((s, e) => s + e.quantity, 0);
@@ -925,17 +948,19 @@ export function WholesalePage() {
               requirements and our UK wholesale desk will reply promptly from{' '}
               <strong className="text-[#191919]">{SITE_CONFIG.supportEmail}</strong>.
             </p>
-            <a
-              href={`${SITE_CONFIG.whatsappUrl}?text=${encodeURIComponent(
-                `Hi Shroom Bros UK, I'd like to enquire about a custom wholesale/bulk order on ${SITE_CONFIG.domain}/wholesale.`
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-bold text-white shadow-xs hover:bg-[#1ebe5d]"
-            >
-              <WhatsAppIcon className="h-4 w-4 text-white" />
-              <span>Chat Wholesale Desk on WhatsApp</span>
-            </a>
+            <ContactIconRow
+              variant="buttons"
+              location="wholesale"
+              pageType="wholesale"
+              params={{
+                ctx: 'wholesale',
+                items: wholesaleItemsParam || undefined,
+                cat: category !== 'All' ? category : undefined,
+              }}
+              whatsappLabel="Wholesale Desk on WhatsApp"
+              telegramLabel="Wholesale Desk on Telegram"
+              className="mt-6"
+            />
           </div>
 
           <form
