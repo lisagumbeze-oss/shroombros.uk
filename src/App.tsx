@@ -188,6 +188,28 @@ function AppShell() {
     };
   }, [currentPath]);
 
+  const isAdminRoute = /^(\/[a-z]{2})?\/admin(\/|$)/i.test(currentPath);
+
+  useEffect(() => {
+    const smartsupp = (window as unknown as { smartsupp?: (...args: unknown[]) => void }).smartsupp;
+    if (isAdminRoute) {
+      document.documentElement.setAttribute('data-hide-smartsupp', 'true');
+      try {
+        smartsupp?.('chat:close');
+        smartsupp?.('chat:hide');
+      } catch {
+        // ignore if Smartsupp is still initializing
+      }
+    } else {
+      document.documentElement.removeAttribute('data-hide-smartsupp');
+      try {
+        smartsupp?.('chat:show');
+      } catch {
+        // ignore if Smartsupp is still initializing
+      }
+    }
+  }, [isAdminRoute]);
+
   useEffect(() => {
     applyDefaultSeoForPath(currentPath);
     if (!currentPath.startsWith('/shop/')) setDynamicJsonLd('product', null);
@@ -195,7 +217,7 @@ function AppShell() {
     return initRevealObserver();
   }, [currentPath]);
 
-  if (currentPath === '/admin' || currentPath.startsWith('/admin/')) {
+  if (isAdminRoute) {
     return <AdminDashboardPage />;
   }
 
