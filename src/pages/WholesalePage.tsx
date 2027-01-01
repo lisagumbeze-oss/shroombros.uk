@@ -287,7 +287,7 @@ export function WholesalePage() {
   const meetsInvoiceMoq = builderTotals.totalUnits >= WHOLESALE_CONFIG.moq;
 
   const handleSetQty = (productId: string, raw: number) => {
-    const clean = Math.max(0, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(raw || 0)));
+    const clean = Math.max(0, Math.floor(raw || 0));
     setQuantities((prev) => ({ ...prev, [productId]: clean }));
   };
 
@@ -843,7 +843,6 @@ export function WholesalePage() {
                               <input
                                 type="number"
                                 min={0}
-                                max={WHOLESALE_CONFIG.maxLineQty}
                                 value={qty}
                                 onChange={(e) => handleSetQty(product.id, Number(e.target.value))}
                                 aria-label={`Quantity for ${product.name}`}

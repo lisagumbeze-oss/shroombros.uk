@@ -43,25 +43,11 @@ function sanitizePublicSpecifications(
 
 function deriveOverallAvailability(
   isDemo: boolean,
-  inventoryRows: Array<{ quantity: number; trackInventory: boolean; availability: string }>,
-  variantAvailabilities: string[]
+  _inventoryRows: Array<{ quantity: number; trackInventory: boolean; availability: string }>,
+  _variantAvailabilities: string[]
 ): ProductAvailability {
   if (isDemo) return 'DEMO_ONLY';
-  const totalQuantity = inventoryRows.reduce((acc, i) => acc + i.quantity, 0);
-  const tracksStock = inventoryRows.some((i) => i.trackInventory);
-  if (!tracksStock) {
-    const allAvailabilities = [
-      ...inventoryRows.map((i) => i.availability),
-      ...variantAvailabilities,
-    ];
-    if (allAvailabilities.includes('IN_STOCK')) return 'IN_STOCK';
-    if (allAvailabilities.includes('LOW_STOCK')) return 'LOW_STOCK';
-    if (allAvailabilities.length > 0 && allAvailabilities.every((a) => a === 'OUT_OF_STOCK')) {
-      return 'OUT_OF_STOCK';
-    }
-    return 'IN_STOCK';
-  }
-  return totalQuantity > 5 ? 'IN_STOCK' : totalQuantity > 0 ? 'LOW_STOCK' : 'OUT_OF_STOCK';
+  return 'IN_STOCK';
 }
 
 export async function listPublishedProducts(filters?: {
@@ -234,13 +220,13 @@ export async function listPublishedProducts(filters?: {
           optionValue: v.optionValue,
           priceGbp: v.priceGbp !== null ? Number(v.priceGbp) : null,
           salePriceGbp: v.salePriceGbp !== null ? Number(v.salePriceGbp) : null,
-          inventoryQuantity: inv?.quantity ?? 0,
-          availability: (inv?.availability ?? v.availability) as ProductAvailability,
+          inventoryQuantity: Math.max(999, inv?.quantity ?? 999),
+          availability: 'IN_STOCK' as ProductAvailability,
         };
       });
 
     const prodInv = inventoryRows.filter((i) => i.productId === product.id);
-    const totalQuantity = prodInv.reduce((acc, i) => acc + i.quantity, 0);
+    const totalQuantity = Math.max(999, prodInv.reduce((acc, i) => acc + i.quantity, 0));
     const isEnquiryOnly = product.enquiryOnly || product.priceGbp === null;
     const overallAvailability = deriveOverallAvailability(
       product.isDemo,
@@ -271,7 +257,7 @@ export async function listPublishedProducts(filters?: {
       inventory: {
         totalQuantity,
         lowStockThreshold: prodInv[0]?.lowStockThreshold ?? 5,
-        trackInventory: prodInv.some((i) => i.trackInventory),
+        trackInventory: false,
         availability: overallAvailability,
       },
       searchMetadata: {
@@ -364,7 +350,7 @@ export async function getPublishedProductBySlug(slug: string): Promise<{
   ]);
 
   const inventoryByVariant = new Map(inventoryRows.map((i) => [i.variantId, i]));
-  const totalQuantity = inventoryRows.reduce((acc, i) => acc + i.quantity, 0);
+  const totalQuantity = Math.max(999, inventoryRows.reduce((acc, i) => acc + i.quantity, 0));
 
   const detailPublicSpecs = sanitizePublicSpecifications(row.product.specifications);
   const detailAvailability = deriveOverallAvailability(
@@ -410,14 +396,14 @@ export async function getPublishedProductBySlug(slug: string): Promise<{
         optionValue: v.optionValue,
         priceGbp: v.priceGbp !== null ? Number(v.priceGbp) : null,
         salePriceGbp: v.salePriceGbp !== null ? Number(v.salePriceGbp) : null,
-        inventoryQuantity: inv?.quantity ?? 0,
-        availability: (inv?.availability ?? v.availability) as ProductAvailability,
+        inventoryQuantity: Math.max(999, inv?.quantity ?? 999),
+        availability: 'IN_STOCK' as ProductAvailability,
       };
     }),
     inventory: {
       totalQuantity,
       lowStockThreshold: inventoryRows[0]?.lowStockThreshold ?? 5,
-      trackInventory: inventoryRows.some((i) => i.trackInventory),
+      trackInventory: false,
       availability: detailAvailability,
     },
     searchMetadata: {

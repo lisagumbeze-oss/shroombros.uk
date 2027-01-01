@@ -2334,7 +2334,7 @@ function getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, effectiveTierQty
   };
 }
 function getLineTotalGbp(basePriceGbp, salePriceGbp, qty, effectiveTierQtyOverride) {
-  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
+  const safeQty = Math.max(1, Math.floor(qty));
   const tierQty = effectiveTierQtyOverride !== void 0 ? Math.max(safeQty, Math.floor(effectiveTierQtyOverride)) : safeQty;
   const calc = getWholesaleUnitPricePence(basePriceGbp, salePriceGbp, tierQty);
   const lineTotalPence = calc.unitPricePence * safeQty;
@@ -4091,23 +4091,9 @@ function sanitizePublicSpecifications(specs) {
   }
   return Object.keys(out).length > 0 ? out : void 0;
 }
-function deriveOverallAvailability(isDemo, inventoryRows, variantAvailabilities) {
+function deriveOverallAvailability(isDemo, _inventoryRows, _variantAvailabilities) {
   if (isDemo) return "DEMO_ONLY";
-  const totalQuantity = inventoryRows.reduce((acc, i) => acc + i.quantity, 0);
-  const tracksStock = inventoryRows.some((i) => i.trackInventory);
-  if (!tracksStock) {
-    const allAvailabilities = [
-      ...inventoryRows.map((i) => i.availability),
-      ...variantAvailabilities
-    ];
-    if (allAvailabilities.includes("IN_STOCK")) return "IN_STOCK";
-    if (allAvailabilities.includes("LOW_STOCK")) return "LOW_STOCK";
-    if (allAvailabilities.length > 0 && allAvailabilities.every((a) => a === "OUT_OF_STOCK")) {
-      return "OUT_OF_STOCK";
-    }
-    return "IN_STOCK";
-  }
-  return totalQuantity > 5 ? "IN_STOCK" : totalQuantity > 0 ? "LOW_STOCK" : "OUT_OF_STOCK";
+  return "IN_STOCK";
 }
 async function listPublishedProducts(filters) {
   const categoryFilter = sanitizeCategoryQuery(filters?.category);
@@ -4225,12 +4211,12 @@ async function listPublishedProducts(filters) {
         optionValue: v.optionValue,
         priceGbp: v.priceGbp !== null ? Number(v.priceGbp) : null,
         salePriceGbp: v.salePriceGbp !== null ? Number(v.salePriceGbp) : null,
-        inventoryQuantity: inv?.quantity ?? 0,
-        availability: inv?.availability ?? v.availability
+        inventoryQuantity: Math.max(999, inv?.quantity ?? 999),
+        availability: "IN_STOCK"
       };
     });
     const prodInv = inventoryRows.filter((i) => i.productId === product.id);
-    const totalQuantity = prodInv.reduce((acc, i) => acc + i.quantity, 0);
+    const totalQuantity = Math.max(999, prodInv.reduce((acc, i) => acc + i.quantity, 0));
     const isEnquiryOnly = product.enquiryOnly || product.priceGbp === null;
     const overallAvailability = deriveOverallAvailability(
       product.isDemo,
@@ -4259,7 +4245,7 @@ async function listPublishedProducts(filters) {
       inventory: {
         totalQuantity,
         lowStockThreshold: prodInv[0]?.lowStockThreshold ?? 5,
-        trackInventory: prodInv.some((i) => i.trackInventory),
+        trackInventory: false,
         availability: overallAvailability
       },
       searchMetadata: {
@@ -4328,7 +4314,7 @@ async function getPublishedProductBySlug(slug) {
     db.select().from(inventory).where(eq(inventory.productId, row.product.id))
   ]);
   const inventoryByVariant = new Map(inventoryRows.map((i) => [i.variantId, i]));
-  const totalQuantity = inventoryRows.reduce((acc, i) => acc + i.quantity, 0);
+  const totalQuantity = Math.max(999, inventoryRows.reduce((acc, i) => acc + i.quantity, 0));
   const detailPublicSpecs = sanitizePublicSpecifications(row.product.specifications);
   const detailAvailability = deriveOverallAvailability(
     row.product.isDemo,
@@ -4370,14 +4356,14 @@ async function getPublishedProductBySlug(slug) {
         optionValue: v.optionValue,
         priceGbp: v.priceGbp !== null ? Number(v.priceGbp) : null,
         salePriceGbp: v.salePriceGbp !== null ? Number(v.salePriceGbp) : null,
-        inventoryQuantity: inv?.quantity ?? 0,
-        availability: inv?.availability ?? v.availability
+        inventoryQuantity: Math.max(999, inv?.quantity ?? 999),
+        availability: "IN_STOCK"
       };
     }),
     inventory: {
       totalQuantity,
       lowStockThreshold: inventoryRows[0]?.lowStockThreshold ?? 5,
-      trackInventory: inventoryRows.some((i) => i.trackInventory),
+      trackInventory: false,
       availability: detailAvailability
     },
     searchMetadata: {
@@ -10815,34 +10801,7 @@ async function getSocialProofFeed() {
     headline: "Free tracked UK delivery on orders over \xA3500",
     subline: "Same-day dispatch before 11am \xB7 Discreet packaging"
   });
-  const lowStockRows = await db.select({
-    productId: inventory.productId,
-    quantity: inventory.quantity,
-    lowStockThreshold: inventory.lowStockThreshold
-  }).from(inventory).where(and8(eq9(inventory.trackInventory, true))).limit(50).catch(() => []);
-  const publishedById = new Map(publishedProducts.map((p) => [p.id, p]));
   const addedSlugs = /* @__PURE__ */ new Set();
-  for (const row of lowStockRows) {
-    if (row.quantity <= 0 || row.quantity > row.lowStockThreshold) continue;
-    const prod = publishedById.get(row.productId);
-    if (!prod || addedSlugs.has(prod.slug)) continue;
-    addedSlugs.add(prod.slug);
-    fallbacks.push({
-      id: `fallback-low-stock-${prod.id}`,
-      type: "low_stock",
-      productId: prod.id,
-      productSlug: prod.slug,
-      productName: prod.name,
-      productImage: imageByProductId.get(prod.id) ?? "/logo.png",
-      productUrl: `/shop/${prod.slug}`,
-      productKind: "retail",
-      locationLabel: null,
-      timeBucket: null,
-      headline: `Low stock: ${prod.name}`,
-      subline: `Only ${row.quantity} left in UK stock \xB7 View product`
-    });
-    if (fallbacks.length >= 6) break;
-  }
   for (const prod of publishedProducts.slice(0, 6)) {
     if (addedSlugs.has(prod.slug)) continue;
     addedSlugs.add(prod.slug);
@@ -10938,7 +10897,7 @@ async function createServerProformaInvoice(input) {
   const validSelections = input.selections.map((s) => ({
     productId: String(s.productId || "").trim(),
     variantId: s.variantId ? String(s.variantId).trim() : void 0,
-    quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(0, Math.floor(Number(s.quantity || 0))))
+    quantity: Math.max(0, Math.floor(Number(s.quantity || 0)))
   })).filter((s) => s.productId.length > 0 && s.quantity > 0);
   if (validSelections.length === 0) {
     throw new Error("Select at least one product with a quantity above zero.");
@@ -16425,14 +16384,11 @@ function createApp(options) {
       const lines = [];
       const orderItems = [];
       const wholeCartQty = WHOLESALE_CONFIG.tierCountingMode === "wholeCart" ? rawItems.reduce(
-        (sum, it) => sum + Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(it.quantity ?? 1)))),
+        (sum, it) => sum + Math.max(1, Math.floor(Number(it.quantity ?? 1))),
         0
       ) : void 0;
       for (const item of rawItems) {
-        const qty = Math.max(
-          1,
-          Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(item.quantity ?? 1)))
-        );
+        const qty = Math.max(1, Math.floor(Number(item.quantity ?? 1)));
         const rawBase = Number(item.basePriceGbp ?? item.unitPriceGbp ?? 0);
         const rawSale = item.salePriceGbp !== void 0 && item.salePriceGbp !== null ? Number(item.salePriceGbp) : null;
         if (!Number.isFinite(rawBase) || rawBase <= 0) continue;

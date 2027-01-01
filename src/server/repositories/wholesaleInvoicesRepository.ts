@@ -121,7 +121,7 @@ export async function createServerProformaInvoice(input: {
     .map((s) => ({
       productId: String(s.productId || '').trim(),
       variantId: s.variantId ? String(s.variantId).trim() : undefined,
-      quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(0, Math.floor(Number(s.quantity || 0)))),
+      quantity: Math.max(0, Math.floor(Number(s.quantity || 0))),
     }))
     .filter((s) => s.productId.length > 0 && s.quantity > 0);
 

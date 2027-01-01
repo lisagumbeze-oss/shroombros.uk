@@ -57,13 +57,13 @@ function recalculateCartLines(
     WHOLESALE_CONFIG.tierCountingMode === 'wholeCart'
       ? rawLines.reduce(
           (sum, item) =>
-            sum + Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(1, Math.floor(item.quantity))),
+            sum + Math.max(1, Math.floor(item.quantity)),
           0
         )
       : undefined;
 
   return rawLines.map((base) => {
-    const safeQty = Math.min(WHOLESALE_CONFIG.maxLineQty, Math.max(1, Math.floor(base.quantity)));
+    const safeQty = Math.max(1, Math.floor(base.quantity));
     const calc = getLineTotalGbp(base.basePriceGbp, base.salePriceGbp, safeQty, wholeCartQty);
     return {
       ...base,
@@ -149,7 +149,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
                 idx === existingIndex
                   ? {
                       ...item,
-                      quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, item.quantity + quantity),
+                      quantity: item.quantity + quantity,
                     }
                   : item
               )
@@ -197,7 +197,7 @@ export function BagProvider({ children }: { children: React.ReactNode }) {
             const cur = next[existingIdx];
             next[existingIdx] = {
               ...cur,
-              quantity: Math.min(WHOLESALE_CONFIG.maxLineQty, cur.quantity + quantity),
+              quantity: cur.quantity + quantity,
             };
           } else {
             next.push({

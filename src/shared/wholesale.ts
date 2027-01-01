@@ -157,7 +157,7 @@ export function getLineTotalGbp(
   discountPercent: number;
   tierLabel: string;
 } {
-  const safeQty = Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(qty)));
+  const safeQty = Math.max(1, Math.floor(qty));
   const tierQty =
     effectiveTierQtyOverride !== undefined
       ? Math.max(safeQty, Math.floor(effectiveTierQtyOverride))

@@ -282,42 +282,8 @@ export async function getSocialProofFeed(): Promise<SocialProofFeedResponse> {
     subline: 'Same-day dispatch before 11am · Discreet packaging',
   });
 
-  // Real low-stock published items from live Neon inventory (only when genuinely low stock > 0)
-  const lowStockRows = await db
-    .select({
-      productId: inventory.productId,
-      quantity: inventory.quantity,
-      lowStockThreshold: inventory.lowStockThreshold,
-    })
-    .from(inventory)
-    .where(and(eq(inventory.trackInventory, true)))
-    .limit(50)
-    .catch(() => []);
-
-  const publishedById = new Map(publishedProducts.map((p) => [p.id, p]));
+  // Low-stock scarcity notices disabled: inventory is unlimited and always in stock.
   const addedSlugs = new Set<string>();
-
-  for (const row of lowStockRows) {
-    if (row.quantity <= 0 || row.quantity > row.lowStockThreshold) continue;
-    const prod = publishedById.get(row.productId);
-    if (!prod || addedSlugs.has(prod.slug)) continue;
-    addedSlugs.add(prod.slug);
-    fallbacks.push({
-      id: `fallback-low-stock-${prod.id}`,
-      type: 'low_stock',
-      productId: prod.id,
-      productSlug: prod.slug,
-      productName: prod.name,
-      productImage: imageByProductId.get(prod.id) ?? '/logo.png',
-      productUrl: `/shop/${prod.slug}`,
-      productKind: 'retail',
-      locationLabel: null,
-      timeBucket: null,
-      headline: `Low stock: ${prod.name}`,
-      subline: `Only ${row.quantity} left in UK stock · View product`,
-    });
-    if (fallbacks.length >= 6) break;
-  }
 
   // Real newest published catalog arrivals
   for (const prod of publishedProducts.slice(0, 6)) {

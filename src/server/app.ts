@@ -2057,17 +2057,13 @@ export function createApp(options?: CreateAppOptions): Express {
         WHOLESALE_CONFIG.tierCountingMode === 'wholeCart'
           ? (rawItems as Array<Record<string, unknown>>).reduce(
             (sum, it) =>
-              sum +
-              Math.max(1, Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(it.quantity ?? 1)))),
+              sum + Math.max(1, Math.floor(Number(it.quantity ?? 1))),
             0
           )
           : undefined;
 
       for (const item of rawItems as Array<Record<string, unknown>>) {
-        const qty = Math.max(
-          1,
-          Math.min(WHOLESALE_CONFIG.maxLineQty, Math.floor(Number(item.quantity ?? 1)))
-        );
+        const qty = Math.max(1, Math.floor(Number(item.quantity ?? 1)));
         const rawBase = Number(item.basePriceGbp ?? item.unitPriceGbp ?? 0);
         const rawSale =
           item.salePriceGbp !== undefined && item.salePriceGbp !== null

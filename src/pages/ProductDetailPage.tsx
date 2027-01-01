@@ -272,8 +272,6 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
       : 0;
   const isEnquiryOnly = Boolean(product.enquiryOnly) || effectivePrice === null;
   const activeSku = selectedVariant?.sku ?? product.sku;
-  const activeStockQty = selectedVariant?.inventoryQuantity ?? product.inventory.totalQuantity;
-  const activeAvailability = selectedVariant?.availability ?? product.inventory.availability;
 
   const handleAdd = () => {
     if (isEnquiryOnly || effectivePrice === null) return;
@@ -422,25 +420,9 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                   )}
                 </div>
 
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                    activeAvailability === 'OUT_OF_STOCK'
-                      ? 'bg-red-50 text-red-700'
-                      : 'bg-emerald-50 text-emerald-700'
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      activeAvailability === 'OUT_OF_STOCK' ? 'bg-red-500' : 'bg-emerald-500'
-                    }`}
-                  />
-                  {activeAvailability === 'OUT_OF_STOCK'
-                    ? 'Out of Stock'
-                    : isEnquiryOnly
-                      ? 'Available for UK Enquiry'
-                      : activeStockQty > 0
-                        ? `In Stock (${activeStockQty})`
-                        : 'In Stock'}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  {isEnquiryOnly ? 'Available for UK Enquiry' : 'In Stock'}
                 </span>
               </div>
 
@@ -546,9 +528,7 @@ export function ProductDetailPage({ slug }: ProductDetailPageProps) {
                         </span>
                         <button
                           type="button"
-                          onClick={() =>
-                            setQuantity((q) => Math.min(WHOLESALE_CONFIG.maxLineQty, q + 1))
-                          }
+                          onClick={() => setQuantity((q) => q + 1)}
                           aria-label="Increase quantity"
                           className="inline-flex h-12 w-11 items-center justify-center text-charcoal hover:text-forest"
                         >
