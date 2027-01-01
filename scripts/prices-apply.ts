@@ -70,7 +70,9 @@ async function main() {
     WHERE p.workflow_state = 'PUBLISHED' AND p.archived = false
   `;
 
-  const ts = new Date().toISOString().replace(/[:.]/g, '-');
+  const tagArg = process.argv.find((a) => a.startsWith('--tag='))?.slice('--tag='.length);
+  const adjFileArg = process.argv.find((a) => a.startsWith('--adjustments-file='))?.slice('--adjustments-file='.length);
+  const ts = tagArg || new Date().toISOString().replace(/[:.]/g, '-');
   const backupPath = path.join(ROOT, 'seo', `price-backup-${ts}.json`);
   fs.writeFileSync(
     backupPath,
@@ -92,6 +94,7 @@ async function main() {
 
   let updatedProducts = 0;
   let updatedVariants = 0;
+  const recordedRows: Array<Record<string, unknown>> = [];
 
   for (const p of products) {
     const pid = String(p.id);
@@ -130,6 +133,23 @@ async function main() {
       INSERT INTO price_adjustments (adjustment_id, product_id, variant_id, currency, original_price_gbp, original_sale_price_gbp, percent, new_price_gbp, new_sale_price_gbp, effective_percent, mode, seed_id)
       VALUES (${adjustmentId}, ${pid}, NULL, 'GBP', ${oldP.toFixed(2)}, ${oldSaleP !== null ? oldSaleP.toFixed(2) : null}, ${pct.toFixed(2)}, ${pCalc.newPriceGbp.toFixed(2)}, ${pSaleCalc ? pSaleCalc.newPriceGbp.toFixed(2) : null}, ${pCalc.effectivePercent.toFixed(2)}, ${config.mode}, ${config.seed})
     `;
+    recordedRows.push({
+      adjustment_id: adjustmentId,
+      product_id: pid,
+      slug,
+      sku: p.sku,
+      name: p.name,
+      variant_id: null,
+      currency: 'GBP',
+      original_price_gbp: Number(oldP.toFixed(2)),
+      original_sale_price_gbp: oldSaleP !== null ? Number(oldSaleP.toFixed(2)) : null,
+      percent: pct,
+      new_price_gbp: pCalc.newPriceGbp,
+      new_sale_price_gbp: pSaleCalc ? pSaleCalc.newPriceGbp : null,
+      effective_percent: pCalc.effectivePercent,
+      mode: config.mode,
+      seed_id: config.seed,
+    });
     updatedProducts++;
 
     for (const v of variantsByProduct.get(pid) ?? []) {
@@ -154,12 +174,40 @@ async function main() {
         INSERT INTO price_adjustments (adjustment_id, product_id, variant_id, currency, original_price_gbp, original_sale_price_gbp, percent, new_price_gbp, new_sale_price_gbp, effective_percent, mode, seed_id)
         VALUES (${adjustmentId}, ${pid}, ${v.id}, 'GBP', ${vOld.toFixed(2)}, ${vOldSale !== null ? vOldSale.toFixed(2) : null}, ${pct.toFixed(2)}, ${vCalc.newPriceGbp.toFixed(2)}, ${vSaleCalc ? vSaleCalc.newPriceGbp.toFixed(2) : null}, ${vCalc.effectivePercent.toFixed(2)}, ${config.mode}, ${config.seed})
       `;
+      recordedRows.push({
+        adjustment_id: adjustmentId,
+        product_id: pid,
+        slug,
+        name: p.name,
+        variant_id: v.id,
+        variant_sku: v.sku,
+        variant_label: v.label,
+        currency: 'GBP',
+        original_price_gbp: Number(vOld.toFixed(2)),
+        original_sale_price_gbp: vOldSale !== null ? Number(vOldSale.toFixed(2)) : null,
+        percent: pct,
+        new_price_gbp: vCalc.newPriceGbp,
+        new_sale_price_gbp: vSaleCalc ? vSaleCalc.newPriceGbp : null,
+        effective_percent: vCalc.effectivePercent,
+        mode: config.mode,
+        seed_id: config.seed,
+      });
       updatedVariants++;
     }
   }
 
+  if (adjFileArg) {
+    const adjPath = path.isAbsolute(adjFileArg) ? adjFileArg : path.join(ROOT, adjFileArg);
+    fs.writeFileSync(
+      adjPath,
+      `${JSON.stringify({ adjustmentId, seed: config.seed, appliedAt: new Date().toISOString(), updatedProducts, updatedVariants, rows: recordedRows }, null, 2)}\n`,
+      'utf8'
+    );
+    console.log(`[prices:apply] Adjustments ledger written to ${adjPath}`);
+  }
+
   console.log(
-    `[prices:apply] APPLIED "${adjustmentId}": updated ${updatedProducts} products and ${updatedVariants} variants. Rollback command: npm run prices:rollback -- ${adjustmentId}`
+    `[prices:apply] APPLIED "${adjustmentId}": updated ${updatedProducts} products and ${updatedVariants} variants. Rollback command: npm run prices:rollback -- ${backupPath}`
   );
 }
 

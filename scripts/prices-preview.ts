@@ -188,7 +188,8 @@ async function main() {
   const medianPercent =
     percents.length > 0 ? percents[Math.floor(percents.length / 2)] : 0;
 
-  const dateStamp = new Date().toISOString().slice(0, 10);
+  const tagArg = process.argv.find((a) => a.startsWith('--tag='))?.slice('--tag='.length);
+  const dateStamp = tagArg || new Date().toISOString().slice(0, 10);
   const csvPath = path.join(ROOT, 'seo', `price-cut-preview-${dateStamp}.csv`);
   const summaryPath = path.join(ROOT, 'seo', `price-cut-preview-${dateStamp}.json`);
 

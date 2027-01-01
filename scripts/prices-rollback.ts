@@ -1,11 +1,23 @@
 import 'dotenv/config';
+import fs from 'fs';
+import path from 'path';
 import { neon } from '@neondatabase/serverless';
 
 async function main() {
-  const adjustmentId = process.argv[2]?.trim();
-  if (!adjustmentId) {
-    console.error('Usage: npm run prices:rollback -- <adjustmentId>');
+  const arg = process.argv[2]?.trim();
+  if (!arg) {
+    console.error('Usage: npm run prices:rollback -- <adjustmentId | path-to-backup.json>');
     process.exit(1);
+  }
+
+  let adjustmentId = arg;
+  const resolvedPath = path.isAbsolute(arg) ? arg : path.join(process.cwd(), arg);
+  if (fs.existsSync(resolvedPath) && resolvedPath.endsWith('.json')) {
+    const backup = JSON.parse(fs.readFileSync(resolvedPath, 'utf8'));
+    if (backup.adjustmentId) {
+      adjustmentId = String(backup.adjustmentId);
+      console.log(`[prices:rollback] Loaded adjustmentId "${adjustmentId}" from backup ${arg}`);
+    }
   }
 
   const sql = neon(process.env.DATABASE_URL!);

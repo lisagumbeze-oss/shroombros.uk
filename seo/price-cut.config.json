@@ -4,7 +4,7 @@
   "maxPercent": 15,
   "stepPercent": 0.5,
   "distribution": "uniform",
-  "seed": "shroombros-uk-2026-12-21-v1",
+  "seed": "shroombros-uk-2027-01-01-round2",
   "marginFloorPercent": 10,
   "rounding": {
     "strategy": "storeDefault",
