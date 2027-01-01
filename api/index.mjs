@@ -9334,7 +9334,7 @@ var blog_config_default = {
 
 // seo/topic-queue.json
 var topic_queue_default = {
-  updatedAt: "2026-12-25T19:34:10.034Z",
+  updatedAt: "2026-12-30T16:45:12.351Z",
   mode: "provided",
   keywordHash: "0d6f9536c8c983ca",
   cadence: "3 posts/week (Mon, Wed, Fri 09:00 Europe/London)",
@@ -9405,8 +9405,8 @@ var topic_queue_default = {
     {
       id: "topic-003",
       week: 1,
-      publishDate: "2026-12-28",
-      publishDay: "Monday",
+      publishDate: "2027-01-06",
+      publishDay: "Wednesday",
       keyword: "dried penis envy",
       secondaryKeywords: [
         "penis envy magic mushrooms",
@@ -9434,8 +9434,8 @@ var topic_queue_default = {
     {
       id: "topic-004",
       week: 2,
-      publishDate: "2026-12-30",
-      publishDay: "Wednesday",
+      publishDate: "2027-01-08",
+      publishDay: "Friday",
       keyword: "wholesale magic mushrooms",
       secondaryKeywords: [
         "bulk magic mushrooms",
@@ -9464,8 +9464,8 @@ var topic_queue_default = {
     {
       id: "topic-005",
       week: 2,
-      publishDate: "2027-01-01",
-      publishDay: "Friday",
+      publishDate: "2027-01-11",
+      publishDay: "Monday",
       keyword: "dried magic mushrooms",
       secondaryKeywords: [
         "dried magic mushrooms uk",
@@ -9494,8 +9494,8 @@ var topic_queue_default = {
     {
       id: "topic-006",
       week: 2,
-      publishDate: "2027-01-04",
-      publishDay: "Monday",
+      publishDate: "2027-01-13",
+      publishDay: "Wednesday",
       keyword: "magic mushroom gummies",
       secondaryKeywords: [
         "shroom gummies",
@@ -9524,8 +9524,8 @@ var topic_queue_default = {
     {
       id: "topic-007",
       week: 3,
-      publishDate: "2027-01-06",
-      publishDay: "Wednesday",
+      publishDate: "2027-01-15",
+      publishDay: "Friday",
       keyword: "microdosing mushrooms",
       secondaryKeywords: [
         "shroom capsules",
@@ -9554,8 +9554,8 @@ var topic_queue_default = {
     {
       id: "topic-008",
       week: 3,
-      publishDate: "2027-01-08",
-      publishDay: "Friday",
+      publishDate: "2027-01-18",
+      publishDay: "Monday",
       keyword: "shipping policy",
       secondaryKeywords: [
         "uk and international delivery rates",
@@ -9583,8 +9583,8 @@ var topic_queue_default = {
     {
       id: "topic-009",
       week: 3,
-      publishDate: "2027-01-11",
-      publishDay: "Monday",
+      publishDate: "2027-01-20",
+      publishDay: "Wednesday",
       keyword: "blue meanie shrooms",
       secondaryKeywords: [
         "blue magic mushrooms",
@@ -9612,8 +9612,8 @@ var topic_queue_default = {
     {
       id: "topic-010",
       week: 4,
-      publishDate: "2027-01-13",
-      publishDay: "Wednesday",
+      publishDate: "2027-01-22",
+      publishDay: "Friday",
       keyword: "dmt vape buy",
       secondaryKeywords: [
         "dmt vape pens",
@@ -9642,8 +9642,8 @@ var topic_queue_default = {
     {
       id: "topic-011",
       week: 4,
-      publishDate: "2027-01-15",
-      publishDay: "Friday",
+      publishDate: "2027-01-25",
+      publishDay: "Monday",
       keyword: "track your order",
       secondaryKeywords: [
         "live uk parcel tracking",
@@ -9671,8 +9671,8 @@ var topic_queue_default = {
     {
       id: "topic-012",
       week: 4,
-      publishDate: "2027-01-18",
-      publishDay: "Monday",
+      publishDate: "2027-01-27",
+      publishDay: "Wednesday",
       keyword: "albino mvp mushroom",
       secondaryKeywords: [
         "albino mvp mushrooms",
@@ -9700,8 +9700,8 @@ var topic_queue_default = {
     {
       id: "topic-013",
       week: 5,
-      publishDate: "2027-01-20",
-      publishDay: "Wednesday",
+      publishDate: "2027-01-29",
+      publishDay: "Friday",
       keyword: "magic mushroom deals",
       secondaryKeywords: [
         "seasonal shroom offers",
@@ -9729,8 +9729,8 @@ var topic_queue_default = {
     {
       id: "topic-014",
       week: 5,
-      publishDate: "2027-01-22",
-      publishDay: "Friday",
+      publishDate: "2027-02-01",
+      publishDay: "Monday",
       keyword: "official shroom bros uk website",
       secondaryKeywords: [
         "verify official domain",
@@ -9758,8 +9758,8 @@ var topic_queue_default = {
     {
       id: "topic-015",
       week: 5,
-      publishDate: "2027-01-25",
-      publishDay: "Monday",
+      publishDate: "2027-02-03",
+      publishDay: "Wednesday",
       keyword: "makilla gorilla magic mushrooms",
       secondaryKeywords: [
         "gorilla wizard mushroom",
@@ -9787,8 +9787,8 @@ var topic_queue_default = {
     {
       id: "topic-016",
       week: 6,
-      publishDate: "2027-01-27",
-      publishDay: "Wednesday",
+      publishDate: "2027-02-05",
+      publishDay: "Friday",
       keyword: "buy magic mushrooms uk",
       secondaryKeywords: [
         "magic mushrooms uk",
@@ -9817,8 +9817,8 @@ var topic_queue_default = {
     {
       id: "topic-017",
       week: 6,
-      publishDate: "2027-01-29",
-      publishDay: "Friday",
+      publishDate: "2027-02-08",
+      publishDay: "Monday",
       keyword: "shrooms with alcohol",
       secondaryKeywords: [
         "alcohol and psilocybin",
@@ -9846,8 +9846,8 @@ var topic_queue_default = {
     {
       id: "topic-018",
       week: 6,
-      publishDate: "2027-02-01",
-      publishDay: "Monday",
+      publishDate: "2027-02-10",
+      publishDay: "Wednesday",
       keyword: "payment policy",
       secondaryKeywords: [
         "uk bank transfer and crypto payments",
@@ -9875,8 +9875,8 @@ var topic_queue_default = {
     {
       id: "topic-019",
       week: 7,
-      publishDate: "2027-02-03",
-      publishDay: "Wednesday",
+      publishDate: "2027-02-12",
+      publishDay: "Friday",
       keyword: "shroom chocolate bars",
       secondaryKeywords: [
         "magic mushroom chocolate",
@@ -9905,8 +9905,8 @@ var topic_queue_default = {
     {
       id: "topic-020",
       week: 7,
-      publishDate: "2027-02-05",
-      publishDay: "Friday",
+      publishDate: "2027-02-15",
+      publishDay: "Monday",
       keyword: "lemon tek magic mushrooms",
       secondaryKeywords: [
         "how to lemon tek",
@@ -9934,8 +9934,8 @@ var topic_queue_default = {
     {
       id: "topic-021",
       week: 7,
-      publishDate: "2027-02-08",
-      publishDay: "Monday",
+      publishDate: "2027-02-17",
+      publishDay: "Wednesday",
       keyword: "shroom capsules",
       secondaryKeywords: [],
       intent: "comparison",
@@ -9960,8 +9960,8 @@ var topic_queue_default = {
     {
       id: "topic-022",
       week: 8,
-      publishDate: "2027-02-10",
-      publishDay: "Wednesday",
+      publishDate: "2027-02-19",
+      publishDay: "Friday",
       keyword: "magic mushroom shop",
       secondaryKeywords: [
         "shroom shop",
@@ -9990,8 +9990,8 @@ var topic_queue_default = {
     {
       id: "topic-023",
       week: 8,
-      publishDate: "2027-02-12",
-      publishDay: "Friday",
+      publishDate: "2027-02-22",
+      publishDay: "Monday",
       keyword: "returns and refund policy",
       secondaryKeywords: [
         "7-day replacement coverage",
@@ -10019,8 +10019,8 @@ var topic_queue_default = {
     {
       id: "topic-024",
       week: 8,
-      publishDate: "2027-02-15",
-      publishDay: "Monday",
+      publishDate: "2027-02-24",
+      publishDay: "Wednesday",
       keyword: "blue mushroom psychedelic",
       secondaryKeywords: [
         "blue meanie strain guide",
@@ -10048,8 +10048,8 @@ var topic_queue_default = {
     {
       id: "topic-025",
       week: 9,
-      publishDate: "2027-02-17",
-      publishDay: "Wednesday",
+      publishDate: "2027-02-26",
+      publishDay: "Friday",
       keyword: "wholesale magic mushrooms",
       secondaryKeywords: [
         "bulk magic mushrooms",
@@ -10078,8 +10078,8 @@ var topic_queue_default = {
     {
       id: "topic-026",
       week: 9,
-      publishDate: "2027-02-19",
-      publishDay: "Friday",
+      publishDate: "2027-03-01",
+      publishDay: "Monday",
       keyword: "about shroom bros uk",
       secondaryKeywords: [
         "who is shroom bros uk",
@@ -10107,8 +10107,8 @@ var topic_queue_default = {
     {
       id: "topic-027",
       week: 9,
-      publishDate: "2027-02-22",
-      publishDay: "Monday",
+      publishDate: "2027-03-03",
+      publishDay: "Wednesday",
       keyword: "magic mushroom gummies",
       secondaryKeywords: [
         "shroom gummies",
@@ -10137,8 +10137,8 @@ var topic_queue_default = {
     {
       id: "topic-028",
       week: 10,
-      publishDate: "2027-02-24",
-      publishDay: "Wednesday",
+      publishDate: "2027-03-05",
+      publishDay: "Friday",
       keyword: "buy magic mushrooms uk",
       secondaryKeywords: [
         "magic mushrooms uk",
@@ -10167,8 +10167,8 @@ var topic_queue_default = {
     {
       id: "topic-029",
       week: 10,
-      publishDate: "2027-02-26",
-      publishDay: "Friday",
+      publishDate: "2027-03-08",
+      publishDay: "Monday",
       keyword: "microdosing magic mushrooms guide",
       secondaryKeywords: [
         "how to microdose mushrooms",
@@ -10196,8 +10196,8 @@ var topic_queue_default = {
     {
       id: "topic-030",
       week: 10,
-      publishDate: "2027-03-01",
-      publishDay: "Monday",
+      publishDate: "2027-03-10",
+      publishDay: "Wednesday",
       keyword: "shroom bros merch",
       secondaryKeywords: [
         "official shroom shop apparel",
@@ -10225,8 +10225,8 @@ var topic_queue_default = {
     {
       id: "topic-031",
       week: 11,
-      publishDate: "2027-03-03",
-      publishDay: "Wednesday",
+      publishDate: "2027-03-12",
+      publishDay: "Friday",
       keyword: "dried magic mushrooms",
       secondaryKeywords: [
         "dried magic mushrooms uk",
@@ -10255,8 +10255,8 @@ var topic_queue_default = {
     {
       id: "topic-032",
       week: 11,
-      publishDate: "2027-03-05",
-      publishDay: "Friday",
+      publishDate: "2027-03-15",
+      publishDay: "Monday",
       keyword: "frequently asked questions",
       secondaryKeywords: [
         "shroom bros uk faq",
@@ -10284,8 +10284,8 @@ var topic_queue_default = {
     {
       id: "topic-033",
       week: 11,
-      publishDate: "2027-03-08",
-      publishDay: "Monday",
+      publishDate: "2027-03-17",
+      publishDay: "Wednesday",
       keyword: "golden teacher magic mushrooms guide",
       secondaryKeywords: [
         "golden teacher strain overview",
@@ -10313,8 +10313,8 @@ var topic_queue_default = {
     {
       id: "topic-034",
       week: 12,
-      publishDate: "2027-03-10",
-      publishDay: "Wednesday",
+      publishDate: "2027-03-19",
+      publishDay: "Friday",
       keyword: "dmt vape buy",
       secondaryKeywords: [
         "dmt vape pens",
@@ -10343,8 +10343,8 @@ var topic_queue_default = {
     {
       id: "topic-035",
       week: 12,
-      publishDate: "2027-03-12",
-      publishDay: "Friday",
+      publishDate: "2027-03-22",
+      publishDay: "Monday",
       keyword: "contact shroom bros uk",
       secondaryKeywords: [
         "customer support",
@@ -10372,8 +10372,8 @@ var topic_queue_default = {
     {
       id: "topic-036",
       week: 12,
-      publishDate: "2027-03-15",
-      publishDay: "Monday",
+      publishDate: "2027-03-24",
+      publishDay: "Wednesday",
       keyword: "magic mushroom blog",
       secondaryKeywords: [
         "shroom bros blog and news",
@@ -14865,6 +14865,7 @@ function createApp(options) {
       const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
       const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(500, Math.floor(rawLimit)) : 300;
       const result = await listPublishedProducts({ category, q, page, limit });
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       res.json({
         isDemoCatalogue: result.isDemoCatalogue,
         source: result.source,
@@ -14892,6 +14893,7 @@ function createApp(options) {
         res.status(404).json({ error: "Published product not found." });
         return;
       }
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       res.json({
         isDemoItem: result.isDemoItem,
         source: result.source,
@@ -14935,7 +14937,7 @@ function createApp(options) {
         return;
       }
       res.setHeader("Content-Type", contentType);
-      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
       res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
       res.send(buf);
     } catch {
@@ -16298,6 +16300,7 @@ function createApp(options) {
       const search = typeof req.query.search === "string" ? req.query.search : void 0;
       const category = typeof req.query.category === "string" ? req.query.category : void 0;
       const result = await listPublishedBlogPosts({ page, limit, search, category });
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       res.json(result);
     } catch (err) {
       next(err);
@@ -16310,6 +16313,7 @@ function createApp(options) {
         res.status(404).json({ error: "Article not found." });
         return;
       }
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       res.json({ post });
     } catch (err) {
       next(err);
@@ -16323,6 +16327,7 @@ function createApp(options) {
         search,
         potencyLevel: Number.isFinite(potencyRaw) ? potencyRaw : void 0
       });
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       res.json({ entries });
     } catch (err) {
       next(err);
@@ -17072,7 +17077,7 @@ function createApp(options) {
       "</urlset>"
     ].join("\n");
     res.setHeader("Content-Type", "application/xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(xml);
   };
   app.get("/sitemap.xml", handleSitemapRequest);
@@ -17122,7 +17127,7 @@ function createApp(options) {
       "</rss>"
     ].join("\n");
     res.setHeader("Content-Type", "application/rss+xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(xml);
   };
   app.get("/rss.xml", handleRssRequest);
@@ -17211,7 +17216,7 @@ function createApp(options) {
   app.get("/api/social-proof", publicFormRateLimiter, async (_req, res, next) => {
     try {
       const feed = await getSocialProofFeed();
-      res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120");
+      res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
       res.status(200).json(feed);
     } catch (err) {
       next(err);

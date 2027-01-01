@@ -332,6 +332,7 @@ export function createApp(options?: CreateAppOptions): Express {
       const limit = Number.isFinite(rawLimit) && rawLimit >= 1 ? Math.min(500, Math.floor(rawLimit)) : 300;
 
       const result = await listPublishedProducts({ category, q, page, limit });
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       res.json({
         isDemoCatalogue: result.isDemoCatalogue,
         source: result.source,
@@ -361,6 +362,7 @@ export function createApp(options?: CreateAppOptions): Express {
         res.status(404).json({ error: 'Published product not found.' });
         return;
       }
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       res.json({
         isDemoItem: result.isDemoItem,
         source: result.source,
@@ -415,7 +417,7 @@ export function createApp(options?: CreateAppOptions): Express {
       }
 
       res.setHeader('Content-Type', contentType);
-      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800');
       res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
       res.send(buf);
     } catch {
@@ -1903,6 +1905,7 @@ export function createApp(options?: CreateAppOptions): Express {
       const search = typeof req.query.search === 'string' ? req.query.search : undefined;
       const category = typeof req.query.category === 'string' ? req.query.category : undefined;
       const result = await listPublishedBlogPosts({ page, limit, search, category });
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       res.json(result);
     } catch (err) {
       next(err);
@@ -1916,6 +1919,7 @@ export function createApp(options?: CreateAppOptions): Express {
         res.status(404).json({ error: 'Article not found.' });
         return;
       }
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       res.json({ post });
     } catch (err) {
       next(err);
@@ -1930,6 +1934,7 @@ export function createApp(options?: CreateAppOptions): Express {
         search,
         potencyLevel: Number.isFinite(potencyRaw) ? potencyRaw : undefined,
       });
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       res.json({ entries });
     } catch (err) {
       next(err);
@@ -2812,7 +2817,7 @@ export function createApp(options?: CreateAppOptions): Express {
     ].join('\n');
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.status(200).send(xml);
   };
 
@@ -2878,7 +2883,7 @@ export function createApp(options?: CreateAppOptions): Express {
     ].join('\n');
 
     res.setHeader('Content-Type', 'application/rss+xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=600');
+    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     res.status(200).send(xml);
   };
 
@@ -2987,7 +2992,7 @@ export function createApp(options?: CreateAppOptions): Express {
   app.get('/api/social-proof', publicFormRateLimiter, async (_req: Request, res: Response, next: NextFunction) => {
     try {
       const feed = await getSocialProofFeed();
-      res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=120');
+      res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
       res.status(200).json(feed);
     } catch (err) {
       next(err);
